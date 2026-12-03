@@ -23,16 +23,25 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
 
-      # GH_CORPUS_TOKEN (fine-grained PAT, resource owner bdelanghe, ≤366 days)
-      # gives full private counts for the user's repos. GH_ORG_TOKEN (fine-grained
-      # PAT, resource owner bounded-systems, ≤366 days — the org rejects longer
-      # lifetimes) adds the org's private repos. Both optional: fetch.mjs degrades
-      # to public-only listings instead of failing, and hard-allowlists owners so
-      # employer repos can never enter the corpus.
+      # The corpus is public data, so the job's own github.token reads it: every
+      # listing, highlight and the interest graph. The PATs only add PRIVATE repo
+      # counts to the /provenance totals, and fetch.mjs uses each for that one
+      # call: GH_CORPUS_TOKEN (fine-grained, resource owner bdelanghe) for
+      # /user/repos, GH_ORG_TOKEN (resource owner bounded-systems, ≤366 days; the
+      # org rejects longer lifetimes) for the org listing. Both optional: missing,
+      # expired or revoked, that call falls back to the public listing with an
+      # Actions warning, and the refresh still lands. Owners are hard-allowlisted
+      # so employer repos can never enter the corpus.
+      #
+      # This used to be `GITHUB_TOKEN: secrets.GH_CORPUS_TOKEN || github.token`.
+      # `||` falls back only when the left side is EMPTY; an expired PAT is a
+      # non-empty string, so it won the expression and every call, public ones
+      # included, died on 401 from 2026-08-17 on (site#283).
       - name: Re-ingest corpus → data/site.json
         run: nix develop --command node fetch.mjs
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_CORPUS_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_CORPUS_TOKEN: ${{ secrets.GH_CORPUS_TOKEN }}
           GH_ORG_TOKEN: ${{ secrets.GH_ORG_TOKEN }}
 
       # Gate the fresh corpus BEFORE committing: a repo's own GitHub description can
