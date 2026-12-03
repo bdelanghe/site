@@ -9,11 +9,18 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 if (!TOKEN) { console.error("✗ set GITHUB_TOKEN"); process.exit(1); }
-// A fine-grained PAT is scoped to ONE resource owner, so the user PAT that
-// reads bdelanghe's private repos cannot see bounded-systems' private repos.
-// GH_ORG_TOKEN (optional, resource owner = the org) covers the org listing so
-// org-private work counts in the whole-corpus stats; without it the org
-// listing uses the main token and sees public org repos only.
+// Everything the site renders from the corpus is public: highlights, languages,
+// topics, the per-owner split and the interest graph. TOKEN reads all of it (in
+// CI, the workflow's own github.token, which cannot expire under the job). The
+// only private data is a COUNT, private repos in the /provenance totals, and it
+// needs a token with an identity. A fine-grained PAT is scoped to ONE resource
+// owner, hence two, each used for its one call and nothing else:
+//   GH_CORPUS_TOKEN  resource owner bdelanghe        → /user/repos (own private)
+//   GH_ORG_TOKEN     resource owner bounded-systems  → /orgs/…/repos (org private)
+// Both optional. Missing, expired or revoked, that call falls back to the public
+// listing and the refresh still lands (site#283). Locally, with neither set, a
+// `gh auth token` in GITHUB_TOKEN is itself a user token and gets full counts.
+const USER_TOKEN = process.env.GH_CORPUS_TOKEN || TOKEN;
 const ORG_TOKEN = process.env.GH_ORG_TOKEN || TOKEN;
 
 const OWNER = "bdelanghe";
@@ -52,32 +59,33 @@ async function ghAll(path, { auth = true, token = TOKEN } = {}) {
     const res = await fetch(`https://api.github.com${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`, {
       headers: { ...(auth ? { Authorization: `Bearer ${token}` } : {}), Accept: "application/vnd.github+json", "User-Agent": "robertdelanghe.dev-fetch" },
     });
-    if (!res.ok) throw new Error(`${path} → ${res.status} ${await res.text()}`);
+    if (!res.ok) throw Object.assign(new Error(`${path} → ${res.status} ${await res.text()}`), { status: res.status });
     const batch = await res.json();
     out.push(...batch);
     if (batch.length < 100) return out;
   }
 }
 
-// /user/repos requires a user-identity token (the GH_CORPUS_TOKEN PAT). The
-// workflow's fallback — the Actions installation token — has no user, so GitHub
-// answers 403 "Resource not accessible by integration", which killed every
-// scheduled refresh and froze the corpus. Degrade to the public listing instead
-// (public repos only, exactly what the workflow comment promises); a 401 (bad
-// token) still fails loudly.
-const ownRepos = await ghAll("/user/repos?affiliation=owner").catch((e) => {
-  if (!/→ 403 /.test(e.message)) throw e;
-  console.warn(`⚠ /user/repos → 403 (no user identity on this token) — public listing only; set GH_CORPUS_TOKEN for full counts`);
+// The private-count calls are the only ones a credential can refuse. 403: the
+// token has no user identity (an Actions installation token: "Resource not
+// accessible by integration"), or the org's token policy refused it (bounded-
+// systems rejects fine-grained PATs with lifetime > 366 days). 401: the token is
+// dead. GH_CORPUS_TOKEN went bad in 2026-08 and, because only 403 fell back,
+// every weekly refresh died on it and froze the corpus (site#283). Either way
+// the public listing still answers, so take it and drop the private counts
+// rather than guess them, as an Actions warning the run summary shows.
+const refused = (e) => e.status === 401 || e.status === 403;
+const warn = (msg) => console.warn(process.env.GITHUB_ACTIONS ? `::warning title=corpus refresh::${msg}` : `⚠ ${msg}`);
+const ownRepos = await ghAll("/user/repos?affiliation=owner", { token: USER_TOKEN }).catch((e) => {
+  if (!refused(e)) throw e;
+  warn(`/user/repos → ${e.status}: GH_CORPUS_TOKEN missing or refused. Public listing only; own private repos drop out of the counts.`);
   return ghAll(`/users/${OWNER}/repos?type=owner`);
 });
-// Org listing can 403 on token *policy* too (e.g. bounded-systems forbids
-// fine-grained PATs with lifetime > 366 days — seen in the wild). The public
-// slice never needs auth, so retry unauthenticated instead of dying: private
-// org repos drop out, the refresh still lands.
+// The public slice of an org never needs auth, so its fallback is unauthenticated.
 const orgRepos = (await Promise.all(ORGS.map((o) =>
   ghAll(`/orgs/${o}/repos`, { token: ORG_TOKEN }).catch((e) => {
-    if (!/→ 403 /.test(e.message)) throw e;
-    console.warn(`⚠ /orgs/${o}/repos → 403 (org token policy) — retrying unauthenticated (public repos only)`);
+    if (!refused(e)) throw e;
+    warn(`/orgs/${o}/repos → ${e.status}: org token refused. Public listing only; ${o} private repos drop out of the counts.`);
     return ghAll(`/orgs/${o}/repos`, { auth: false });
   })))).flat();
 const raw = [
