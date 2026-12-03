@@ -942,6 +942,10 @@ if (jrErrors.length) {
   process.exit(1);
 }
 
+// The home link is /resume's only way back into the site (site#285). It is an
+// .r-print control, so print hides it the way it hides Download PDF: the PDF still
+// carries no site chrome (the reason #213 removed the footer), and the page on
+// screen is no longer a dead end.
 const resumeHtml = `<!doctype html>
 <html lang="en">
 <head>
@@ -983,6 +987,7 @@ ${jsonLd}
     <h1>${esc(name)}</h1>
     <p class="r-title">${esc(role)}${headline ? ` · ${esc(headline)}` : ""}</p>
     <p class="r-contact">${rLocation ? esc(rLocation) + " · " : ""}${rLinks}</p>
+    <a class="r-print" href="/">&larr;&nbsp;${copy("nav.home")}</a>
     <a class="r-print" href="/resume.pdf" download="${name.split(" ").join("-")}-Resume.pdf">${copy("resume.download")}&nbsp;&darr;</a>
     ${googleDocsUrl ? `<a class="r-print" href="${esc(googleDocsUrl)}" target="_blank" rel="noopener">${copy("resume.comment")}</a>` : ""}
   </header>
