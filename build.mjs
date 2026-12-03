@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Render the site from data/site.json (the contract) into dist/. Pure: no network,
 // no GitHub — a deterministic function of site.json + the brand. Safe in `nix build`.
-import { rm, mkdir, cp, access, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { rm, mkdir, cp, access, readFile, readdir, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateSchema } from "./vendor/conformance-kit/lib/schema-validate.mjs";
@@ -311,8 +311,8 @@ const COMMIT = process.env.CF_PAGES_COMMIT_SHA || process.env.WORKERS_CI_COMMIT_
 // Fingerprint CSS so it can be cached immutably: the URL changes when the content
 // changes, so there's nothing stale to serve. Covers the site's own stylesheet and
 // the always-loaded brand CSS (the render-blocking weight); brand is pinned via
-// flake.lock, so a bump changes content → new hash → new URL. Fonts keep stable
-// names + ETag — fonts.css's relative ./fonts/ url()s still resolve after rename.
+// flake.lock, so a bump changes content → new hash → new URL. The fonts that CSS
+// loads are fingerprinted the same way (site#287); see bFontFiles below.
 // styles.css is heavily commented — the comments explain WHY a rule exists (which
 // reader modes cull, which token collision produced a bug), and they belong in the
 // source. They do not belong in the bytes a phone downloads on a slow connection: they
@@ -351,14 +351,31 @@ const widthUtilities = Array.from({ length: 101 }, (_, i) => `.w-${i}{width:${i}
 const stylesCss = stripCssComments(await readFile(join(root, "styles.css"), "utf8")) + widthUtilities;
 const stylesHref = `/styles.${createHash("sha256").update(stylesCss).digest("hex").slice(0, 12)}.css`;
 
-const fpBrand = async (rel) => { // rel under brand/, e.g. "css/fonts.css"
-  const buf = await readFile(join(brand, rel));
+// rewrite: optional (text) => text applied before hashing, so the hash covers the
+// bytes actually served.
+const fpBrand = async (rel, rewrite) => { // rel under brand/, e.g. "css/fonts.css"
+  const raw = await readFile(join(brand, rel));
+  const buf = rewrite ? Buffer.from(rewrite(raw.toString("utf8"))) : raw;
   const hash = createHash("sha256").update(buf).digest("hex").slice(0, 12);
   const i = rel.lastIndexOf(".");
   const fpRel = `${rel.slice(0, i)}.${hash}${rel.slice(i)}`;
   return { rel, fpRel, href: `/brand/${fpRel}`, buf };
 };
-const bFonts = await fpBrand("css/fonts.css");
+// Fonts (site#287): they were the one asset class with no cache policy, because their
+// names were stable, and `immutable` on a stable name would keep a brand font revision
+// from reaching a warm client for a year. So each woff2 is fingerprinted like the CSS,
+// and fonts.css's ./fonts/ url()s are rewritten to those names BEFORE fonts.css is
+// hashed. A font revision then changes the font's URL and the stylesheet's URL
+// together, which is what makes both safe to cache immutably.
+const bFontFiles = new Map(await Promise.all(
+  (await readdir(join(brand, "css", "fonts"))).filter((n) => n.endsWith(".woff2")).sort()
+    .map(async (n) => [n, await fpBrand(`css/fonts/${n}`)])));
+const fontFile = (n) => {
+  if (!bFontFiles.has(n)) throw new Error(`build: brand css/fonts/ has no ${n}`);
+  return bFontFiles.get(n);
+};
+const bFonts = await fpBrand("css/fonts.css", (css) =>
+  css.replace(/\.\/fonts\/([^'")\s]+\.woff2)/g, (_, n) => `./fonts/${basename(fontFile(n).fpRel)}`));
 const bTokens = await fpBrand("tokens/tokens.css");
 const bBase = await fpBrand("css/base.css");
 
@@ -391,7 +408,7 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   <link rel="alternate" type="application/feed+json" title="Robert DeLanghe — Writing" href="/feed.json">${mdAlt ? `
   <link rel="alternate" type="text/markdown" href="${mdAlt}">` : ""}${social.map((s) => `
   <link rel="me" href="${esc(s.url)}">`).join("")}
-  <link rel="preload" as="font" type="font/woff2" href="/brand/css/fonts/ibm-plex-sans-600.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="${fontFile("ibm-plex-sans-600.woff2").href}" crossorigin>
   <link rel="stylesheet" href="${bFonts.href}">
   <link rel="stylesheet" href="${bTokens.href}">${appCss ? `
   <link rel="stylesheet" href="${bBase.href}">
@@ -1257,9 +1274,10 @@ await mkdir(join(dist, "brand"), { recursive: true });
 for (const p of ["tokens/tokens.css", "css", "lockup", "mark", "favicon-32.png"]) {
   await cp(join(brand, p), join(dist, "brand", p), { recursive: true });
 }
-// Replace the copied brand CSS with fingerprinted names (immutable-cacheable); the
-// originals aren't referenced anywhere, so drop them. Fonts dir is untouched.
-for (const f of [bFonts, bTokens, bBase]) {
+// Replace the copied brand CSS and fonts with fingerprinted names (immutable-cacheable);
+// the originals aren't referenced anywhere, so drop them. The OFL licence stays beside
+// the fonts under its own name, as the licence requires.
+for (const f of [bFonts, bTokens, bBase, ...bFontFiles.values()]) {
   await writeFile(join(dist, "brand", f.fpRel), f.buf);
   await rm(join(dist, "brand", f.rel));
 }
@@ -1946,9 +1964,11 @@ await writeFile(join(dist, "interests.md"), interestsMd);
 
 // Response headers (Cloudflare _headers). HTML routes have no ETag on html_handling
 // routes, so without a positive max-age they re-fetch on every load — give them a
-// short cache + stale-while-revalidate window. Fingerprinted CSS is immutable (the
-// URL changes when content changes). Other assets keep the platform default and
-// revalidate cheaply via their ETag. Rules are per-route (not a blanket /*) so no
+// short cache + stale-while-revalidate window. Fingerprinted CSS and the fingerprinted
+// fonts it loads are immutable (the URL changes when content changes). Fonts were on
+// the ETag default until site#287, and a 304 on a preloaded font is still a round trip
+// on the critical path, once per face on every navigation. Other assets keep the platform
+// default and revalidate via their ETag. Rules are per-route (not a blanket /*) so no
 // asset matches two Cache-Control rules — Cloudflare _headers MERGES overlapping
 // rules, which would emit a malformed double Cache-Control. Plus UTF-8 on text
 // assets (Cloudflare otherwise sends text/plain with no charset → Latin-1 mojibake).
@@ -2014,6 +2034,7 @@ await writeFile(join(dist, "_headers"),
   `/styles.*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/css/*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/tokens/*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
+  `/brand/css/fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/*.txt\n  Content-Type: text/plain; charset=utf-8\n` +
   `/*.pub\n  Content-Type: text/plain; charset=utf-8\n` +
   mdRoutes.map((r) => `${r}\n  Content-Type: text/markdown; charset=utf-8`).join("\n") + "\n" +
