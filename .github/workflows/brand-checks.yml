@@ -34,6 +34,11 @@ jobs:
         # lines from its cause, on a step whose previous line escaped an apostrophe
         # correctly. bash -n catches it in a second; nothing was running bash -n.
         run: node scripts/check-workflow-shell.mjs
+      - name: Every action is pinned to a commit SHA
+        # cards.yml ran peter-evans/create-pull-request@v7 while holding contents:
+        # write and pull-requests: write. A tag is a pointer its owner can move, so
+        # the job ran whatever v7 pointed at that day (site#288).
+        run: node scripts/check-action-pins.mjs
       - name: brand pin parity (npm and Nix compose against the same brand)
         # @bdelanghe/brand is a git dependency with no release, pinned twice: by
         # package-lock.json for `npm ci` and by flake.lock for the hermetic build
