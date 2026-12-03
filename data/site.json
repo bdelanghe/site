@@ -1,49 +1,53 @@
 {
-  "generatedAt": "2026-08-10T08:50:18.064Z",
+  "generatedAt": "2026-12-03T06:50:26.368Z",
   "owner": {
     "login": "bdelanghe",
     "name": "Robert DeLanghe"
   },
   "stats": {
-    "repos": 203,
-    "public": 130,
-    "private": 73,
-    "sources": 192,
-    "publicSources": 119,
-    "forks": 11,
+    "repos": 158,
+    "public": 158,
+    "private": 0,
+    "sources": 145,
+    "publicSources": 145,
+    "forks": 13,
     "tagged": 58,
     "languages": [
       {
         "name": "TypeScript",
-        "count": 64
-      },
-      {
-        "name": "JavaScript",
-        "count": 17
-      },
-      {
-        "name": "Python",
-        "count": 7
+        "count": 59
       },
       {
         "name": "Shell",
+        "count": 21
+      },
+      {
+        "name": "JavaScript",
+        "count": 18
+      },
+      {
+        "name": "Nix",
+        "count": 13
+      },
+      {
+        "name": "other",
+        "count": 8
+      },
+      {
+        "name": "Python",
+        "count": 8
+      },
+      {
+        "name": "Rust",
         "count": 7
       },
       {
         "name": "HTML",
-        "count": 6
-      },
-      {
-        "name": "Nix",
         "count": 5
       },
       {
-        "name": "other",
-        "count": 4
-      },
-      {
-        "name": "Rust",
-        "count": 4
+        "name": "Lean",
+        "count": 2
       },
       {
         "name": "Go",
@@ -59,10 +63,6 @@
       },
       {
         "name": "Scheme",
-        "count": 1
-      },
-      {
-        "name": "Lean",
         "count": 1
       }
     ],
@@ -235,11 +235,11 @@
     "byOwner": [
       {
         "name": "bounded-systems",
-        "count": 88
+        "count": 94
       },
       {
         "name": "bdelanghe",
-        "count": 31
+        "count": 51
       }
     ]
   },
@@ -365,67 +365,99 @@
     }
   ],
   "interests": {
-    "count": 229,
+    "count": 301,
     "shown": 30,
     "languages": [
       {
-        "name": "TypeScript",
-        "count": 53
+        "name": "Rust",
+        "count": 59
       },
       {
-        "name": "Rust",
-        "count": 43
+        "name": "TypeScript",
+        "count": 55
       },
       {
         "name": "Python",
-        "count": 41
+        "count": 54
       },
       {
         "name": "Go",
-        "count": 30
-      },
-      {
-        "name": "JavaScript",
-        "count": 11
+        "count": 36
       },
       {
         "name": "HTML",
-        "count": 9
+        "count": 25
       },
       {
         "name": "other",
-        "count": 9
+        "count": 15
+      },
+      {
+        "name": "JavaScript",
+        "count": 15
       },
       {
         "name": "C",
         "count": 7
       },
       {
+        "name": "Swift",
+        "count": 4
+      },
+      {
         "name": "Shell",
-        "count": 5
+        "count": 4
       },
       {
         "name": "Jupyter Notebook",
         "count": 4
       },
       {
-        "name": "Markdown",
-        "count": 2
-      },
-      {
-        "name": "Bikeshed",
-        "count": 2
-      },
-      {
-        "name": "Swift",
+        "name": "Java",
         "count": 2
       },
       {
         "name": "Nix",
-        "count": 1
+        "count": 2
+      },
+      {
+        "name": "Makefile",
+        "count": 2
       },
       {
         "name": "CSS",
+        "count": 2
+      },
+      {
+        "name": "Markdown",
+        "count": 2
+      },
+      {
+        "name": "Ruby",
+        "count": 1
+      },
+      {
+        "name": "Starlark",
+        "count": 1
+      },
+      {
+        "name": "Objective-C",
+        "count": 1
+      },
+      {
+        "name": "Zig",
+        "count": 1
+      },
+      {
+        "name": "Jinja",
+        "count": 1
+      },
+      {
+        "name": "MDX",
+        "count": 1
+      },
+      {
+        "name": "Bikeshed",
         "count": 1
       },
       {
@@ -441,19 +473,7 @@
         "count": 1
       },
       {
-        "name": "Makefile",
-        "count": 1
-      },
-      {
-        "name": "Nunjucks",
-        "count": 1
-      },
-      {
         "name": "Pony",
-        "count": 1
-      },
-      {
-        "name": "Dockerfile",
         "count": 1
       },
       {
@@ -468,66 +488,82 @@
     "topics": [
       {
         "name": "ai",
-        "count": 33
+        "count": 35
       },
       {
         "name": "cli",
-        "count": 33
+        "count": 34
       },
       {
         "name": "rust",
-        "count": 25
-      },
-      {
-        "name": "security",
-        "count": 24
+        "count": 33
       },
       {
         "name": "ai-agents",
-        "count": 22
+        "count": 28
+      },
+      {
+        "name": "security",
+        "count": 26
+      },
+      {
+        "name": "claude-code",
+        "count": 21
       },
       {
         "name": "developer-tools",
         "count": 21
       },
       {
-        "name": "claude-code",
+        "name": "llm",
         "count": 18
       },
       {
-        "name": "llm",
-        "count": 15
-      },
-      {
-        "name": "terminal",
-        "count": 15
-      },
-      {
         "name": "python",
-        "count": 14
+        "count": 16
       },
       {
         "name": "agents",
+        "count": 16
+      },
+      {
+        "name": "publishing",
+        "count": 15
+      },
+      {
+        "name": "digital-publishing",
         "count": 14
+      },
+      {
+        "name": "claude",
+        "count": 14
+      },
+      {
+        "name": "macos",
+        "count": 13
+      },
+      {
+        "name": "git",
+        "count": 13
       },
       {
         "name": "tui",
         "count": 13
       },
       {
-        "name": "claude",
+        "name": "terminal",
         "count": 13
       },
       {
-        "name": "typescript",
+        "name": "codex",
         "count": 12
       },
       {
         "name": "hacktoberfest",
-        "count": 11
+        "count": 12
       },
       {
-        "name": "codex",
+        "name": "mcp",
         "count": 11
       },
       {
@@ -535,15 +571,23 @@
         "count": 10
       },
       {
-        "name": "agent",
+        "name": "typescript",
         "count": 10
       },
       {
-        "name": "git",
+        "name": "security-tools",
         "count": 9
       },
       {
-        "name": "mcp",
+        "name": "linux",
+        "count": 9
+      },
+      {
+        "name": "productivity",
+        "count": 9
+      },
+      {
+        "name": "publ-wg",
         "count": 9
       },
       {
@@ -551,12 +595,16 @@
         "count": 9
       },
       {
-        "name": "macos",
+        "name": "agent",
         "count": 8
       },
       {
-        "name": "security-tools",
-        "count": 8
+        "name": "windows",
+        "count": 7
+      },
+      {
+        "name": "chatgpt",
+        "count": 7
       },
       {
         "name": "command-line",
@@ -579,19 +627,19 @@
         "count": 6
       },
       {
-        "name": "productivity",
+        "name": "github",
         "count": 6
       },
       {
-        "name": "linux",
+        "name": "gemini",
         "count": 6
       },
       {
-        "name": "chatgpt",
+        "name": "ollama",
         "count": 6
       },
       {
-        "name": "go",
+        "name": "open-source",
         "count": 6
       },
       {
@@ -599,15 +647,35 @@
         "count": 6
       },
       {
-        "name": "ratatui",
+        "name": "epub",
         "count": 5
       },
       {
-        "name": "windows",
+        "name": "android",
+        "count": 5
+      },
+      {
+        "name": "kubernetes",
+        "count": 5
+      },
+      {
+        "name": "ai-agent",
+        "count": 5
+      },
+      {
+        "name": "cloud",
+        "count": 5
+      },
+      {
+        "name": "machine-learning",
         "count": 5
       },
       {
         "name": "bash",
+        "count": 5
+      },
+      {
+        "name": "artificial-intelligence",
         "count": 5
       },
       {
@@ -619,19 +687,59 @@
         "count": 5
       },
       {
-        "name": "gemini",
+        "name": "cursor",
         "count": 5
       },
       {
-        "name": "open-source",
+        "name": "nodejs",
         "count": 5
       },
       {
-        "name": "context-engineering",
+        "name": "beads",
+        "count": 5
+      },
+      {
+        "name": "cross-platform",
         "count": 4
       },
       {
-        "name": "rag",
+        "name": "nix",
+        "count": 4
+      },
+      {
+        "name": "epub-wg",
+        "count": 4
+      },
+      {
+        "name": "web",
+        "count": 4
+      },
+      {
+        "name": "docker",
+        "count": 4
+      },
+      {
+        "name": "monitoring",
+        "count": 4
+      },
+      {
+        "name": "containers",
+        "count": 4
+      },
+      {
+        "name": "sandbox",
+        "count": 4
+      },
+      {
+        "name": "opentelemetry",
+        "count": 4
+      },
+      {
+        "name": "agent-skills",
+        "count": 4
+      },
+      {
+        "name": "context-engineering",
         "count": 4
       },
       {
@@ -639,19 +747,15 @@
         "count": 4
       },
       {
+        "name": "ratatui",
+        "count": 4
+      },
+      {
         "name": "file-manager",
         "count": 4
       },
       {
-        "name": "android",
-        "count": 4
-      },
-      {
         "name": "zsh",
-        "count": 4
-      },
-      {
-        "name": "ai-agent",
         "count": 4
       },
       {
@@ -663,39 +767,7 @@
         "count": 4
       },
       {
-        "name": "machine-learning",
-        "count": 4
-      },
-      {
-        "name": "cloud",
-        "count": 4
-      },
-      {
         "name": "skills",
-        "count": 4
-      },
-      {
-        "name": "artificial-intelligence",
-        "count": 4
-      },
-      {
-        "name": "cursor",
-        "count": 4
-      },
-      {
-        "name": "gemini-cli",
-        "count": 4
-      },
-      {
-        "name": "devops",
-        "count": 4
-      },
-      {
-        "name": "nodejs",
-        "count": 4
-      },
-      {
-        "name": "coding",
         "count": 4
       },
       {
@@ -703,19 +775,11 @@
         "count": 4
       },
       {
+        "name": "rag",
+        "count": 4
+      },
+      {
         "name": "gpt",
-        "count": 4
-      },
-      {
-        "name": "ollama",
-        "count": 4
-      },
-      {
-        "name": "beads",
-        "count": 4
-      },
-      {
-        "name": "golang",
         "count": 4
       },
       {
@@ -723,19 +787,75 @@
         "count": 4
       },
       {
+        "name": "environment-variables",
+        "count": 4
+      },
+      {
         "name": "secret",
         "count": 4
       },
       {
-        "name": "azure",
+        "name": "secrets-management",
         "count": 4
       },
       {
-        "name": "mcp-server",
+        "name": "go",
         "count": 4
       },
       {
-        "name": "langchain",
+        "name": "swift",
+        "count": 3
+      },
+      {
+        "name": "ci",
+        "count": 3
+      },
+      {
+        "name": "accessibility",
+        "count": 3
+      },
+      {
+        "name": "awesome",
+        "count": 3
+      },
+      {
+        "name": "awesome-list",
+        "count": 3
+      },
+      {
+        "name": "ios",
+        "count": 3
+      },
+      {
+        "name": "local-first",
+        "count": 3
+      },
+      {
+        "name": "filesystem",
+        "count": 3
+      },
+      {
+        "name": "distributed",
+        "count": 3
+      },
+      {
+        "name": "version-control",
+        "count": 3
+      },
+      {
+        "name": "generative-ai",
+        "count": 3
+      },
+      {
+        "name": "ml",
+        "count": 3
+      },
+      {
+        "name": "cncf",
+        "count": 3
+      },
+      {
+        "name": "identity",
         "count": 3
       },
       {
@@ -747,15 +867,7 @@
         "count": 3
       },
       {
-        "name": "github",
-        "count": 3
-      },
-      {
         "name": "command-line-tool",
-        "count": 3
-      },
-      {
-        "name": "cross-platform",
         "count": 3
       },
       {
@@ -783,15 +895,23 @@
         "count": 3
       },
       {
-        "name": "web",
-        "count": 3
-      },
-      {
         "name": "github-actions",
         "count": 3
       },
       {
+        "name": "agentic-ai",
+        "count": 3
+      },
+      {
+        "name": "gemini-cli",
+        "count": 3
+      },
+      {
         "name": "vibe-coding",
+        "count": 3
+      },
+      {
+        "name": "devops",
         "count": 3
       },
       {
@@ -803,7 +923,27 @@
         "count": 3
       },
       {
+        "name": "acp",
+        "count": 3
+      },
+      {
+        "name": "golang",
+        "count": 3
+      },
+      {
+        "name": "coding",
+        "count": 3
+      },
+      {
         "name": "issue-tracker",
+        "count": 3
+      },
+      {
+        "name": "multi-agent",
+        "count": 3
+      },
+      {
+        "name": "coding-agents",
         "count": 3
       },
       {
@@ -811,15 +951,11 @@
         "count": 3
       },
       {
-        "name": "environment-variables",
+        "name": "devsecops",
         "count": 3
       },
       {
-        "name": "secrets-management",
-        "count": 3
-      },
-      {
-        "name": "node-js",
+        "name": "azure",
         "count": 3
       },
       {
@@ -827,11 +963,91 @@
         "count": 3
       },
       {
+        "name": "mcp-server",
+        "count": 3
+      },
+      {
         "name": "vue",
         "count": 3
       },
       {
-        "name": "identity",
+        "name": "dependencies",
+        "count": 2
+      },
+      {
+        "name": "gpui",
+        "count": 2
+      },
+      {
+        "name": "launcher",
+        "count": 2
+      },
+      {
+        "name": "bazel",
+        "count": 2
+      },
+      {
+        "name": "w3c",
+        "count": 2
+      },
+      {
+        "name": "composable-architecture",
+        "count": 2
+      },
+      {
+        "name": "p2p",
+        "count": 2
+      },
+      {
+        "name": "verification",
+        "count": 2
+      },
+      {
+        "name": "development-environment",
+        "count": 2
+      },
+      {
+        "name": "self-hosted",
+        "count": 2
+      },
+      {
+        "name": "hermes",
+        "count": 2
+      },
+      {
+        "name": "data-science",
+        "count": 2
+      },
+      {
+        "name": "genai",
+        "count": 2
+      },
+      {
+        "name": "modal",
+        "count": 2
+      },
+      {
+        "name": "serverless",
+        "count": 2
+      },
+      {
+        "name": "tauri",
+        "count": 2
+      },
+      {
+        "name": "llmops",
+        "count": 2
+      },
+      {
+        "name": "metrics",
+        "count": 2
+      },
+      {
+        "name": "observability",
+        "count": 2
+      },
+      {
+        "name": "open-telemetry",
         "count": 2
       },
       {
@@ -843,23 +1059,7 @@
         "count": 2
       },
       {
-        "name": "embeddings",
-        "count": 2
-      },
-      {
-        "name": "fastapi",
-        "count": 2
-      },
-      {
-        "name": "long-term-memory",
-        "count": 2
-      },
-      {
-        "name": "personalization",
-        "count": 2
-      },
-      {
-        "name": "nix",
+        "name": "dsh-plugin",
         "count": 2
       },
       {
@@ -875,11 +1075,11 @@
         "count": 2
       },
       {
-        "name": "file-preview",
+        "name": "worktree-manager",
         "count": 2
       },
       {
-        "name": "filesystem",
+        "name": "file-preview",
         "count": 2
       },
       {
@@ -907,11 +1107,11 @@
         "count": 2
       },
       {
-        "name": "ml",
+        "name": "css",
         "count": 2
       },
       {
-        "name": "css",
+        "name": "design-system",
         "count": 2
       },
       {
@@ -923,19 +1123,11 @@
         "count": 2
       },
       {
-        "name": "notion",
+        "name": "messaging",
         "count": 2
       },
       {
         "name": "code-interpreter",
-        "count": 2
-      },
-      {
-        "name": "sandbox",
-        "count": 2
-      },
-      {
-        "name": "distributed",
         "count": 2
       },
       {
@@ -951,11 +1143,11 @@
         "count": 2
       },
       {
-        "name": "accessibility",
+        "name": "sdk",
         "count": 2
       },
       {
-        "name": "ios",
+        "name": "code-review",
         "count": 2
       },
       {
@@ -967,11 +1159,7 @@
         "count": 2
       },
       {
-        "name": "awesome-list",
-        "count": 2
-      },
-      {
-        "name": "agentic-ai",
+        "name": "electron",
         "count": 2
       },
       {
@@ -995,15 +1183,7 @@
         "count": 2
       },
       {
-        "name": "skill",
-        "count": 2
-      },
-      {
         "name": "prompt",
-        "count": 2
-      },
-      {
-        "name": "acp",
         "count": 2
       },
       {
@@ -1051,11 +1231,11 @@
         "count": 2
       },
       {
-        "name": "django",
+        "name": "a2a",
         "count": 2
       },
       {
-        "name": "docker",
+        "name": "django",
         "count": 2
       },
       {
@@ -1071,14 +1251,6 @@
         "count": 2
       },
       {
-        "name": "secret-scanning",
-        "count": 2
-      },
-      {
-        "name": "ci",
-        "count": 2
-      },
-      {
         "name": "aws",
         "count": 2
       },
@@ -1091,7 +1263,7 @@
         "count": 2
       },
       {
-        "name": "generative-ai",
+        "name": "langchain",
         "count": 2
       },
       {
@@ -1111,10 +1283,6 @@
         "count": 2
       },
       {
-        "name": "llmops",
-        "count": 2
-      },
-      {
         "name": "mcp-gateway",
         "count": 2
       },
@@ -1123,15 +1291,11 @@
         "count": 2
       },
       {
-        "name": "kubernetes",
-        "count": 2
-      },
-      {
         "name": "vscode",
         "count": 2
       },
       {
-        "name": "webui",
+        "name": "node-js",
         "count": 2
       },
       {
@@ -1139,19 +1303,571 @@
         "count": 2
       },
       {
-        "name": "monitoring",
-        "count": 2
-      },
-      {
         "name": "library",
         "count": 2
       },
       {
-        "name": "devsecops",
-        "count": 2
+        "name": "security-advisories",
+        "count": 1
       },
       {
-        "name": "cncf",
+        "name": "security-audit",
+        "count": 1
+      },
+      {
+        "name": "vulnerabilities",
+        "count": 1
+      },
+      {
+        "name": "cyclonedx",
+        "count": 1
+      },
+      {
+        "name": "package",
+        "count": 1
+      },
+      {
+        "name": "package-management",
+        "count": 1
+      },
+      {
+        "name": "package-url",
+        "count": 1
+      },
+      {
+        "name": "purl",
+        "count": 1
+      },
+      {
+        "name": "sbom",
+        "count": 1
+      },
+      {
+        "name": "spdx",
+        "count": 1
+      },
+      {
+        "name": "url",
+        "count": 1
+      },
+      {
+        "name": "osv",
+        "count": 1
+      },
+      {
+        "name": "osv-schema",
+        "count": 1
+      },
+      {
+        "name": "vulnerability",
+        "count": 1
+      },
+      {
+        "name": "vulnerability-databases",
+        "count": 1
+      },
+      {
+        "name": "vulnerability-management",
+        "count": 1
+      },
+      {
+        "name": "vulnerability-scanners",
+        "count": 1
+      },
+      {
+        "name": "made-in-vietnam",
+        "count": 1
+      },
+      {
+        "name": "opensource",
+        "count": 1
+      },
+      {
+        "name": "raycast-alternative",
+        "count": 1
+      },
+      {
+        "name": "rofi-macos",
+        "count": 1
+      },
+      {
+        "name": "spotlight",
+        "count": 1
+      },
+      {
+        "name": "e-ink",
+        "count": 1
+      },
+      {
+        "name": "iot-device",
+        "count": 1
+      },
+      {
+        "name": "trmnl",
+        "count": 1
+      },
+      {
+        "name": "bazel-rules",
+        "count": 1
+      },
+      {
+        "name": "gpus",
+        "count": 1
+      },
+      {
+        "name": "nvidia",
+        "count": 1
+      },
+      {
+        "name": "robotics",
+        "count": 1
+      },
+      {
+        "name": "robotics-simulation",
+        "count": 1
+      },
+      {
+        "name": "apache2",
+        "count": 1
+      },
+      {
+        "name": "buck2",
+        "count": 1
+      },
+      {
+        "name": "build-automation",
+        "count": 1
+      },
+      {
+        "name": "build-system",
+        "count": 1
+      },
+      {
+        "name": "chromium",
+        "count": 1
+      },
+      {
+        "name": "content-addressable-storage",
+        "count": 1
+      },
+      {
+        "name": "free",
+        "count": 1
+      },
+      {
+        "name": "pants",
+        "count": 1
+      },
+      {
+        "name": "re-client",
+        "count": 1
+      },
+      {
+        "name": "remote-execution",
+        "count": 1
+      },
+      {
+        "name": "simulation",
+        "count": 1
+      },
+      {
+        "name": "soong",
+        "count": 1
+      },
+      {
+        "name": "media",
+        "count": 1
+      },
+      {
+        "name": "pm-wg",
+        "count": 1
+      },
+      {
+        "name": "epub-publications",
+        "count": 1
+      },
+      {
+        "name": "epub3",
+        "count": 1
+      },
+      {
+        "name": "epubcheck",
+        "count": 1
+      },
+      {
+        "name": "use-cases",
+        "count": 1
+      },
+      {
+        "name": "annotation",
+        "count": 1
+      },
+      {
+        "name": "json-ld",
+        "count": 1
+      },
+      {
+        "name": "web-annotation",
+        "count": 1
+      },
+      {
+        "name": "web-annotation-wg",
+        "count": 1
+      },
+      {
+        "name": "aerospace",
+        "count": 1
+      },
+      {
+        "name": "bsp",
+        "count": 1
+      },
+      {
+        "name": "flashspace",
+        "count": 1
+      },
+      {
+        "name": "menu-bar",
+        "count": 1
+      },
+      {
+        "name": "swiftui",
+        "count": 1
+      },
+      {
+        "name": "tca",
+        "count": 1
+      },
+      {
+        "name": "tiling-window-manager",
+        "count": 1
+      },
+      {
+        "name": "window-manager",
+        "count": 1
+      },
+      {
+        "name": "workspace-manager",
+        "count": 1
+      },
+      {
+        "name": "yabai",
+        "count": 1
+      },
+      {
+        "name": "list",
+        "count": 1
+      },
+      {
+        "name": "networking",
+        "count": 1
+      },
+      {
+        "name": "ai-native",
+        "count": 1
+      },
+      {
+        "name": "ai-storage",
+        "count": 1
+      },
+      {
+        "name": "amazon-s3",
+        "count": 1
+      },
+      {
+        "name": "bigdata",
+        "count": 1
+      },
+      {
+        "name": "cloud-native",
+        "count": 1
+      },
+      {
+        "name": "minio",
+        "count": 1
+      },
+      {
+        "name": "multi-cloud",
+        "count": 1
+      },
+      {
+        "name": "object-storage",
+        "count": 1
+      },
+      {
+        "name": "objectstorage",
+        "count": 1
+      },
+      {
+        "name": "s3",
+        "count": 1
+      },
+      {
+        "name": "model-checking",
+        "count": 1
+      },
+      {
+        "name": "monitor",
+        "count": 1
+      },
+      {
+        "name": "responsive",
+        "count": 1
+      },
+      {
+        "name": "selfhosted",
+        "count": 1
+      },
+      {
+        "name": "single-page-app",
+        "count": 1
+      },
+      {
+        "name": "socket-io",
+        "count": 1
+      },
+      {
+        "name": "uptime",
+        "count": 1
+      },
+      {
+        "name": "uptime-monitoring",
+        "count": 1
+      },
+      {
+        "name": "webapp",
+        "count": 1
+      },
+      {
+        "name": "websocket",
+        "count": 1
+      },
+      {
+        "name": "hermes-agent",
+        "count": 1
+      },
+      {
+        "name": "nous-research",
+        "count": 1
+      },
+      {
+        "name": "gh-extension",
+        "count": 1
+      },
+      {
+        "name": "stacked-prs",
+        "count": 1
+      },
+      {
+        "name": "code-reviews",
+        "count": 1
+      },
+      {
+        "name": "pull-requests",
+        "count": 1
+      },
+      {
+        "name": "gui",
+        "count": 1
+      },
+      {
+        "name": "jj",
+        "count": 1
+      },
+      {
+        "name": "jujutsu",
+        "count": 1
+      },
+      {
+        "name": "vcs",
+        "count": 1
+      },
+      {
+        "name": "bazaar",
+        "count": 1
+      },
+      {
+        "name": "breezy",
+        "count": 1
+      },
+      {
+        "name": "brz",
+        "count": 1
+      },
+      {
+        "name": "bzr",
+        "count": 1
+      },
+      {
+        "name": "version-control-system",
+        "count": 1
+      },
+      {
+        "name": "workflow",
+        "count": 1
+      },
+      {
+        "name": "curl",
+        "count": 1
+      },
+      {
+        "name": "notifications",
+        "count": 1
+      },
+      {
+        "name": "ntfy",
+        "count": 1
+      },
+      {
+        "name": "ntfysh",
+        "count": 1
+      },
+      {
+        "name": "pubsub",
+        "count": 1
+      },
+      {
+        "name": "push-notifications",
+        "count": 1
+      },
+      {
+        "name": "rest-api",
+        "count": 1
+      },
+      {
+        "name": "agent-sandbox",
+        "count": 1
+      },
+      {
+        "name": "code-execution",
+        "count": 1
+      },
+      {
+        "name": "crun",
+        "count": 1
+      },
+      {
+        "name": "libkrun",
+        "count": 1
+      },
+      {
+        "name": "microvm",
+        "count": 1
+      },
+      {
+        "name": "virtual-machine",
+        "count": 1
+      },
+      {
+        "name": "virtualization",
+        "count": 1
+      },
+      {
+        "name": "lmstudio",
+        "count": 1
+      },
+      {
+        "name": "productivity-tools",
+        "count": 1
+      },
+      {
+        "name": "screen-recording",
+        "count": 1
+      },
+      {
+        "name": "time",
+        "count": 1
+      },
+      {
+        "name": "time-tracker",
+        "count": 1
+      },
+      {
+        "name": "time-tracking",
+        "count": 1
+      },
+      {
+        "name": "timeline",
+        "count": 1
+      },
+      {
+        "name": "work-journal",
+        "count": 1
+      },
+      {
+        "name": "nixos",
+        "count": 1
+      },
+      {
+        "name": "nixpkgs",
+        "count": 1
+      },
+      {
+        "name": "artifical-intelligence",
+        "count": 1
+      },
+      {
+        "name": "datascience",
+        "count": 1
+      },
+      {
+        "name": "good-first-issue",
+        "count": 1
+      },
+      {
+        "name": "good-first-issues",
+        "count": 1
+      },
+      {
+        "name": "help-wanted",
+        "count": 1
+      },
+      {
+        "name": "model-monitoring",
+        "count": 1
+      },
+      {
+        "name": "opentelemetry-python",
+        "count": 1
+      },
+      {
+        "name": "community",
+        "count": 1
+      },
+      {
+        "name": "podman",
+        "count": 1
+      },
+      {
+        "name": "quadlet",
+        "count": 1
+      },
+      {
+        "name": "kernel",
+        "count": 1
+      },
+      {
+        "name": "oci",
+        "count": 1
+      },
+      {
+        "name": "ssh",
+        "count": 1
+      },
+      {
+        "name": "npm-cli",
+        "count": 1
+      },
+      {
+        "name": "awesome-lists",
+        "count": 1
+      },
+      {
+        "name": "lunchmoney",
+        "count": 1
+      },
+      {
+        "name": "lunchmoney-api",
         "count": 1
       },
       {
@@ -1159,19 +1875,11 @@
         "count": 1
       },
       {
+        "name": "agentic-rag",
+        "count": 1
+      },
+      {
         "name": "continual-learning",
-        "count": 1
-      },
-      {
-        "name": "state-management",
-        "count": 1
-      },
-      {
-        "name": "vector-database",
-        "count": 1
-      },
-      {
-        "name": "development-environment",
         "count": 1
       },
       {
@@ -1243,10 +1951,6 @@
         "count": 1
       },
       {
-        "name": "p2p",
-        "count": 1
-      },
-      {
         "name": "quic",
         "count": 1
       },
@@ -1280,10 +1984,6 @@
       },
       {
         "name": "worktree",
-        "count": 1
-      },
-      {
-        "name": "worktree-manager",
         "count": 1
       },
       {
@@ -1447,19 +2147,11 @@
         "count": 1
       },
       {
-        "name": "w3c",
-        "count": 1
-      },
-      {
         "name": "w3css",
         "count": 1
       },
       {
         "name": "wiki",
-        "count": 1
-      },
-      {
-        "name": "design-system",
         "count": 1
       },
       {
@@ -1527,11 +2219,11 @@
         "count": 1
       },
       {
-        "name": "messaging",
+        "name": "notes",
         "count": 1
       },
       {
-        "name": "notes",
+        "name": "notion",
         "count": 1
       },
       {
@@ -1559,23 +2251,11 @@
         "count": 1
       },
       {
-        "name": "containers",
-        "count": 1
-      },
-      {
         "name": "gpu",
         "count": 1
       },
       {
-        "name": "modal",
-        "count": 1
-      },
-      {
         "name": "pytorch",
-        "count": 1
-      },
-      {
-        "name": "serverless",
         "count": 1
       },
       {
@@ -1584,10 +2264,6 @@
       },
       {
         "name": "cost",
-        "count": 1
-      },
-      {
-        "name": "dependencies",
         "count": 1
       },
       {
@@ -1615,10 +2291,6 @@
         "count": 1
       },
       {
-        "name": "data-science",
-        "count": 1
-      },
-      {
         "name": "embedded-database",
         "count": 1
       },
@@ -1628,10 +2300,6 @@
       },
       {
         "name": "built-with-rust",
-        "count": 1
-      },
-      {
-        "name": "version-control",
         "count": 1
       },
       {
@@ -1684,10 +2352,6 @@
       },
       {
         "name": "transparency-log",
-        "count": 1
-      },
-      {
-        "name": "sdk",
         "count": 1
       },
       {
@@ -1827,10 +2491,6 @@
         "count": 1
       },
       {
-        "name": "awesome",
-        "count": 1
-      },
-      {
         "name": "capabilities",
         "count": 1
       },
@@ -1848,6 +2508,18 @@
       },
       {
         "name": "web-security",
+        "count": 1
+      },
+      {
+        "name": "agentic-ide",
+        "count": 1
+      },
+      {
+        "name": "ai-coding-assistant",
+        "count": 1
+      },
+      {
+        "name": "kanban",
         "count": 1
       },
       {
@@ -1903,15 +2575,15 @@
         "count": 1
       },
       {
-        "name": "genai",
-        "count": 1
-      },
-      {
         "name": "harness",
         "count": 1
       },
       {
-        "name": "hermes",
+        "name": "omp",
+        "count": 1
+      },
+      {
+        "name": "pi",
         "count": 1
       },
       {
@@ -1963,19 +2635,19 @@
         "count": 1
       },
       {
-        "name": "design",
+        "name": "anti-slop",
         "count": 1
       },
       {
-        "name": "lowcode",
+        "name": "landing-page",
         "count": 1
       },
       {
-        "name": "nocode",
+        "name": "ui-design",
         "count": 1
       },
       {
-        "name": "vibecoding",
+        "name": "web-design",
         "count": 1
       },
       {
@@ -1992,6 +2664,14 @@
       },
       {
         "name": "claude-code-plugin",
+        "count": 1
+      },
+      {
+        "name": "embeddings",
+        "count": 1
+      },
+      {
+        "name": "long-term-memory",
         "count": 1
       },
       {
@@ -2079,10 +2759,6 @@
         "count": 1
       },
       {
-        "name": "code-review",
-        "count": 1
-      },
-      {
         "name": "apex",
         "count": 1
       },
@@ -2103,11 +2779,11 @@
         "count": 1
       },
       {
-        "name": "gitlab-ci",
+        "name": "gemini-cli-extension",
         "count": 1
       },
       {
-        "name": "groovy",
+        "name": "gitlab-ci",
         "count": 1
       },
       {
@@ -2132,10 +2808,6 @@
       },
       {
         "name": "terraform",
-        "count": 1
-      },
-      {
-        "name": "notion-api",
         "count": 1
       },
       {
@@ -2235,10 +2907,6 @@
         "count": 1
       },
       {
-        "name": "tauri",
-        "count": 1
-      },
-      {
         "name": "gastown",
         "count": 1
       },
@@ -2251,11 +2919,11 @@
         "count": 1
       },
       {
-        "name": "multi-agent",
+        "name": "workflows",
         "count": 1
       },
       {
-        "name": "workflows",
+        "name": "federation",
         "count": 1
       },
       {
@@ -2271,23 +2939,7 @@
         "count": 1
       },
       {
-        "name": "coding-agents",
-        "count": 1
-      },
-      {
-        "name": "models",
-        "count": 1
-      },
-      {
         "name": "models-dev",
-        "count": 1
-      },
-      {
-        "name": "sst",
-        "count": 1
-      },
-      {
-        "name": "sst-inspired",
         "count": 1
       },
       {
@@ -2295,19 +2947,15 @@
         "count": 1
       },
       {
-        "name": "status-page",
+        "name": "desktop",
         "count": 1
       },
       {
-        "name": "cargo",
+        "name": "gpui-kit",
         "count": 1
       },
       {
-        "name": "codingagent",
-        "count": 1
-      },
-      {
-        "name": "crossterm",
+        "name": "webmcp",
         "count": 1
       },
       {
@@ -2340,6 +2988,10 @@
       },
       {
         "name": "customization",
+        "count": 1
+      },
+      {
+        "name": "personalization",
         "count": 1
       },
       {
@@ -2519,11 +3171,19 @@
         "count": 1
       },
       {
+        "name": "pam",
+        "count": 1
+      },
+      {
         "name": "pki",
         "count": 1
       },
       {
         "name": "private-ca",
+        "count": 1
+      },
+      {
+        "name": "privileged-access-management",
         "count": 1
       },
       {
@@ -2564,6 +3224,10 @@
       },
       {
         "name": "azure-keyvault",
+        "count": 1
+      },
+      {
+        "name": "dotnet",
         "count": 1
       },
       {
@@ -2619,7 +3283,19 @@
         "count": 1
       },
       {
-        "name": "gateway-services",
+        "name": "agent-gateway",
+        "count": 1
+      },
+      {
+        "name": "ai-governance",
+        "count": 1
+      },
+      {
+        "name": "api-gateway",
+        "count": 1
+      },
+      {
+        "name": "failover",
         "count": 1
       },
       {
@@ -2635,7 +3311,19 @@
         "count": 1
       },
       {
+        "name": "llm-proxy",
+        "count": 1
+      },
+      {
+        "name": "llm-router",
+        "count": 1
+      },
+      {
         "name": "load-balancing",
+        "count": 1
+      },
+      {
+        "name": "model-context-protocol",
         "count": 1
       },
       {
@@ -2643,7 +3331,11 @@
         "count": 1
       },
       {
-        "name": "token-management",
+        "name": "openai-compatible",
+        "count": 1
+      },
+      {
+        "name": "semantic-cache",
         "count": 1
       },
       {
@@ -2691,11 +3383,11 @@
         "count": 1
       },
       {
-        "name": "a2a",
+        "name": "dapr",
         "count": 1
       },
       {
-        "name": "dapr",
+        "name": "fastapi",
         "count": 1
       },
       {
@@ -2751,6 +3443,10 @@
         "count": 1
       },
       {
+        "name": "webui",
+        "count": 1
+      },
+      {
         "name": "agentclientprotocol",
         "count": 1
       },
@@ -2763,7 +3459,7 @@
         "count": 1
       },
       {
-        "name": "local-first",
+        "name": "beginner",
         "count": 1
       },
       {
@@ -2799,27 +3495,7 @@
         "count": 1
       },
       {
-        "name": "artifacts",
-        "count": 1
-      },
-      {
-        "name": "chatgpt-clone",
-        "count": 1
-      },
-      {
-        "name": "clone",
-        "count": 1
-      },
-      {
         "name": "deepseek",
-        "count": 1
-      },
-      {
-        "name": "google",
-        "count": 1
-      },
-      {
-        "name": "gpt-5",
         "count": 1
       },
       {
@@ -2827,15 +3503,7 @@
         "count": 1
       },
       {
-        "name": "o1",
-        "count": 1
-      },
-      {
-        "name": "responses-api",
-        "count": 1
-      },
-      {
-        "name": "vision",
+        "name": "llm-ui",
         "count": 1
       },
       {
@@ -2935,10 +3603,6 @@
         "count": 1
       },
       {
-        "name": "composable-architecture",
-        "count": 1
-      },
-      {
         "name": "front-end",
         "count": 1
       },
@@ -2991,10 +3655,6 @@
         "count": 1
       },
       {
-        "name": "electron",
-        "count": 1
-      },
-      {
         "name": "microsoft",
         "count": 1
       },
@@ -3019,23 +3679,15 @@
         "count": 1
       },
       {
+        "name": "datadog-agent",
+        "count": 1
+      },
+      {
         "name": "distributed-tracing",
         "count": 1
       },
       {
         "name": "logging",
-        "count": 1
-      },
-      {
-        "name": "metrics",
-        "count": 1
-      },
-      {
-        "name": "observability",
-        "count": 1
-      },
-      {
-        "name": "open-telemetry",
         "count": 1
       },
       {
@@ -3175,6 +3827,10 @@
         "count": 1
       },
       {
+        "name": "skill",
+        "count": 1
+      },
+      {
         "name": "production",
         "count": 1
       },
@@ -3192,10 +3848,6 @@
       },
       {
         "name": "trufflehog",
-        "count": 1
-      },
-      {
-        "name": "verification",
         "count": 1
       },
       {
@@ -3279,6 +3931,10 @@
         "count": 1
       },
       {
+        "name": "secret-scanning",
+        "count": 1
+      },
+      {
         "name": "security-automation",
         "count": 1
       },
@@ -3328,10 +3984,6 @@
       },
       {
         "name": "file-search",
-        "count": 1
-      },
-      {
-        "name": "launcher",
         "count": 1
       },
       {
@@ -3454,7 +4106,7 @@
         "url": "https://github.com/obra/superpowers",
         "description": "An agentic skills framework & software development methodology that works.",
         "language": "Shell",
-        "stars": 269936,
+        "stars": 331662,
         "topics": [
           "ai",
           "brainstorming",
@@ -3467,12 +4119,35 @@
         ]
       },
       {
+        "name": "hermes-agent",
+        "fullName": "NousResearch/hermes-agent",
+        "url": "https://github.com/NousResearch/hermes-agent",
+        "description": "The agent that grows with you",
+        "language": "Python",
+        "stars": 267877,
+        "topics": [
+          "ai",
+          "ai-agent",
+          "ai-agents",
+          "anthropic",
+          "chatgpt",
+          "claude",
+          "claude-code",
+          "codex",
+          "hermes",
+          "hermes-agent",
+          "llm",
+          "nous-research",
+          "openai"
+        ]
+      },
+      {
         "name": "react",
         "fullName": "react/react",
         "url": "https://github.com/react/react",
         "description": "The library for web and native user interfaces.",
         "language": "JavaScript",
-        "stars": 247134,
+        "stars": 252693,
         "topics": [
           "declarative",
           "frontend",
@@ -3488,7 +4163,7 @@
         "url": "https://github.com/multica-ai/andrej-karpathy-skills",
         "description": "A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls.",
         "language": null,
-        "stars": 201046,
+        "stars": 238134,
         "topics": []
       },
       {
@@ -3497,34 +4172,36 @@
         "url": "https://github.com/anomalyco/opencode",
         "description": "The open source coding agent.",
         "language": "TypeScript",
-        "stars": 195594,
+        "stars": 230745,
         "topics": []
+      },
+      {
+        "name": "skills",
+        "fullName": "anthropics/skills",
+        "url": "https://github.com/anthropics/skills",
+        "description": "Public repository for Agent Skills",
+        "language": "Python",
+        "stars": 203763,
+        "topics": [
+          "agent-skills"
+        ]
       },
       {
         "name": "claude-code",
         "fullName": "anthropics/claude-code",
         "url": "https://github.com/anthropics/claude-code",
         "description": "Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through natural language commands.",
-        "language": "Python",
-        "stars": 140884,
-        "topics": []
-      },
-      {
-        "name": "gstack",
-        "fullName": "garrytan/gstack",
-        "url": "https://github.com/garrytan/gstack",
-        "description": "Use Garry Tan's exact Claude Code setup: 23 opinionated tools that serve as CEO, Designer, Eng Manager, Release Manager, Doc Engineer, and QA",
         "language": "TypeScript",
-        "stars": 127267,
+        "stars": 157947,
         "topics": []
       },
       {
         "name": "spec-kit",
         "fullName": "github/spec-kit",
         "url": "https://github.com/github/spec-kit",
-        "description": "💫 Toolkit to help you get started with Spec-Driven Development",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
         "language": "Python",
-        "stars": 126028,
+        "stars": 153559,
         "topics": [
           "ai",
           "copilot",
@@ -3536,33 +4213,18 @@
         ]
       },
       {
-        "name": "rust",
-        "fullName": "rust-lang/rust",
-        "url": "https://github.com/rust-lang/rust",
-        "description": "Empowering everyone to build reliable and efficient software.",
-        "language": "Rust",
-        "stars": 115390,
-        "topics": [
-          "compiler",
-          "language",
-          "rust"
-        ]
-      },
-      {
-        "name": "gemini-cli",
-        "fullName": "google-gemini/gemini-cli",
-        "url": "https://github.com/google-gemini/gemini-cli",
-        "description": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
+        "name": "gstack",
+        "fullName": "garrytan/gstack",
+        "url": "https://github.com/garrytan/gstack",
+        "description": "Ship agent-written code you can trust: review, QA, a destructive-command guard and PRs that carry their own evidence, for Claude Code and other coding agents.",
         "language": "TypeScript",
-        "stars": 106436,
+        "stars": 143304,
         "topics": [
-          "ai",
+          "agent-skills",
           "ai-agents",
-          "cli",
-          "gemini",
-          "gemini-api",
-          "mcp-client",
-          "mcp-server"
+          "claude-code",
+          "code-review",
+          "codex"
         ]
       },
       {
@@ -3571,16 +4233,59 @@
         "url": "https://github.com/openai/codex",
         "description": "Lightweight coding agent that runs in your terminal",
         "language": "Rust",
-        "stars": 105064,
+        "stars": 137167,
         "topics": []
+      },
+      {
+        "name": "pi",
+        "fullName": "earendil-works/pi",
+        "url": "https://github.com/earendil-works/pi",
+        "description": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
+        "language": "TypeScript",
+        "stars": 125362,
+        "topics": []
+      },
+      {
+        "name": "taste-skill",
+        "fullName": "Leonxlnx/taste-skill",
+        "url": "https://github.com/Leonxlnx/taste-skill",
+        "description": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
+        "language": "JavaScript",
+        "stars": 124872,
+        "topics": [
+          "agent-skills",
+          "ai-agents",
+          "anti-slop",
+          "claude-code",
+          "codex",
+          "cursor",
+          "design-system",
+          "frontend",
+          "landing-page",
+          "ui-design",
+          "web-design"
+        ]
+      },
+      {
+        "name": "rust",
+        "fullName": "rust-lang/rust",
+        "url": "https://github.com/rust-lang/rust",
+        "description": "Empowering everyone to build reliable and efficient software.",
+        "language": "Rust",
+        "stars": 122552,
+        "topics": [
+          "compiler",
+          "language",
+          "rust"
+        ]
       },
       {
         "name": "claude-mem",
         "fullName": "thedotmack/claude-mem",
         "url": "https://github.com/thedotmack/claude-mem",
         "description": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
-        "language": "JavaScript",
-        "stars": 90261,
+        "language": "TypeScript",
+        "stars": 121444,
         "topics": [
           "ai",
           "ai-agents",
@@ -3605,44 +4310,20 @@
         ]
       },
       {
-        "name": "pi",
-        "fullName": "earendil-works/pi",
-        "url": "https://github.com/earendil-works/pi",
-        "description": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
+        "name": "gemini-cli",
+        "fullName": "google-gemini/gemini-cli",
+        "url": "https://github.com/google-gemini/gemini-cli",
+        "description": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
         "language": "TypeScript",
-        "stars": 86317,
-        "topics": []
-      },
-      {
-        "name": "OpenHands",
-        "fullName": "OpenHands/OpenHands",
-        "url": "https://github.com/OpenHands/OpenHands",
-        "description": "🙌 OpenHands: AI-Driven Development",
-        "language": "TypeScript",
-        "stars": 83596,
+        "stars": 109545,
         "topics": [
-          "agent",
-          "artificial-intelligence",
-          "chatgpt",
-          "claude-ai",
+          "ai",
+          "ai-agents",
           "cli",
-          "developer-tools",
-          "gpt",
-          "llm",
-          "openai"
-        ]
-      },
-      {
-        "name": "lazygit",
-        "fullName": "jesseduffield/lazygit",
-        "url": "https://github.com/jesseduffield/lazygit",
-        "description": "simple terminal UI for git commands",
-        "language": "Go",
-        "stars": 81182,
-        "topics": [
-          "cli",
-          "git",
-          "terminal"
+          "gemini",
+          "gemini-api",
+          "mcp-client",
+          "mcp-server"
         ]
       },
       {
@@ -3651,7 +4332,7 @@
         "url": "https://github.com/Egonex-AI/Understand-Anything",
         "description": "Graphs that teach > graphs that impress. Turn any code into an interactive knowledge graph you can explore, search, and ask questions about. Works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, and more.",
         "language": "TypeScript",
-        "stars": 78685,
+        "stars": 95231,
         "topics": [
           "antigravity-skills",
           "business-knowledge",
@@ -3673,62 +4354,67 @@
         ]
       },
       {
-        "name": "taste-skill",
-        "fullName": "Leonxlnx/taste-skill",
-        "url": "https://github.com/Leonxlnx/taste-skill",
-        "description": "Taste-Skill - gives your AI good taste. stops the AI from generating boring, generic slop ",
+        "name": "uptime-kuma",
+        "fullName": "louislam/uptime-kuma",
+        "url": "https://github.com/louislam/uptime-kuma",
+        "description": "A fancy self-hosted monitoring tool",
         "language": "JavaScript",
-        "stars": 74774,
+        "stars": 95144,
         "topics": [
-          "agent",
-          "ai",
-          "claude",
-          "claude-code",
-          "codex",
-          "coding",
-          "design",
-          "frontend",
-          "lowcode",
-          "nocode",
-          "skill",
-          "skills",
-          "vibecoding"
+          "docker",
+          "monitor",
+          "monitoring",
+          "responsive",
+          "self-hosted",
+          "selfhosted",
+          "single-page-app",
+          "socket-io",
+          "uptime",
+          "uptime-monitoring",
+          "webapp",
+          "websocket"
         ]
       },
       {
-        "name": "ansible",
-        "fullName": "ansible/ansible",
-        "url": "https://github.com/ansible/ansible",
-        "description": "Ansible is a radically simple IT automation platform that makes your applications and systems easier to deploy and maintain. Automate everything from code deployment to network configuration to cloud management, in a language that approaches plain English, using SSH, with no agents to install on remote systems. https://docs.ansible.com.",
-        "language": "Python",
-        "stars": 70285,
+        "name": "OpenHands",
+        "fullName": "OpenHands/OpenHands",
+        "url": "https://github.com/OpenHands/OpenHands",
+        "description": "🙌 OpenHands: AI-Driven Development",
+        "language": "TypeScript",
+        "stars": 94788,
         "topics": [
-          "ansible",
-          "python"
+          "agent",
+          "artificial-intelligence",
+          "chatgpt",
+          "claude-ai",
+          "cli",
+          "developer-tools",
+          "gpt",
+          "llm",
+          "openai"
+        ]
+      },
+      {
+        "name": "lazygit",
+        "fullName": "jesseduffield/lazygit",
+        "url": "https://github.com/jesseduffield/lazygit",
+        "description": "simple terminal UI for git commands",
+        "language": "Go",
+        "stars": 84253,
+        "topics": [
+          "cli",
+          "git",
+          "terminal"
         ]
       },
       {
         "name": "codegraph",
         "fullName": "colbymchenry/codegraph",
         "url": "https://github.com/colbymchenry/codegraph",
-        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, Codex, Gemini, Cursor, OpenCode, AntiGravity, Kiro, and Hermes Agent — fewer tokens, fewer tool calls, 100% local",
-        "language": "C",
-        "stars": 65645,
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, Codex, Gemini, Cursor, OpenCode, AntiGravity, Kiro, CoPilot, and Hermes Agent — fewer tokens, fewer tool calls, 100% local",
+        "language": "TypeScript",
+        "stars": 79458,
         "topics": []
-      },
-      {
-        "name": "get-shit-done",
-        "fullName": "gsd-build/get-shit-done",
-        "url": "https://github.com/gsd-build/get-shit-done",
-        "description": "A light-weight and powerful meta-prompting, context engineering and spec-driven development system for Claude Code by TÂCHES.",
-        "language": "JavaScript",
-        "stars": 64727,
-        "topics": [
-          "claude-code",
-          "context-engineering",
-          "meta-prompting",
-          "spec-driven-development"
-        ]
       },
       {
         "name": "OpenSpec",
@@ -3736,7 +4422,7 @@
         "url": "https://github.com/Fission-AI/OpenSpec",
         "description": "Spec-driven development (SDD) for AI coding assistants.",
         "language": "TypeScript",
-        "stars": 64419,
+        "stars": 76303,
         "topics": [
           "ai",
           "context-engineering",
@@ -3751,12 +4437,24 @@
         ]
       },
       {
+        "name": "ansible",
+        "fullName": "ansible/ansible",
+        "url": "https://github.com/ansible/ansible",
+        "description": "Ansible is a radically simple IT automation platform that makes your applications and systems easier to deploy and maintain. Automate everything from code deployment to network configuration to cloud management, in a language that approaches plain English, using SSH, with no agents to install on remote systems. https://docs.ansible.com.",
+        "language": "Python",
+        "stars": 71733,
+        "topics": [
+          "ansible",
+          "python"
+        ]
+      },
+      {
         "name": "warp",
         "fullName": "warpdotdev/warp",
         "url": "https://github.com/warpdotdev/warp",
         "description": "Warp is an agentic development environment, born out of the terminal.",
         "language": "Rust",
-        "stars": 64110,
+        "stars": 66206,
         "topics": [
           "bash",
           "linux",
@@ -3774,7 +4472,7 @@
         "url": "https://github.com/rust-lang/rustlings",
         "description": ":crab: Small exercises to get you used to reading and writing Rust code!",
         "language": "Rust",
-        "stars": 63818,
+        "stars": 64902,
         "topics": [
           "beginner-friendly",
           "exercises",
@@ -3783,31 +4481,25 @@
         ]
       },
       {
+        "name": "ghostty",
+        "fullName": "ghostty-org/ghostty",
+        "url": "https://github.com/ghostty-org/ghostty",
+        "description": "👻 Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration.",
+        "language": "Zig",
+        "stars": 64748,
+        "topics": []
+      },
+      {
         "name": "git",
         "fullName": "git/git",
         "url": "https://github.com/git/git",
         "description": "Git Source Code Mirror - This is a publish-only repository but pull requests can be turned into patches to the mailing list via GitGitGadget (https://gitgitgadget.github.io/). Please follow Documentation/SubmittingPatches procedure for any of your improvements.",
         "language": "C",
-        "stars": 62494,
+        "stars": 64597,
         "topics": [
           "c",
           "hacktoberfest",
           "shell"
-        ]
-      },
-      {
-        "name": "crewAI",
-        "fullName": "crewAIInc/crewAI",
-        "url": "https://github.com/crewAIInc/crewAI",
-        "description": "Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
-        "language": "Python",
-        "stars": 56888,
-        "topics": [
-          "agents",
-          "ai",
-          "ai-agents",
-          "aiagentframework",
-          "llms"
         ]
       },
       {
@@ -3816,7 +4508,7 @@
         "url": "https://github.com/BerriAI/litellm",
         "description": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]",
         "language": "Python",
-        "stars": 56006,
+        "stars": 64377,
         "topics": [
           "ai-gateway",
           "anthropic",
@@ -3837,61 +4529,26 @@
         ]
       },
       {
-        "name": "goose",
-        "fullName": "aaif-goose/goose",
-        "url": "https://github.com/aaif-goose/goose",
-        "description": "an open source, extensible AI agent that goes beyond code suggestions - install, execute, edit, and test with any LLM",
-        "language": "Rust",
-        "stars": 52620,
+        "name": "get-shit-done",
+        "fullName": "gsd-build/get-shit-done",
+        "url": "https://github.com/gsd-build/get-shit-done",
+        "description": "A light-weight and powerful meta-prompting, context engineering and spec-driven development system for Claude Code by TÂCHES.",
+        "language": "JavaScript",
+        "stars": 64097,
         "topics": [
-          "acp",
-          "ai",
-          "ai-agents",
-          "mcp"
+          "claude-code",
+          "context-engineering",
+          "meta-prompting",
+          "spec-driven-development"
         ]
-      },
-      {
-        "name": "expo",
-        "fullName": "expo/expo",
-        "url": "https://github.com/expo/expo",
-        "description": "An open-source framework for making universal native apps with React. Expo runs on Android, iOS, and the web.",
-        "language": "TypeScript",
-        "stars": 51501,
-        "topics": [
-          "android",
-          "app-framework",
-          "expo",
-          "framework",
-          "frontend",
-          "ios",
-          "javascript",
-          "mobile",
-          "native",
-          "native-apps",
-          "react",
-          "react-native",
-          "typescript",
-          "universal",
-          "web",
-          "web-framework"
-        ]
-      },
-      {
-        "name": "claude-cookbooks",
-        "fullName": "anthropics/claude-cookbooks",
-        "url": "https://github.com/anthropics/claude-cookbooks",
-        "description": "A collection of notebooks/recipes showcasing some fun and effective ways of using Claude.",
-        "language": "Jupyter Notebook",
-        "stars": 51193,
-        "topics": []
       },
       {
         "name": "voicebox",
         "fullName": "jamiepine/voicebox",
         "url": "https://github.com/jamiepine/voicebox",
         "description": "The open-source AI voice studio. Clone, dictate, create.",
-        "language": "TypeScript",
-        "stars": 49929,
+        "language": "Python",
+        "stars": 61718,
         "topics": [
           "ai",
           "cuda",
@@ -3904,13 +4561,19 @@
         ]
       },
       {
-        "name": "container",
-        "fullName": "apple/container",
-        "url": "https://github.com/apple/container",
-        "description": "A tool for creating and running Linux containers using lightweight virtual machines on a Mac. It is written in Swift, and optimized for Apple silicon. ",
-        "language": "Swift",
-        "stars": 48815,
-        "topics": []
+        "name": "crewAI",
+        "fullName": "crewAIInc/crewAI",
+        "url": "https://github.com/crewAIInc/crewAI",
+        "description": "Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+        "language": "Python",
+        "stars": 61454,
+        "topics": [
+          "agents",
+          "ai",
+          "ai-agents",
+          "aiagentframework",
+          "llms"
+        ]
       }
     ]
   }
