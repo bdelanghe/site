@@ -2045,9 +2045,27 @@ Allow: /
 Sitemap: ${SITE}/sitemap.xml
 `;
 await writeFile(join(dist, "robots.txt"), robotsTxt);
+// Each URL's <lastmod> is that page's own date (site#290). It used to be the corpus
+// ingest date on every URL, which told crawlers that two unchanged posts were edited
+// on the day the corpus was last fetched.
+//   /blog/<slug>             the post's frontmatter date (posts have no "updated")
+//   /blog                    its newest post's date (the index changes when one lands)
+//   pages/ (e.g. /tatami)    the page's required "updated" frontmatter
+//   /, /archive, /interests  the corpus ingest date: their content is the corpus
+// /resume, /provenance, /conformance and /colophon have no date of their own in
+// source, so they get no <lastmod>. The field is optional, and a borrowed date would
+// claim a change that never happened. The build is pure (no git, no clock), so "the
+// day this page's digest last changed" is not something it can know.
+const day = (d) => iso(d).slice(0, 10);
+const lastmod = {
+  "/": date, "/archive": date, "/interests": date,
+  ...(posts.length ? { "/blog": day(posts[0].meta.date) } : {}),
+  ...Object.fromEntries(posts.map((p) => [postUrl(p), day(p.meta.date)])),
+  ...Object.fromEntries(pages.map((p) => [p.meta.path, day(p.meta.updated)])),
+};
 await writeFile(join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  htmlRoutes.map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${date}</lastmod></url>`).join("\n") +
+  htmlRoutes.map((p) => `  <url><loc>${SITE}${p}</loc>${lastmod[p] ? `<lastmod>${lastmod[p]}</lastmod>` : ""}</url>`).join("\n") +
   `\n</urlset>\n`);
 
 console.log(`✓ built dist/  — ${highlights.length} highlights, ${stats.languages.length} languages, +meta/llms.txt/sitemap`);
