@@ -54,10 +54,11 @@
 //                             Systems" (still inline; word-covered by name + brand org).
 //                             (d) format-derived / build-provenance text — month
 //                             abbreviations + "present" from fmtRange, the generated ISO
-//                             date, numeric figures/counts, the short git commit SHA in the
-//                             footer/provenance link (COMMIT.slice(0,7), only set in CI), and
-//                             the anti-scrape email markers "[at]"/"[dot]" — all derive
-//                             deterministically from data/the build (see FORMAT_VOCAB).
+//                             date, numeric figures/counts, and the short git commit SHA in
+//                             the footer/provenance link (COMMIT.slice(0,7), only set in CI)
+//                             — all derive deterministically from data/the build (see
+//                             FORMAT_VOCAB). The email renders as the plain address from
+//                             profile.json since site#289, so its words are atoms already.
 //   LIMITATION         : coverage is word-level, not segment-level — a newly inlined
 //                         phrase whose every word already appears in some atom would not
 //                         be caught (e.g. the deferred inline footer literal above). The
@@ -161,7 +162,7 @@ for (const sub of ["posts", "pages"]) try {
 
 // Format vocabulary — deterministic, data-derived renderings, not free copy (see DEFERRED).
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const FORMAT_VOCAB = new Set([...MONTHS, "present", "at", "dot"]); // "[at]"/"[dot]" = email obfuscation
+const FORMAT_VOCAB = new Set([...MONTHS, "present"]);
 const isFormatToken = (t) =>
   /^[\p{N}]+$/u.test(t) ||              // bare numbers (figures, counts)
   /^\d{4}(-\d{2}){0,2}$/.test(t) ||     // ISO date / date fragment

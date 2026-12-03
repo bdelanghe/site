@@ -5,7 +5,7 @@ The site ships a strict CSP with **no `'unsafe-inline'`, no `'unsafe-hashes'`, n
 
 ```
 default-src 'none';
-script-src  'sha256-…' ×5;
+script-src  'sha256-…' ×4;
 style-src   'self' 'sha256-…' ×4;
 img-src 'self'; font-src 'self'; manifest-src 'self';
 connect-src 'self' https://api.github.com;
@@ -65,15 +65,16 @@ smaller hole than the alternative, and the alternative breaks pages.
 |---|---|---|
 | `scripts/gen-csp.mjs` | last in `npm run build`, after `gen-attestation.mjs` stamps `provenance.html` | the policy is derived from the **final** served bytes |
 | `npm run check:csp` (`csp-gate.mjs`) | build + `csp.yml` | every inline block's hash **re-derived from `dist/`** is in the policy; no `unsafe-*`; no surviving style attribute; `default-src 'none'` present |
-| `npm run check:csp-browser` (`csp-browser-gate.mjs`) | `csp.yml` | every route **loads clean in Chromium** under the policy — zero `securitypolicyviolation`, and the email de-obfuscator provably ran |
+| `npm run check:csp-browser` (`csp-browser-gate.mjs`) | `csp.yml` | every route **loads clean in Chromium** under the policy — zero `securitypolicyviolation` |
 
 `csp-gate.mjs` re-derives rather than trusting anything `gen-csp.mjs` recorded: a gate's own
 claim about itself is not evidence (`docs/agentic-code-hygiene.md` rule 3).
 
 The browser gate is the one that matters most. A hash-based policy that is one byte stale
 does not warn — it silently kills the script, and the page looks fine until someone notices
-the email link never resolved. So "no violation" is **observed**, and the gate additionally
-asserts the de-obfuscator replaced its `[data-mail]` span with a real `mailto:` link.
+the feature the script provided is missing. So "no violation" is **observed**. Until site#289
+the gate also asserted that the email de-obfuscator had replaced its `[data-mail]` span with a
+`mailto:` link; the link is now rendered server-side, so that script and that check are gone.
 
 ### The deploy path lists its generators explicitly
 

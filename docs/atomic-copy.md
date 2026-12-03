@@ -117,7 +117,7 @@ so templates read one `profile` object.
 const tokens = {
   org, tagline, thesis, brandDesc,   // ← brand/content/strings.json (verbal, org-level)
   name, role, headline,              // ← profile / presentation slugs
-  email: emailObf,                   // ← obfuscated so transcluded prose stays un-harvestable
+  email,                             // ← the canonical address, plain (obfuscated until site#289)
   proof: { …label → href },          // ← derived from canonical projects[]
   repo:  { …name → url },            // ← derived from data/site.json highlights
 };

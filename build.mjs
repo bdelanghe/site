@@ -120,24 +120,16 @@ const basics = canonical.basics ?? {};
 const name = basics.name, role = basics.label, headline = basics.headline, summary = basics.summary, email = basics.email;
 const work = canonical.work ?? [];
 
-// Anti-scrape contact. Spambots harvest plaintext `user@host` / `mailto:` straight
-// from the static HTML, llms.txt, and JSON — that's the inbound "website-tools" spam.
-// So we never emit the address adjacently: it ships obfuscated as
-// `cv [at] robertdelanghe [dot] dev`, and EMAIL_SCRIPT re-forms the real mailto + text
-// at runtime. Humans (and headless Chrome, for the résumé PDF) get a normal clickable
-// link; a `\b[\w.]+@[\w.]+\.\w+` harvester finds nothing to grab. No-JS readers still
-// see the human-readable obfuscated form.
-const [emailUser, emailHost] = (email || "").split("@");
-const emailObf = email ? `${emailUser} [at] ${emailHost.replace(/\./g, " [dot] ")}` : "";
-// It ships as a <span>, not an <a>. With JS off there is no address to link to —
-// the obfuscated form is not a valid mailto — so an <a> there would be a link that
-// does not navigate: lone flags it (LONE_SEMANTIC_LINK_WITHOUT_HREF), and a keyboard
-// user tabs to a control that does nothing. The script replaces the span with a real
-// anchor once the address is re-formed, carrying any class across so the styling
-// (.rows__mail, .no-link-icon) is identical before and after.
+// Contact: a plain mailto link, rendered server-side (site#289). The address used to
+// ship obfuscated as `cv [at] robertdelanghe [dot] dev` and was re-formed into a link
+// by an inline script, while the JSON-LD on the same pages carried
+// "mailto:cv@robertdelanghe.dev" in plaintext. So a harvester parsing the record got
+// the address, and the readers this site is built for got the obfuscated string: a
+// visitor with JS off had text to retype, and an agent reading the Markdown twin got
+// "[at]". It is a role address published on a résumé, so every surface that shows it
+// now shows the same real address, and the page, its twin and its record agree.
 const mailLink = ({ cls = "" } = {}) =>
-  email ? `<span${cls ? ` class="${cls}"` : ""} data-mail="${esc(emailObf)}">${esc(emailObf)}</span>` : "";
-const EMAIL_SCRIPT = `<script>for(const s of document.querySelectorAll('[data-mail]')){const m=s.getAttribute('data-mail').replace(' [at] ','@').replace(/ \\[dot\\] /g,'.');const a=document.createElement('a');if(s.className)a.className=s.className;a.href='mailto:'+m;a.textContent=m;s.replaceWith(a);}</script>`;
+  email ? `<a${cls ? ` class="${cls}"` : ""} href="mailto:${esc(email)}">${esc(email)}</a>` : "";
 // On-load freshness probe for the /provenance seal: "are we the latest build?" in
 // two honest senses — your view vs the live deploy (signed baked-in commit vs a
 // fresh /provenance.json; same origin, a cache-freshness check not trust), and the
@@ -215,7 +207,7 @@ const strings = (await exists(join(brand, "content", "strings.json"))) ? await l
 const tokens = {
   org: sval(strings.name), tagline: sval(strings.tagline), thesis: sval(strings.thesis), brandDesc: sval(strings.description),
   name, role, headline,
-  email: emailObf, // posts transclude {{email}} into prose — keep it un-harvestable too
+  email, // posts transclude {{email}} into prose: the same address the pages show
 
   proof: Object.fromEntries(proof.map((p) => [p.label, p.href])),
   repo: Object.fromEntries((site.highlights || []).map((h) => [h.name, h.url])),
@@ -843,7 +835,6 @@ const html = `<!doctype html>
 
     ${siteFooter()}
   </main>
-  ${EMAIL_SCRIPT}
 </body>
 </html>
 `;
@@ -944,7 +935,7 @@ const resumeDoc = {
   ...canonical,
   // Drop the plaintext email from the published JSON — it's a stable, machine-readable
   // URL, i.e. prime scrape bait. The address still reaches humans on the rendered page
-  // (obfuscated + JS-assembled). email is optional in JSON Resume, so this stays valid.
+  // (a plain mailto link). email is optional in JSON Resume, so this stays valid.
   basics: (({ email: _drop, ...rest }) => rest)(canonical.basics ?? {}),
   // Drop the internal worklog pointer — it references the private evidence base
   // (bdelanghe/worklog) and must never reach the public /resume.json. Kept in the
@@ -1015,7 +1006,6 @@ ${jsonLd}
   <h2>${copy("resume.section.education")}</h2>${rEdu}
   </article>
   </main>
-  ${EMAIL_SCRIPT}
 </body>
 </html>
 `;
@@ -1288,12 +1278,13 @@ for (const f of [bFonts, bTokens, bBase, ...bFontFiles.values()]) {
 // each page's <head> and listed in llms.txt. A deterministic function of the same
 // contracts the HTML renders from. (Posts emit their .md inside the post loop above.)
 const mdLink = (label, href) => `[${label}](${href.startsWith("/") ? SITE + href : href})`;
+const mailMd = email ? mdLink(email, `mailto:${email}`) : ""; // the twin of mailLink (site#289)
 const indexMd = `# ${name} — ${role}
 
 > ${headline}
 ${deck ? `\n${deck}\n` : ""}${cityLine ? `\n${cityLine}\n` : ""}${s ? `\n## ${copy("now.eyebrow")}\n${[
   s.role ? `- **${copy("now.at")}** — ${s.roleHref ? mdLink(s.role, s.roleHref) : s.role}` : "",
-  email ? `- **${copy("now.contact")}** — ${emailObf}` : "",
+  email ? `- **${copy("now.contact")}** — ${mailMd}` : "",
   s.note ? `- ${s.noteHref ? mdLink(s.note, s.noteHref) : s.note}` : "",
 ].filter(Boolean).join("\n")}\n` : ""}
 ## ${copy("work.eyebrow")}
@@ -1309,7 +1300,7 @@ ${c.kicker}
 ${work.map((w) => `- **${w.name}**${w.position ? ` · ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.summary ? ` — ${w.summary}` : ""}`).join("\n")}
 ${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
 ## ${copy("llms.links")}
-${profile.links.map((l) => l.href.startsWith("mailto:") ? `- ${emailObf}` : `- ${mdLink(l.label, l.href)}`).join("\n")}
+${profile.links.map((l) => l.href.startsWith("mailto:") ? `- ${mailMd}` : `- ${mdLink(l.label, l.href)}`).join("\n")}
 `;
 await writeFile(join(dist, "index.md"), indexMd);
 // Also at the bare "/.md" — every other page's twin is its clean path + ".md"
@@ -1319,7 +1310,7 @@ await writeFile(join(dist, "index.md"), indexMd);
 await writeFile(join(dist, ".md"), indexMd);
 
 const rLinksMd = social.map((sp) => mdLink(sp.network, sp.url)).join(" · ");
-const rContactMd = [rLocation, rLinksMd, emailObf].filter(Boolean).join(" · ");
+const rContactMd = [rLocation, rLinksMd, mailMd].filter(Boolean).join(" · ");
 const resumeMd = `# ${name}
 
 ${role}${headline ? ` · ${headline.replace(/\.$/, "")}` : ""}
@@ -1343,9 +1334,9 @@ ${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(",
 await writeFile(join(dist, "resume.md"), resumeMd);
 
 // ---- /.well-known/security.txt (RFC 9116) ---------------------------------------
-// A machine-readable security-contact channel — the one surface where the canonical
-// email ships obfuscation-free, by design (researchers need a real channel). Expires
-// is stamped a year out from the corpus build date (the weekly refresh rolls it forward,
+// A machine-readable security-contact channel: the canonical email as a mailto, so
+// researchers have a real channel. Expires is stamped a year out from the corpus build
+// date (the weekly refresh rolls it forward,
 // so it never goes stale). Content-Type comes from the existing /*.txt rule.
 // expires a year out from the corpus build date (the kit helper), so the weekly
 // refresh rolls it forward and it never goes stale.
@@ -2008,8 +1999,8 @@ const mdRoutes = ["/.md", "/index.md", "/resume.md", "/archive.md", "/blog.md", 
 // is the only way to cover every response including the sidecar artifacts.
 //
 // NOT set here, deliberately:
-//   Content-Security-Policy — every page carries an inline <script> (the email
-//     de-obfuscator, the provenance freshness probe) and inline style="" attributes on
+//   Content-Security-Policy — pages carry inline <script>s (the provenance freshness
+//     probe; until site#289, an email de-obfuscator too) and inline style="" attributes on
 //     the language bars. Hashes cover the scripts, but a style ATTRIBUTE cannot be
 //     hashed — it needs 'unsafe-hashes', and ld+json's treatment under script-src still
 //     varies. A CSP shipped without testing against the live edge is a broken page, so

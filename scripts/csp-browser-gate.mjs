@@ -118,12 +118,11 @@ for (const route of [...ROUTES, "/this-path-should-never-exist-12345"]) {
   const cspv = (await read(() => window.__cspv || [], "violations")) ?? [];
   const state = (await read(() => ({
     header: !!document.querySelector("h1, .intro"),
-    pending: document.querySelectorAll("[data-mail]").length,
     mailto: document.querySelectorAll('a[href^="mailto:"]').length,
-  }), "page state")) ?? { header: true, pending: 0, mailto: 0 };
-  // An inline script the policy blocks leaves the obfuscated span in place, so this is the
-  // functional counterpart to "no violation was reported".
-  if (state.pending) cspv.push(`${state.pending} unresolved [data-mail] — the de-obfuscator did not run`);
+  }), "page state")) ?? { header: true, mailto: 0 };
+  // The email used to be re-formed by an inline script, and an unresolved [data-mail] span
+  // here was this gate's functional check that inline scripts ran. Since site#289 the
+  // mailto is rendered server-side, so there is no span left to check.
   if (!state.header && !route.includes("should-never-exist")) cspv.push("page rendered no heading — it may not have loaded");
 
   // Two exclusions, both narrow: a cert failure is a TLS-intercepting proxy rather than the
@@ -139,7 +138,7 @@ for (const route of [...ROUTES, "/this-path-should-never-exist-12345"]) {
   const real = [...cspv, ...errs.filter((e) => !ignorable(e) && !e.startsWith("navigation:"))];
   if (transport.length) { unreachable++; console.log(`  ? ${route}`); transport.forEach((v) => console.log(`      ${v}`)); }
   else if (real.length) { problems += real.length; console.log(`  ✗ ${route}`); real.forEach((v) => console.log(`      ${v}`)); }
-  else console.log(`  ✓ ${route}${state.mailto ? `  (mailto resolved)` : ""}`);
+  else console.log(`  ✓ ${route}${state.mailto ? `  (mailto link)` : ""}`);
   await page.close();
 }
 await browser.close();

@@ -5,9 +5,9 @@ name: csp
 #   build   — csp-gate.mjs re-derives every inline block's hash from dist/ and checks the
 #             policy in dist/_headers covers it. Catches a stale hash before it ships.
 #   browser — csp-browser-gate.mjs loads every route in Chromium UNDER the policy and fails
-#             on any securitypolicyviolation, plus asserts the email de-obfuscator actually
-#             ran. A hash-based policy that is one byte stale does not warn — it silently
-#             kills the script — so "no violation" has to be observed, not assumed.
+#             on any securitypolicyviolation. A hash-based policy that is one byte stale
+#             does not warn — it silently kills the script — so "no violation" has to be
+#             observed, not assumed.
 #
 # The `live` job re-runs the browser gate against the SERVED policy after a deploy
 # completes, which is the only place a CDN that drops, rewrites, or doubles the header is
