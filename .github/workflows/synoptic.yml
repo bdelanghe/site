@@ -9,6 +9,6 @@ permissions:
   contents: read
 jobs:
   site:
-    uses: bounded-systems/synoptic/.github/workflows/site-ci.yml@v0.5.1
+    uses: bounded-systems/synoptic/.github/workflows/site-ci.yml@616f4022b16c4b4e7e41f904f133d39316b9d5c4 # v0.5.1
     permissions:
       contents: read
