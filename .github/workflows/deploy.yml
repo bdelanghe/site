@@ -43,6 +43,12 @@ jobs:
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
+      - name: Corpus is fresh (stale data/site.json never reaches a deploy)
+        # This pipeline builds with nix, which runs build.mjs alone and never npm's
+        # prebuild, so the freshness gate is named here. It is what would have
+        # stopped 2026-08-10 data being built, signed and promoted on 2026-08-27
+        # (site#284). Unblock it with `gh workflow run refresh.yml`.
+        run: nix develop .#deploy --command node scripts/freshness-gate.mjs
       - name: Build (nix, reproducible)
         run: nix build .#site -L
       - name: Stage dist

@@ -150,6 +150,10 @@ jobs:
         # integrity/verify/verify.mjs re-hashes the preview URL against the signed
         # manifest and a single rewritten byte would fail the deploy before promotion.
         run: node --test worker/index.test.mjs
+      - name: Corpus-freshness gate tests (the 2026-08 incident fails, one missed refresh passes)
+        # The gate itself runs in prebuild and in deploy.yml against the real
+        # data/site.json; these pin its logic with the clock supplied (site#284).
+        run: node --test scripts/freshness-gate.test.mjs
       - name: Install structure-audit deps (vendored conformance-kit tenant)
         run: npm ci --prefix vendor/conformance-kit/integrity/structure-audit
       - name: Whole-page structure gate (reader survivability + outline + links)
