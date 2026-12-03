@@ -53,20 +53,19 @@ jobs:
       - name: Gate the fresh corpus (honesty + grounding)
         run: nix develop --command bash -euo pipefail -c 'npm ci --no-audit --no-fund && npm run audit'
 
-      - name: Commit if changed
-        id: commit
+      # Every successful run commits. fetch.mjs stamps generatedAt on each ingest,
+      # so data/site.json always differs, and that stamp is the heartbeat the
+      # freshness gate reads (scripts/freshness-gate.mjs, site#284). A run that
+      # ends without this commit is a failed run. There used to be a "corpus
+      # unchanged" branch here that could never be taken, and skipping the commit
+      # on a quiet week would now let a healthy refresh go stale.
+      - name: Commit the refreshed corpus
         run: |
-          if git diff --quiet -- data/site.json; then
-            echo "corpus unchanged"
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/site.json
-            git commit -m "chore: refresh corpus (data/site.json)"
-            git push
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/site.json
+          git commit -m "chore: refresh corpus (data/site.json)"
+          git push
 
       # A push made with the default GITHUB_TOKEN does NOT trigger workflows
       # (GitHub's recursion guard), so the corpus commit would sit undeployed
@@ -74,7 +73,6 @@ jobs:
       # generated-date for weeks. workflow_dispatch via the API is the
       # documented exception to that guard: kick deploy explicitly.
       - name: Deploy the refreshed corpus
-        if: steps.commit.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"

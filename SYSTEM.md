@@ -158,6 +158,7 @@ submodule. No tribal knowledge: edit the contract, push, the site regenerates an
 - `copy-review.yml` — agentic copy review (report-only; `--strict` to block).
 - `audit.yml` — `npm run audit`: prose + grounding gates via the vendored auditor (`--strict`: blocks on error / ungrounded).
 - `linkedin-check.yml` — `profile.json` ↔ LinkedIn drift (report-only).
+- `scripts/freshness-gate.mjs` — `data/site.json` must be younger than two refresh cycles + 1 day (15 days for the weekly cron), read from `refresh.yml`. Runs in `prebuild` and before deploy's nix build (blocking). When it fails, the refresh has stopped: fix it and `gh workflow run refresh.yml`; never hand-edit `generatedAt`.
 
 **Definition of done (handoff-ready):**
 - [ ] `npm run build` green; both contracts schema-valid.
