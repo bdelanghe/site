@@ -39,6 +39,11 @@ jobs:
         # write and pull-requests: write. A tag is a pointer its owner can move, so
         # the job ran whatever v7 pointed at that day (site#288).
         run: node scripts/check-action-pins.mjs
+      - name: Social cards are 1200x630 and within the byte budget
+        # The og:image cards shipped at about 620 KB each, 18 times the brand
+        # lockup at the same size, because nothing measured them (site#286).
+        # cards.yml runs the same check before it opens a card PR.
+        run: node scripts/check-card-budget.mjs
       - name: brand pin parity (npm and Nix compose against the same brand)
         # @bdelanghe/brand is a git dependency with no release, pinned twice: by
         # package-lock.json for `npm ci` and by flake.lock for the hermetic build

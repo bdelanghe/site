@@ -82,6 +82,13 @@
           deploy = pkgs.mkShell {
             packages = [ pkgs.nodejs_22 pkgs.wrangler pkgs.cosign pkgs.oras ];
           };
+          # Cards shell: pngquant + oxipng shrink the og:image cards that
+          # .github/workflows/cards.yml renders (scripts/shrink-card.sh, site#286).
+          # Pinned via flake.lock like the deploy toolchain, so a card shrunk
+          # locally and one shrunk in CI come from the same binaries.
+          cards = pkgs.mkShell {
+            packages = [ pkgs.nodejs_22 pkgs.pngquant pkgs.oxipng ];
+          };
         });
     };
 }

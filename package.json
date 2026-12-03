@@ -25,6 +25,7 @@
     "check:integrity": "node scripts/vendor-integrity.mjs --check",
     "check:workflow-shell": "node scripts/check-workflow-shell.mjs",
     "check:action-pins": "node scripts/check-action-pins.mjs",
+    "check:cards": "node scripts/check-card-budget.mjs",
     "check:brand-pin": "node scripts/check-brand-pin.mjs",
     "check:shacl": "node vendor/conformance-kit/gates/shacl-runner.mjs contract/jsonld.shapes.ttl dist",
     "check:seo": "SEO_DEPLOY_SIDECARS=/rekor,/provenance.json,/site.sha256,/resume.pdf,/attestation.intoto.json,/sbom.spdx.json,/mcp node vendor/conformance-kit/gates/seo-gate.mjs dist",

@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      # Nix provides the flake's cards shell (pngquant + oxipng, pinned by flake.lock)
+      # that scripts/shrink-card.sh runs in.
+      - uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
 
       - name: Fetch brand content tokens
         run: curl -fsSL https://raw.githubusercontent.com/bdelanghe/brand/main/content/strings.json -o /tmp/strings.json
@@ -31,6 +34,9 @@ jobs:
               --force-device-scale-factor=1 --window-size=1200,630 \
               --screenshot="$2" "file://$1"
             echo "generated $2"
+            # Chrome writes an unoptimised RGBA PNG (~620 KB); shrink it to a
+            # 24-colour palette (~45 KB) before it is committed (site#286).
+            nix develop .#cards --command bash scripts/shrink-card.sh "$2"
           }
           # Homepage og:image — the personal home card (foregrounds the person, not the
           # org). Generate-if-missing like posts; delete it to refresh after a copy change.
@@ -45,6 +51,11 @@ jobs:
             node card.mjs --slug "$slug" --strings /tmp/strings.json --out "/tmp/$slug.html"
             shot "/tmp/$slug.html" "$png"
           done
+
+      - name: Every card is 1200x630 and within the byte budget
+        # The PR below is pushed with GITHUB_TOKEN, so no PR workflow runs on it:
+        # an oversized card has to fail here, or it ships (site#286).
+        run: node scripts/check-card-budget.mjs
 
       - name: Open a PR if any cards were added
         uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
