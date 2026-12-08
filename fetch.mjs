@@ -81,12 +81,18 @@ const ownRepos = await ghAll("/user/repos?affiliation=owner", { token: USER_TOKE
   warn(`/user/repos → ${e.status}: GH_CORPUS_TOKEN missing or refused. Public listing only; own private repos drop out of the counts.`);
   return ghAll(`/users/${OWNER}/repos?type=owner`);
 });
-// The public slice of an org never needs auth, so its fallback is unauthenticated.
+// The public slice of an org needs no particular credential, so fall back to the
+// job's own TOKEN. Unauthenticated calls share the runner IP's rate limit and
+// failed the 2026-12-07 refresh; they are only the last resort now.
 const orgRepos = (await Promise.all(ORGS.map((o) =>
   ghAll(`/orgs/${o}/repos`, { token: ORG_TOKEN }).catch((e) => {
     if (!refused(e)) throw e;
     warn(`/orgs/${o}/repos → ${e.status}: org token refused. Public listing only; ${o} private repos drop out of the counts.`);
-    return ghAll(`/orgs/${o}/repos`, { auth: false });
+    const path = `/orgs/${o}/repos?type=public`;
+    return ghAll(path).catch((again) => {
+      if (!refused(again)) throw again;
+      return ghAll(path, { auth: false });
+    });
   })))).flat();
 const raw = [
   ...ownRepos,
