@@ -30,14 +30,18 @@
 //   node scripts/footer-landmark-gate.mjs [distDir]
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseHTML } from "linkedom";
 
 const dist = process.argv[2] ?? "dist";
 
 // /resume prints as the résumé PDF, so it carries no site chrome (see the résumé
 // template in build.mjs).
+// 404.html is a static template at the repo root, copied into dist with only its
+// stylesheet links rewritten; it has never carried the site footer.
 const NO_FOOTER = new Map([
   ["resume.html", "prints as the résumé; no site chrome on purpose"],
+  ["404.html", "static not-found template; carries no site chrome"],
 ]);
 
 // Content that scopes a <footer> away from <body> (HTML-AAM), by tag and by the
@@ -103,9 +107,13 @@ async function main() {
   // run means nothing. These are the pre-#327 and post-#327 layouts.
   const nested = checkFooter(`<html lang="en"><body><div class="wrap"><main><article>x</article><footer class="foot">f</footer></main></div></body></html>`, "selftest-nested.html");
   const sibling = checkFooter(`<html lang="en"><body><div class="wrap"><main><article>x<footer>article footer</footer></article></main><footer class="foot">f</footer></div></body></html>`, "selftest-sibling.html");
-  if (nested.problems.length === 0 || sibling.problems.length !== 0) {
+  // An explicit role does not rescue a landmark placed inside main, and two is one too many.
+  const roleInMain = checkFooter(`<html lang="en"><body><main><div role="contentinfo">f</div></main></body></html>`, "selftest-role-in-main.html");
+  const two = checkFooter(`<html lang="en"><body><main>x</main><footer>a</footer><footer>b</footer></body></html>`, "selftest-two.html");
+  if (nested.problems.length === 0 || sibling.problems.length !== 0 || roleInMain.problems.length === 0 || two.problems.length === 0) {
     console.error("✗ footer-landmark-gate: self-test failed — the gate no longer tells a nested footer from a landmark.");
     console.error(`  nested: ${JSON.stringify(nested.problems)}\n  sibling: ${JSON.stringify(sibling.problems)}`);
+    console.error(`  role in main: ${JSON.stringify(roleInMain.problems)}\n  two: ${JSON.stringify(two.problems)}`);
     process.exit(2);
   }
 
@@ -127,6 +135,9 @@ async function main() {
   console.log("  Evidence type: static DOM check — NOT AT-user testing.");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL, not string-building: a path with a space or a non-ASCII character is
+// percent-encoded in import.meta.url, and a guard that misses means main() never runs
+// and the step is green having checked nothing.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((e) => { console.error("✗ footer-landmark-gate: error —", e.stack || e.message); process.exit(1); });
 }
