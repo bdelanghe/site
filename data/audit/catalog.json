@@ -283,6 +283,22 @@
     "type": "body",
     "value": "Browse on GitHub"
   },
+  "copy.filter.status.topic": {
+    "type": "body",
+    "value": "Filtered by topic"
+  },
+  "copy.filter.status.showing": {
+    "type": "body",
+    "value": "Showing"
+  },
+  "copy.filter.status.of": {
+    "type": "body",
+    "value": "of"
+  },
+  "copy.filter.status.all": {
+    "type": "body",
+    "value": "No filter. Showing all"
+  },
   "copy.work.pinned": {
     "type": "body",
     "value": "pinned"

@@ -322,12 +322,16 @@ a[href^="mailto:"]:not(.no-link-icon)::before {
 .chipmore__sum:hover, .chipmore__sum:focus-visible { color: var(--bs-color-accent); border-color: var(--bs-color-accent); }
 .chip--muted { color: var(--bs-color-ink-mono); }
 .chip--all { color: var(--bs-color-ink-soft); }
-/* Hidden :target anchors that drive the pure-CSS Selected-work filter. They stay
-   DOM siblings just ahead of .corpus/.work so the general-sibling rules reach
-   both — but they're position:fixed (always "in view"), so navigating to one
-   fires :target WITHOUT scrolling the page: the filter applies in place, right
-   where you clicked. Invisible + out of the pointer/accessibility path. */
-.ftgt { position: fixed; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+/* The :target status lines that drive the pure-CSS Selected-work filter — one per
+   topic, each a preceding sibling of the list it filters. Only the ACTIVE one
+   exists for anyone (the rest are display:none, so a screen reader does not wade
+   through a hundred of them); the active one is on screen for nobody but is in
+   the accessibility tree, and it is where focus lands, so "Filtered by topic: x.
+   Showing 3 of 12." is what gets read. position:fixed (always "in view") so
+   navigating to it fires :target WITHOUT scrolling the page: the filter applies
+   in place, right where you clicked. */
+.ftgt { display: none; }
+.ftgt:target { display: block; position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 
 /* Receipt-links — figures, bars, and chips link to the live GitHub query that
    reproduces the number. Quiet at rest (the number is the content), accent on
