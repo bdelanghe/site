@@ -795,11 +795,11 @@ const filterFor = (chipTopics, items) => {
   const slugs = [...new Set(topics.map(slug))];
   const nameOf = (s) => topics.find((t) => slug(t) === s);
   const shown = (s) => items.filter((h) => (h.topics || []).map(slug).includes(s)).length;
-  // `hidden` keeps the status lines out of every rendering that does not apply the
-  // stylesheet (reader views, text browsers, CSS off): there would otherwise be one
-  // sentence per topic stacked above the list. `.ftgt:target { display: block }` in
-  // styles.css outranks the attribute, so the chosen one is still rendered and read.
-  const status = (id, text) => `<p class="ftgt" id="${id}" tabindex="-1" hidden>${text}</p>`;
+  // Not `hidden`: tried, and it fails two of this repo's gates (lone's
+  // LONE_SR_CONTENT_HIDDEN, and the reader-view floor on /interests, which counts the
+  // hidden text as content the reader lost). The cost of leaving it off is that a
+  // rendering with no stylesheet shows one status sentence per topic above the list.
+  const status = (id, text) => `<p class="ftgt" id="${id}" tabindex="-1">${text}</p>`;
   const anchors = status("f-all", `${copy("filter.status.all")} ${items.length}.`) +
     slugs.map((s) => status(`f-${s}`,
       `${copy("filter.status.topic")}: ${esc(nameOf(s))}. ${copy("filter.status.showing")} ${shown(s)} ${copy("filter.status.of")} ${items.length}.`)).join("");
