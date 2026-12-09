@@ -48,8 +48,8 @@ Promotion is gated behind a **Face ID ceremony** (`keeper_url` in `deploy.yml`) 
 that run and commit, files a notification issue, and *waits* for a passkey approval before
 production routing changes. A ceremony nobody approves expires after 15 minutes and the run
 fails closed. The `site-promote` Environment restricts the job to `main`; it carries no
-required reviewers. The artifact's only signature is minted after approval, so an unapproved
-build is never signed. Promote re-verifies the same artifact rather than rebuilding, so what
+required reviewers. The OCI artifact's only signature is minted after approval, so an
+unapproved artifact is never signed (the provenance blobs are signed at build). Promote re-verifies the same artifact rather than rebuilding, so what
 reaches prod is byte-identical to what was previewed.
 
 > **Cloudflare Workers Builds must stay disconnected.** If the Builds Git App is attached
