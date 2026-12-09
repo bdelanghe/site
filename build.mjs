@@ -606,7 +606,8 @@ const buildLine = COMMIT
 // Every page places this AFTER </main>, as a sibling inside div.wrap: a <footer> nested
 // in <main> is not a contentinfo landmark, so screen readers could not jump to it.
 // Sitewide footer — was hand-duplicated per page (four slightly different copies,
-// and missing entirely from blog.html/resume.html). One function now; `extra` is the
+// and missing entirely from blog.html). One function now; /resume deliberately has no
+// site footer (print: the PDF carries no site chrome, see resumeHtml); `extra` is the
 // one real per-page variance (blog posts add RSS/all-writing links before the meta).
 // The compact "Hermetic Nix build · keyless-signed…" pointer used to live ONLY in the
 // homepage's inline colophon section — now every page carries it, plus a link to the
