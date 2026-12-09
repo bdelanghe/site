@@ -510,7 +510,7 @@ const backgroundHtml =
     ? `<section class="bg">
       <h2 class="bs-text-label eyebrow">${copy("background.eyebrow")}</h2>
       ${exp.length ? `<ul class="entries">\n        ${exp.map(entry).join("\n        ")}\n      </ul>` : ""}
-      ${edu.length ? `<p class="bg__sub bs-text-label">${copy("background.education")}</p>\n      <ul class="entries">\n        ${edu.map(eduEntry).join("\n        ")}\n      </ul>` : ""}
+      ${edu.length ? `<h3 class="bg__sub bs-text-label">${copy("background.education")}</h3>\n      <ul class="entries">\n        ${edu.map(eduEntry).join("\n        ")}\n      </ul>` : ""}
     </section>`
     : "";
 
