@@ -7,8 +7,9 @@ of [`bounded-systems/baobab`][baobab] (tokens, self-hosted fonts, and the "r+d" 
 ## How it consumes the brand
 
 `build.mjs` resolves the brand two ways: `npm run build`/`npm run dev`/CI install it as
-an ordinary (GitHub-sourced) npm dependency at `node_modules/@bdelanghe/brand`; `nix build`
-materializes the flake-pinned source directly at `brand/` instead (see `flake.nix`) —
+an ordinary npm dependency (a published package from the npm registry) at
+`node_modules/@bdelanghe/brand`; `nix build` unpacks the same npm tarball, pinned by
+`flake.lock`, at `brand/` instead (see `flake.nix`) —
 `build.mjs` prefers `brand/` when it's populated so the same code works in both. The page
 links its tokens + fonts and never hard-codes brand values:
 
@@ -24,7 +25,7 @@ links its tokens + fonts and never hard-codes brand values:
 git clone https://github.com/bdelanghe/site.git
 npm install      # installs @bdelanghe/brand from node_modules
 npm run dev      # serve at http://localhost:8080
-npm run build    # assemble dist/  (prebuild runs the brand token-drift check)
+npm run build    # assemble dist/  (prebuild runs seven checks: schema, freshness, vendor integrity, brand pin, css, commonmark, vulns)
 nix build .#site # hermetic build → ./result (nodejs + brand pinned by flake.lock)
 ```
 
@@ -54,7 +55,8 @@ reaches prod is byte-identical to what was previewed.
 
 > **Cloudflare Workers Builds must stay disconnected.** If the Builds Git App is attached
 > to this repo it deploys in parallel and races this pipeline — bypassing the signing,
-> verification, and approval gate entirely. `deploy.yml` says the same in its header.
+> verification, and approval gate entirely. (This is a Cloudflare dashboard setting, not
+> something `deploy.yml` enforces or mentions.)
 
 The worker is named **`site`**; `wrangler.jsonc` must match it (a Worker can't be renamed —
 delete and recreate to change it). The custom domain `robertdelanghe.dev` is set in the
@@ -66,8 +68,14 @@ commit does not itself trigger a push-event deploy, so the explicit dispatch is 
 the corpus live. `flake.nix` gives the same hermetic build locally (`nix build .#site`) for
 reproducible verification.
 
-When bumping the brand, update both `package.json`'s dependency and
-`nix flake update brand`.
+When bumping the brand, keep the two consumers on the same npm tarball:
+
+1. Update the `@bdelanghe/brand` range in `package.json` and refresh `package-lock.json`.
+2. Edit the `brand.url` version in `flake.nix` (`.../brand/-/brand-X.Y.Z.tgz`) to match.
+3. Run `nix flake update brand` to re-lock `flake.lock`.
+
+`npm run check:brand-pin` (part of `prebuild`) fails if `flake.lock`'s tarball URL differs
+from `package-lock.json`'s resolved URL, or if brand resolves from anywhere but the registry.
 
 [brand]: https://github.com/bdelanghe/brand
 [baobab]: https://github.com/bounded-systems/baobab

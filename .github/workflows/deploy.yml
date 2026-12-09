@@ -159,8 +159,9 @@ jobs:
 
   # DEPLOY: hand the staged, digest-pinned artifact to the CANONICAL reusable pipeline (preview →
   # cryptographic verify of the version's preview URL → gated promote → post-approval sign →
-  # release). The required-reviewers `site-promote` Environment lives in THIS repo, so the human
-  # approval gate is enforced here. One source of truth for the deploy machinery:
+  # release). The `site-promote` Environment has no required reviewers; the human approval gate
+  # is a Face ID ceremony at keeper.bounded.tools (see `keeper_url` below) that fails closed
+  # if nobody approves within 15 minutes. One source of truth for the deploy machinery:
   # bounded-systems/.github.
   deploy:
     needs: build
