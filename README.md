@@ -34,18 +34,23 @@ Hosted on **Cloudflare Workers** (static assets). Deployment is
 `.github/workflows/deploy.yml` — a **two-phase, promote-the-artifact pipeline**, not a
 push-to-deploy hook:
 
-1. **build** — hermetic `nix build .#site`, then keyless-sign the in-toto/SLSA statement
-   and the whole-site manifest via Sigstore/Rekor (no held key) and publish a signed,
-   fully-deployable **OCI artifact to GHCR**.
+1. **build** — hermetic `nix build .#site`, then keyless-sign the build-provenance blobs
+   (in-toto/SLSA statement, whole-site manifest, SBOM, résumé VC) via Sigstore/Rekor (no
+   held key) and stage the site as an **unsigned, digest-pinned OCI artifact on GHCR**.
 2. **deploy** — the canonical reusable pipeline in
    [`bounded-systems/.github`](https://github.com/bounded-systems/.github) (`site-deploy.yml`):
-   pull and **cosign-verify** the artifact, upload an un-served **preview** version,
-   cryptographically verify that version's own preview URL, then **promote** to production.
+   pull the staged artifact by this run's digest, upload an un-served **preview** version,
+   cryptographically verify that version's own preview URL, then, only after approval,
+   **sign** the artifact and **promote** it to production.
 
-Promotion is gated behind the repo's **`site-promote` Environment (required reviewers)** —
-a push to `main` builds and previews automatically, then *waits* for a human to approve
-before production routing changes. Promote re-verifies the same artifact rather than
-rebuilding, so what reaches prod is byte-identical to what was previewed.
+Promotion is gated behind a **Face ID ceremony** (`keeper_url` in `deploy.yml`) — a push to
+`main` builds and previews automatically, then the promote job opens a ceremony pinned to
+that run and commit, files a notification issue, and *waits* for a passkey approval before
+production routing changes. A ceremony nobody approves expires after 15 minutes and the run
+fails closed. The `site-promote` Environment restricts the job to `main`; it carries no
+required reviewers. The OCI artifact's only signature is minted after approval, so an
+unapproved artifact is never signed (the provenance blobs are signed at build). Promote re-verifies the same artifact rather than rebuilding, so what
+reaches prod is byte-identical to what was previewed.
 
 > **Cloudflare Workers Builds must stay disconnected.** If the Builds Git App is attached
 > to this repo it deploys in parallel and races this pipeline — bypassing the signing,
