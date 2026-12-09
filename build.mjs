@@ -705,20 +705,66 @@ const langMore = restLangs.length
 
 // The Public-record topic chips and each project's tags are the SAME control:
 // clicking one narrows Selected work to the pinned projects that carry that topic.
-// Pure CSS, zero JS — a hidden :target anchor per topic (rendered once, ahead of
-// .corpus/.work) plus a generated `#f-slug:target ~ .work .proj:not([data-tags~=
-// "slug"]) { display:none }` rule. Deep-linkable (the URL carries the filter),
-// printable, and it survives with JS off. `no-link-icon` keeps the in-page
-// anchors from picking up the automatic § affix.
+// The filter itself is pure CSS — a :target status line per topic (rendered once,
+// just ahead of the list it filters) plus a generated `#f-slug:target ~ .projects
+// .proj:not([data-tags~="slug"]) { display:none }` rule. Deep-linkable (the URL
+// carries the filter), printable, and it survives with JS off. `no-link-icon`
+// keeps the in-page anchors from picking up the automatic § affix.
+//
+// WHAT A SCREEN READER GETS. The target used to be an empty <span> ahead of the
+// whole record: choosing a chip put the reading cursor on nothing, a section away
+// from the list, and nothing said a filter was on. The target is now the status
+// line itself — "Filtered by topic: rust. Showing 3 of 12." — sitting directly
+// before the list, focusable (tabindex="-1"), so following the chip lands ON the
+// result and the next thing read is the first matching card. The counts are known
+// at build time, so the sentence is static HTML, not something a script computes.
+// It is visually hidden (see .ftgt in styles.css), so nothing changes on screen.
+// FILTER_SCRIPT below adds the one thing markup cannot: aria-current on the
+// active chip.
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const CHIPS_SHOWN = 6;
 const accentOn = "background:var(--bs-color-accent);color:var(--bs-color-on-accent);border-color:var(--bs-color-accent)";
-// Build the shared zero-JS topic filter for a record→list pair. `chipTopics` are
-// the record's shown chips; `items` are the cards below (each with .topics). One
-// hidden :target anchor per topic plus a generated sibling rule lights the chips/
-// tags and hides non-matching cards; a topic with no item shows the empty note.
-// Both the homepage (authored work) and /interests (starred) render through this,
-// so the interaction is identical. `#f-*` ids are page-scoped — safe to reuse.
+// The enhancement half of the filter, shared byte-for-byte by /archive and /interests
+// (one CSP hash). Everything it does is additive — with it blocked or JS off, the CSS
+// filter and the status line still work:
+//   - aria-current="true" on every link to the active filter (the chip in the row and
+//     the same topic's tag on each card), removed from the rest. The chips are links,
+//     so aria-current is the state that applies; aria-pressed is for buttons.
+//   - focus on the status line when the browser's own fragment navigation did not put
+//     it there (it should, for a tabindex="-1" target, but that is not uniform).
+//     preventScroll because the filter applies in place. This also runs on load, on
+//     purpose: a deep link to a filtered list starts reading at "Filtered by topic".
+//   - going Back from a filter to the bare page leaves focus on a status line that
+//     has just stopped being rendered, so focus would drop to <body> in silence. It
+//     goes to the "All" chip instead: the control that names the state now in force.
+const FILTER_SCRIPT = `<script>(()=>{
+let was=false;
+const sync=()=>{
+const id=location.hash.slice(1);
+const t=/^f-[a-z0-9-]+$/.test(id)?document.getElementById(id):null;
+for(const a of document.querySelectorAll('a[href^="#f-"]')){
+if(t&&a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","true");
+else a.removeAttribute("aria-current");
+}
+if(t&&document.activeElement!==t)t.focus({preventScroll:true});
+if(!t&&was){const a=document.querySelector("a.chip--all"),e=document.activeElement;
+if(a&&(!e||e===document.body||e.classList.contains("ftgt")))a.focus({preventScroll:true});}
+was=!!t;
+};
+addEventListener("hashchange",sync);
+sync();
+})()</script>`;
+
+// Build the shared topic filter for a record→list pair. `chipTopics` are the
+// record's shown chips; `items` are the cards below (each with .topics). One
+// :target status line per topic plus generated rules light the chips/tags and hide
+// non-matching cards; a topic with no item shows the empty note. Both /archive
+// (authored work) and /interests (starred) render through this, so the interaction
+// is identical. `#f-*` ids are page-scoped — safe to reuse.
+//
+// `anchors` must be placed as a PRECEDING SIBLING of the page's <ul class="projects">
+// (the hide rules are `~ .projects`), inside the same article.doc as the chips (the
+// highlight rules are `.doc:has(...)`, since the chips sit in an earlier section).
 const filterFor = (chipTopics, items) => {
   const topics = [...new Set([...chipTopics.map((t) => t.name), ...items.flatMap((h) => h.topics || [])])];
   const has = (t) => items.some((h) => (h.topics || []).map(slug).includes(slug(t)));
@@ -745,17 +791,27 @@ const filterFor = (chipTopics, items) => {
         : "",
     ].filter(Boolean).join("\n        ")
     : "";
-  const anchors = `<span class="ftgt" id="f-all"></span>` +
-    topics.map((t) => `<span class="ftgt" id="f-${slug(t)}"></span>`).join("");
-  const css = topics.map((t) => {
-    const s = slug(t);
-    const active = `#f-${s}:target ~ .corpus a[href="#f-${s}"], #f-${s}:target ~ .work a[href="#f-${s}"] { ${accentOn}; }`;
-    const hide = `#f-${s}:target ~ .work .proj:not([data-tags~="${s}"]) { display: none; }`;
+  // Keyed by slug, because the CSS matches on slug: two topic names that slug the
+  // same are one filter, and one id.
+  const slugs = [...new Set(topics.map(slug))];
+  const nameOf = (s) => topics.find((t) => slug(t) === s);
+  const shown = (s) => items.filter((h) => (h.topics || []).map(slug).includes(s)).length;
+  // Not `hidden`: tried, and it fails two of this repo's gates (lone's
+  // LONE_SR_CONTENT_HIDDEN, and the reader-view floor on /interests, which counts the
+  // hidden text as content the reader lost). The cost of leaving it off is that a
+  // rendering with no stylesheet shows one status sentence per topic above the list.
+  const status = (id, text) => `<p class="ftgt" id="${id}" tabindex="-1">${text}</p>`;
+  const anchors = status("f-all", `${copy("filter.status.all")} ${items.length}.`) +
+    slugs.map((s) => status(`f-${s}`,
+      `${copy("filter.status.topic")}: ${esc(nameOf(s))}. ${copy("filter.status.showing")} ${shown(s)} ${copy("filter.status.of")} ${items.length}.`)).join("");
+  const css = slugs.map((s) => {
+    const active = `.doc:has(#f-${s}:target) a[href="#f-${s}"] { ${accentOn}; }`;
+    const hide = `#f-${s}:target ~ .projects .proj:not([data-tags~="${s}"]) { display: none; }`;
     // Corpus-only topic → reveal its own empty note (keyed by data-empty), whose
     // link routes to that topic's live search across the record.
-    const empty = has(t) ? "" : `\n#f-${s}:target ~ .work .proj-empty[data-empty="${s}"] { display: block; }`;
+    const empty = shown(s) ? "" : `\n#f-${s}:target ~ .projects .proj-empty[data-empty="${s}"] { display: block; }`;
     return `${active}\n${hide}${empty}`;
-  }).join("\n") + `\n#f-all:target ~ .corpus a[href="#f-all"] { ${accentOn}; }`;
+  }).join("\n") + `\n.doc:has(#f-all:target) a[href="#f-all"] { ${accentOn}; }`;
   return { anchors, css, chips, emptyTopics: topics.filter((t) => !has(t)) };
 };
 
@@ -1806,7 +1862,6 @@ ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head
       <p class="deck">${copy("archive.lede")}</p>
     </section>
 
-    ${filterAnchors}
     <section class="corpus">
       <h2 class="bs-text-label eyebrow">${copy("archive.figures.eyebrow")}</h2>
       <div class="corpus__body">
@@ -1833,6 +1888,7 @@ ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head
 
     <section class="work">
       <h2 class="bs-text-label eyebrow">${copy("archive.list.eyebrow")}</h2>
+      ${filterAnchors}
       ${workList}
     </section>
     </article>
@@ -1840,6 +1896,7 @@ ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head
 
     ${siteFooter()}
   </div>
+  ${FILTER_SCRIPT}
 </body>
 </html>
 `;
@@ -1871,7 +1928,7 @@ const interests = site.interests;
 const ghStars = (q) => `https://github.com/bdelanghe?tab=stars${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 const fmtStars = (n) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k` : `${n}`;
 
-let interestsBody, interestsStyle = "";
+let interestsBody, interestsStyle = "", interestsScript = "";
 if (interests?.items?.length) {
   const iChips = interests.topics.slice(0, 16);
   const iFilter = filterFor(iChips, interests.items);
@@ -1897,8 +1954,8 @@ if (interests?.items?.length) {
           <section class="proj__meta"><span class="proj__full">${esc(h.fullName)}</span> ${tagLinks(h)}</section>
         </li>`;
   interestsStyle = `<style>${iFilter.css}</style>`;
-  interestsBody = `${iFilter.anchors}
-    <section class="corpus">
+  interestsScript = FILTER_SCRIPT;
+  interestsBody = `<section class="corpus">
       <div class="figures">
         <a class="fig" href="${ghStars("")}"><span class="fig__n">${interests.count}</span><span class="fig__k">${copy("interests.fig.count")}</span></a>
         <div class="fig"><span class="fig__n">${interests.languages.length}</span><span class="fig__k">${copy("interests.fig.languages")}</span></div>
@@ -1915,6 +1972,7 @@ if (interests?.items?.length) {
     </section>
     <section class="work">
       <h2 class="bs-text-label eyebrow">${copy("interests.list.eyebrow")}</h2>
+      ${iFilter.anchors}
       <ul class="projects">
         ${interests.items.map(iCard).join("\n        ")}
         ${iFilter.emptyTopics.map((t) => `<li class="proj-empty" data-empty="${slug(t)}">${copy("interests.empty")} <a href="${ghStars(t)}">${copy("interests.empty.browse")}</a></li>`).join("\n        ")}
@@ -1955,6 +2013,7 @@ ${interestsStyle}
 
     ${siteFooter()}
   </div>
+  ${interestsScript}
 </body>
 </html>
 `;

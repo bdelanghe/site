@@ -59,3 +59,8 @@ jobs:
       # where that content does not exist at all.
       - name: ax-name gate — every announced name comes from the document
         run: node scripts/ax-name-gate.mjs dist
+      # Also needs the real browser: it FOLLOWS each topic chip on /archive and
+      # /interests and checks where focus lands, what the status line says, whether the
+      # count it states is true, and that the active chip carries aria-current.
+      - name: filter-a11y gate — choosing a topic lands on the filtered list and says so
+        run: node scripts/filter-a11y-gate.mjs dist
