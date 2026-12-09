@@ -331,7 +331,7 @@ a[href^="mailto:"]:not(.no-link-icon)::before {
    navigating to it fires :target WITHOUT scrolling the page: the filter applies
    in place, right where you clicked. */
 .ftgt { display: none; }
-.ftgt:target { display: block; position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.ftgt:target { display: block; position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 
 /* Receipt-links — figures, bars, and chips link to the live GitHub query that
    reproduces the number. Quiet at rest (the number is the content), accent on

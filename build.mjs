@@ -731,8 +731,13 @@ const accentOn = "background:var(--bs-color-accent);color:var(--bs-color-on-acce
 //     so aria-current is the state that applies; aria-pressed is for buttons.
 //   - focus on the status line when the browser's own fragment navigation did not put
 //     it there (it should, for a tabindex="-1" target, but that is not uniform).
-//     preventScroll because the filter applies in place.
+//     preventScroll because the filter applies in place. This also runs on load, on
+//     purpose: a deep link to a filtered list starts reading at "Filtered by topic".
+//   - going Back from a filter to the bare page leaves focus on a status line that
+//     has just stopped being rendered, so focus would drop to <body> in silence. It
+//     goes to the "All" chip instead: the control that names the state now in force.
 const FILTER_SCRIPT = `<script>(()=>{
+let was=false;
 const sync=()=>{
 const id=location.hash.slice(1);
 const t=/^f-[a-z0-9-]+$/.test(id)?document.getElementById(id):null;
@@ -741,6 +746,9 @@ if(t&&a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","true");
 else a.removeAttribute("aria-current");
 }
 if(t&&document.activeElement!==t)t.focus({preventScroll:true});
+if(!t&&was){const a=document.querySelector("a.chip--all"),e=document.activeElement;
+if(a&&(!e||e===document.body||e.classList.contains("ftgt")))a.focus({preventScroll:true});}
+was=!!t;
 };
 addEventListener("hashchange",sync);
 sync();
@@ -787,7 +795,11 @@ const filterFor = (chipTopics, items) => {
   const slugs = [...new Set(topics.map(slug))];
   const nameOf = (s) => topics.find((t) => slug(t) === s);
   const shown = (s) => items.filter((h) => (h.topics || []).map(slug).includes(s)).length;
-  const status = (id, text) => `<p class="ftgt" id="${id}" tabindex="-1">${text}</p>`;
+  // `hidden` keeps the status lines out of every rendering that does not apply the
+  // stylesheet (reader views, text browsers, CSS off): there would otherwise be one
+  // sentence per topic stacked above the list. `.ftgt:target { display: block }` in
+  // styles.css outranks the attribute, so the chosen one is still rendered and read.
+  const status = (id, text) => `<p class="ftgt" id="${id}" tabindex="-1" hidden>${text}</p>`;
   const anchors = status("f-all", `${copy("filter.status.all")} ${items.length}.`) +
     slugs.map((s) => status(`f-${s}`,
       `${copy("filter.status.topic")}: ${esc(nameOf(s))}. ${copy("filter.status.showing")} ${shown(s)} ${copy("filter.status.of")} ${items.length}.`)).join("");

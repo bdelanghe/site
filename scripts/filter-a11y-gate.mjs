@@ -97,7 +97,30 @@ const readState = (id) => {
   // The chip's own visible label, to check the status line names the same topic.
   const chip = mine.find((a) => a.classList.contains("chip")) || mine[0];
   out.label = chip ? [...chip.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join("").trim() : "";
+  // The sighted half of "which chip is active": the active chip must not look like an
+  // inactive one. This is pure CSS (.doc:has(#f-x:target)), so it is read with JS off too.
+  const activeChip = mine.find((a) => a.classList.contains("chip") && !a.classList.contains("chip--all"));
+  const otherChip = links.find((a) => a.classList.contains("chip") && !a.classList.contains("chip--all") && !mine.includes(a));
+  if (activeChip && otherChip) {
+    out.chipBg = getComputedStyle(activeChip).backgroundColor;
+    out.otherChipBg = getComputedStyle(otherChip).backgroundColor;
+  }
   return out;
+};
+
+// Poll (through evaluate, which works with JavaScript disabled too) until focus is on
+// the status line and, with JS on, the script has marked the active links.
+const settle = async (page, id, js) => {
+  for (let i = 0; i < 40; i++) {
+    const ok = await page.evaluate(([id, js]) => {
+      if (document.activeElement?.id !== id) return false;
+      if (!js) return true;
+      const mine = document.querySelectorAll(`a[href="#${id}"]`);
+      return mine.length === 0 || [...mine].every((a) => a.getAttribute("aria-current") === "true");
+    }, [id, js]);
+    if (ok) return;
+    await page.waitForTimeout(25);
+  }
 };
 
 const browser = await chromium.launch({ args: ["--no-sandbox"] });
@@ -131,8 +154,9 @@ for (const js of [true, false]) {
     for (const id of [...ids.filter((i) => i !== "f-all"), "f-all"]) {
       // Follow the link the way a person does: a same-document navigation to the fragment.
       await page.goto(`${base}${route}#${id}`);
-      // hashchange is a queued task; give the page's own handler its turn before reading.
-      await page.waitForTimeout(25);
+      // hashchange is a queued task; wait for the settled state rather than a fixed
+      // sleep, and give up after a second so a real failure is reported below.
+      await settle(page, id, js);
       const s = await page.evaluate(readState, id);
       followed++;
       if (!s.exists) { bad(id, "the link points at no element"); continue; }
@@ -153,10 +177,41 @@ for (const js of [true, false]) {
         if (s.visible === 0 && s.emptyNotes !== 1) bad(id, `no card matches but ${s.emptyNotes} empty note(s) are shown`);
         if (s.visible > 0 && s.emptyNotes !== 0) bad(id, `${s.emptyNotes} empty note(s) shown beside matching cards`);
       }
+      if (s.chipBg && s.chipBg === s.otherChipBg) bad(id, "the active chip looks the same as an inactive one (no accent)");
       if (js) {
         if (s.currentOnMine !== s.links) bad(id, `aria-current="true" on ${s.currentOnMine} of ${s.links} link(s) to the active filter`);
         if (s.currentElsewhere) bad(id, `aria-current left on ${s.currentElsewhere} link(s) to other filters`);
       }
+    }
+
+    // 7. The same thing by hand: a real click and a real Enter on a chip (not a URL),
+    //    then Back. With JS on, Back to the bare page must not drop focus to <body>.
+    const chip = page.locator("a.chip:not(.chip--all):visible").first();
+    if (await chip.count()) {
+      const id = (await chip.getAttribute("href")).slice(1);
+      await page.goto(base + route, { waitUntil: "load" });
+      for (const how of ["click", "Enter"]) {
+        if (how === "click") await chip.click();
+        else { await chip.focus(); await page.keyboard.press("Enter"); }
+        await settle(page, id, js);
+        const s = await page.evaluate(readState, id);
+        if (!s.isTarget || !s.rendered || !s.focused) bad(id, `after ${how} on the chip: target ${s.isTarget}, rendered ${s.rendered}, focused ${s.focused}`);
+        await page.goBack();
+        await page.waitForTimeout(100);
+        const back = await page.evaluate(() => ({
+          hash: location.hash,
+          lost: !document.activeElement || document.activeElement === document.body,
+          statusRendered: [...document.querySelectorAll(".ftgt")].filter((e) => getComputedStyle(e).display !== "none").length,
+          current: document.querySelectorAll('a[href^="#f-"][aria-current]').length,
+        }));
+        if (back.hash) bad(id, `Back after ${how} did not return to the bare page (${back.hash})`);
+        if (back.statusRendered) bad(id, `Back after ${how}: a status line is still readable`);
+        if (js && back.lost) bad(id, `Back after ${how}: focus dropped to <body>`);
+        if (js && back.current) bad(id, `Back after ${how}: aria-current left on ${back.current} link(s)`);
+        followed++;
+      }
+    } else {
+      bad("f-all", "no visible topic chip to click");
     }
     console.log(`  ${problems.some((p) => p.startsWith(where)) ? "✗" : "✓"} ${where} — ${ids.length} filter(s) followed`);
     await page.close();
