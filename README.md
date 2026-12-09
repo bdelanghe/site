@@ -23,7 +23,7 @@ links its tokens + fonts and never hard-codes brand values:
 
 ```bash
 git clone https://github.com/bdelanghe/site.git
-npm install      # installs @bdelanghe/brand from node_modules
+npm install      # installs @bdelanghe/brand into node_modules (from the npm registry)
 npm run dev      # serve at http://localhost:8080
 npm run build    # assemble dist/  (prebuild runs seven checks: schema, freshness, vendor integrity, brand pin, css, commonmark, vulns)
 nix build .#site # hermetic build → ./result (nodejs + brand pinned by flake.lock)
@@ -75,7 +75,8 @@ When bumping the brand, keep the two consumers on the same npm tarball:
 3. Run `nix flake update brand` to re-lock `flake.lock`.
 
 `npm run check:brand-pin` (part of `prebuild`) fails if `flake.lock`'s tarball URL differs
-from `package-lock.json`'s resolved URL, or if brand resolves from anywhere but the registry.
+from `package-lock.json`'s resolved URL, or if brand resolves from anywhere but the registry,
+among other source checks (see `scripts/check-brand-pin.mjs`).
 
 [brand]: https://github.com/bdelanghe/brand
 [baobab]: https://github.com/bounded-systems/baobab
