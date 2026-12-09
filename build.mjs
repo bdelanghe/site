@@ -603,6 +603,8 @@ const buildLine = COMMIT
   ? `<span class="foot__ok">&#10003;</span> ${copy("footer.thisbuild")} &middot; <a href="https://github.com/bdelanghe/site/commit/${COMMIT}">${copy("footer.commit")} ${COMMIT.slice(0, 7)}</a> &middot; ${provLinks}`
   : provLinks;
 
+// Every page places this AFTER </main>, as a sibling inside div.wrap: a <footer> nested
+// in <main> is not a contentinfo landmark, so screen readers could not jump to it.
 // Sitewide footer — was hand-duplicated per page (four slightly different copies,
 // and missing entirely from blog.html/resume.html). One function now; `extra` is the
 // one real per-page variance (blog posts add RSS/all-writing links before the meta).
@@ -808,7 +810,8 @@ const html = `<!doctype html>
   ${jsonLd}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="mast h-card">
       <p class="mast__name p-name">${esc(name)}</p>
@@ -832,9 +835,10 @@ const html = `<!doctype html>
 
     ${backgroundHtml}
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
@@ -1019,7 +1023,8 @@ const provHtml = `<!doctype html>
 ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.provenance.desc"), path: "/provenance", mdAlt: "/provenance.md" })}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="intro">
       <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
@@ -1045,9 +1050,10 @@ ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.pro
       </ol>
     </section>
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
   ${FRESHNESS_SCRIPT}
 </body>
 </html>
@@ -1115,7 +1121,8 @@ const blogHtml = `<!doctype html>
 ${head({ title: `${copy("nav.writing")} — ${name}`, description: `${copy("head.blog.desc.lead")} ${name} ${copy("head.blog.desc.tail")}`, path: "/blog", mdAlt: "/blog.md" })}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="intro">
       <p class="bs-text-label eyebrow">${esc(name)} &nbsp;&middot;&nbsp; ${copy("nav.writing")}</p>
@@ -1131,9 +1138,10 @@ ${head({ title: `${copy("nav.writing")} — ${name}`, description: `${copy("head
       ${blogIndex}
     </div>
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
@@ -1189,7 +1197,8 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="post h-entry">
       <header class="post__head">
         <p class="bs-text-label eyebrow"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></p>
@@ -1202,8 +1211,9 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
       </div>
       ${(p.meta.syndication && p.meta.syndication.length) ? `<p class="post__synd">${copy("post.synd")} ${p.meta.syndication.map((u) => `<a class="u-syndication" href="${esc(u)}">${esc(new URL(u).hostname.replace(/^www\./, ""))}</a>`).join(" &middot; ")}</p>` : ""}
     </article>
-    ${siteFooter({ extra: `<a href="/feed.xml">${copy("post.foot.rss")}</a> &middot; <a href="/blog">${copy("post.foot.all")}</a> &middot; ` })}
   </main>
+    ${siteFooter({ extra: `<a href="/feed.xml">${copy("post.foot.rss")}</a> &middot; <a href="/blog">${copy("post.foot.all")}</a> &middot; ` })}
+  </div>
 </body>
 </html>
 `;
@@ -1615,7 +1625,8 @@ const conformanceHtml = `<!doctype html>
 ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.conformance.desc"), path: "/conformance", mdAlt: "/conformance.md" })}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="intro">
       <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
@@ -1626,9 +1637,10 @@ ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.con
     ${confOverview}
     ${confBody}
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
@@ -1673,7 +1685,8 @@ const colophonHtml = `<!doctype html>
 ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head.colophon.desc"), path: "/colophon", mdAlt: "/colophon.md" })}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="intro">
       <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
@@ -1692,9 +1705,10 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
       ${pageListHtml}
     </section>` : ""}
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
@@ -1725,7 +1739,8 @@ for (const p of pages) {
 ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, description: p.meta.description, path: p.meta.path, mdAlt: `${p.meta.path}.md` })}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="intro">
       <p class="bs-text-label eyebrow">${back}</p>
@@ -1737,9 +1752,10 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, descriptio
       ${p.html}
     </div>
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
@@ -1775,7 +1791,8 @@ ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head
 <style>${filterCss}</style>
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="mast mast--sub">
       <p class="mast__name"><a href="/">&larr;&nbsp;${esc(name)}</a></p>
@@ -1818,9 +1835,10 @@ ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head
       ${workList}
     </section>
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
@@ -1922,7 +1940,8 @@ ${head({ title: `${copy("interests.title")} — ${name}`, description: copy("hea
 ${interestsStyle}
 </head>
 <body>
-  <main class="wrap">
+  <div class="wrap">
+  <main>
     <article class="doc">
     <header class="intro">
       <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
@@ -1931,9 +1950,10 @@ ${interestsStyle}
     </header>
     ${interestsBody}
     </article>
+  </main>
 
     ${siteFooter()}
-  </main>
+  </div>
 </body>
 </html>
 `;
