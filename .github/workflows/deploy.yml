@@ -202,6 +202,9 @@ jobs:
   # an unauthenticated form POST (WebSub §7 / PubSubHubbub 0.4).
   websub:
     needs: deploy
+    # site-deploy.yml's promote only runs on main; a non-main workflow_dispatch runs
+    # preview alone and the deploy call still succeeds, so gate on main here too.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
