@@ -259,9 +259,8 @@ const linksHtml = profile.links
 
 // Colophon — "built with": the upstream tools that produce + validate this site,
 // each a real build input or gate (see /provenance for the full signed chain), linked
-// upstream. Its own page now (/toolchain) rather than a homepage section — every page's
-// shared footer (siteFooter, below) links to it, so it's reachable everywhere, not just
-// discovered after scrolling the homepage.
+// upstream. Its own page now (/toolchain) rather than a homepage section, linked from
+// /provenance and listed in llms.txt and the sitemap.
 const colophonListHtml = profile.colophon?.length
   ? `<ul class="colophon__list">
         ${profile.colophon.map((c) => `<li><a href="${esc(c.href)}"><span class="colophon__name">${esc(c.name)}</span>${c.role ? `<span class="colophon__role">${esc(c.role)}</span>` : ""}</a></li>`).join("\n        ")}
