@@ -1737,10 +1737,30 @@ const pageListHtml = `<ul class="colophon__list">
 // ---- /toolchain (was /colophon, site#263) — "built with", moved off the homepage --
 // Was a homepage-only section; every page's shared footer now links here instead of
 // requiring a scroll to the bottom of "/" to find it.
+// JSON-LD (site#263): a CollectionPage whose mainEntity is the ordered list of tools.
+// schema.org has no colophon type; the tools are software. A plain two-segment GitHub
+// URL is a repository (SoftwareSourceCode); anything else, such as the container
+// package, is a SoftwareApplication. Gated by contract/jsonld.shapes.ttl.
+const isRepoUrl = (u) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(u);
+const toolchainLd = {
+  "@context": "https://schema.org", "@type": "CollectionPage",
+  name: `${copy("colophon.title")} — ${name}`,
+  description: copy("head.colophon.desc"),
+  url: `${SITE}/toolchain`,
+  inLanguage: "en",
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: (profile.colophon || []).map((c, i) => ({
+      "@type": "ListItem", position: i + 1,
+      item: { "@type": isRepoUrl(c.href) ? "SoftwareSourceCode" : "SoftwareApplication", name: c.name, ...(c.role ? { description: c.role } : {}), url: c.href },
+    })),
+  },
+};
 const colophonHtml = `<!doctype html>
 <html lang="en">
 <head>
 ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head.colophon.desc"), path: "/toolchain", mdAlt: "/toolchain.md" })}
+  <script type="application/ld+json">${JSON.stringify(toolchainLd).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
   <div class="wrap">
