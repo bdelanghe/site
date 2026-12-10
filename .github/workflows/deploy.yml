@@ -25,10 +25,11 @@ permissions:
 
 concurrency:
   group: deploy
-  # A run stuck waiting at the site-promote approval gate (never approved or
-  # rejected) otherwise blocks every subsequent deploy indefinitely — that's
-  # exactly what silently queued a real deploy behind a 3-day-old unreviewed
-  # one. promote's only prod-affecting step (wrangler versions deploy) is a
+  # A run waiting at the promote gate holds the group. When the gate was the
+  # site-promote reviewers, an unanswered run blocked every later deploy
+  # indefinitely — that's exactly what silently queued a real deploy behind a
+  # 3-day-old unreviewed one. The Face ID ceremony now fails closed after 15
+  # minutes, but a newer push should still not wait behind an older run. promote's only prod-affecting step (wrangler versions deploy) is a
   # single atomic Cloudflare routing switch, not a multi-step process that can
   # be left half-applied; cancelling mid-promote can at worst interrupt the
   # post-switch verification (site.sha256/provenance.json check + HTTP probe)

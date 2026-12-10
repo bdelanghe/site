@@ -627,8 +627,8 @@ const siteFooter = ({ extra = "" } = {}) => `<footer class="foot">
 const sha256File = async (p) => "sha256:" + createHash("sha256").update(await readFile(p)).digest("hex");
 const brandPkg = (await exists(join(brand, "package.json"))) ? await loadJson(join(brand, "package.json")) : {};
 // flake.lock locks the brand as an npm registry tarball, which has no commit, so
-// locked.rev is empty and the material falls back to the package version. If the
-// input is ever a git input again, its rev is used. flake.lock is a build input,
+// locked.rev is absent and the material falls back to the package version. If the
+// input is ever a git or github input again, its rev is used. flake.lock is a build input,
 // so this stays hermetic.
 const flakeLock = (await exists(join(root, "flake.lock"))) ? await loadJson(join(root, "flake.lock")) : {};
 const brandRev = flakeLock?.nodes?.brand?.locked?.rev || "";
