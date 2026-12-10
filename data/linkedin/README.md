@@ -12,7 +12,9 @@ an existing open standard with a published JSON Schema, vendored at
 schema before diffing, so a malformed export is caught early.
 
 Only `work[]` (`name`, `position`, `startDate`, `endDate`) and `skills[]` are
-diffed; the rest is carried for completeness. Dates are ISO8601 (`2023-10`, `2025`).
+diffed; the rest is carried for completeness. `skills[]` is compared only when
+both sides carry skills; `profile.json` has no `skills` key today, so the
+checker reports `skills: not compared (profile.json has none)`. Dates are ISO8601 (`2023-10`, `2025`).
 
 ## Refresh the export
 

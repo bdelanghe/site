@@ -161,10 +161,15 @@ for (const li of positions) {
   if (!matchedLi.has(li)) findings.push({ level: "info", org: li.org, msg: `on LinkedIn ("${li.title}"), not in profile.json — intentionally omitted?` });
 }
 
-// skills coverage: canonical skills missing from the LinkedIn export
+// skills coverage: canonical skills missing from the LinkedIn export.
+// Either side may be empty; say so instead of passing silently.
 const liSkills = (resume.skills ?? []).flatMap((s) => [s.name, ...(s.keywords ?? [])]).filter(Boolean).map(squish);
-if (liSkills.length) {
-  const canonSkills = (profile.skills ?? []).flatMap((g) => g.keywords ?? [g.name]);
+const canonSkills = (profile.skills ?? []).flatMap((g) => g.keywords ?? [g.name]).filter(Boolean);
+let skillsStatus;
+if (!canonSkills.length) skillsStatus = "skills: not compared (profile.json has none)";
+else if (!liSkills.length) skillsStatus = "skills: not compared (LinkedIn export has none)";
+else {
+  skillsStatus = `skills: compared (${canonSkills.length} canonical)`;
   const missing = canonSkills.filter((s) => !liSkills.some((l) => l && (l.includes(squish(s)) || squish(s).includes(l))));
   if (missing.length) findings.push({ level: "warn", org: "(skills)", msg: `canonical skills not on LinkedIn: ${missing.join(", ")}` });
 }
@@ -190,7 +195,8 @@ for (const lvl of order) {
   lines.push(`\n## ${ICON[lvl]} ${label}`);
   for (const f of fs) lines.push(`- **${f.org}** — ${f.msg}`);
 }
-lines.push(`\n---\nNote: headline and About text aren't auto-diffed — verify those by hand against profile.json's \`headline\` / \`summary\`.`);
+lines.push(`\n---\nNote: ${skillsStatus}.`);
+lines.push(`Note: headline and About text aren't auto-diffed — verify those by hand against profile.json's \`headline\` / \`summary\`.`);
 const report = lines.join("\n");
 console.log(report);
 
@@ -200,5 +206,5 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 }
 
 const counts = Object.fromEntries(order.map((l) => [l, findings.filter((f) => f.level === l).length]));
-console.error(`\n${schemaErrors.length} schema · ${counts.drift} drift · ${counts.warn} review · ${counts.accepted} accepted · ${counts.info} info`);
+console.error(`\n${schemaErrors.length} schema · ${counts.drift} drift · ${counts.warn} review · ${counts.accepted} accepted · ${counts.info} info · ${skillsStatus}`);
 if (strict && (factualDrift > 0 || schemaErrors.length > 0)) process.exit(1);
