@@ -19,7 +19,7 @@ import { chromium } from "playwright";
 const target = process.argv[2];
 const live = /^https?:\/\//.test(target || "");
 const dist = resolve(process.cwd(), process.env.DIST || "dist");
-const ROUTES = ["/", "/resume", "/archive", "/blog", "/provenance", "/conformance", "/colophon", "/interests",
+const ROUTES = ["/", "/resume", "/archive", "/blog", "/provenance", "/conformance", "/toolchain", "/interests",
   "/blog/agent-authored-code-drift", "/blog/resume-pipeline-google-docs-incident",
   "/tatami", "/tatami/privacy"];
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",

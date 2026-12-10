@@ -377,7 +377,7 @@
   },
   "copy.colophon.title": {
     "type": "body",
-    "value": "Colophon"
+    "value": "Toolchain"
   },
   "copy.colophon.lede": {
     "type": "body",

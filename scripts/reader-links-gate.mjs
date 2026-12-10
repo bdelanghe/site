@@ -38,7 +38,7 @@ const CHROME = new Set([
 // and their guarantee is the lossless Markdown twin, checked by md-parity-gate. Same
 // exemption reader-view-gate makes, for the same reason, named here too so a page
 // cannot be quietly added to it.
-const NAV_ONLY = new Set(["blog.html", "colophon.html", "404.html"]);
+const NAV_ONLY = new Set(["blog.html", "toolchain.html", "404.html"]);
 
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";

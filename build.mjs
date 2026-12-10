@@ -259,9 +259,8 @@ const linksHtml = profile.links
 
 // Colophon — "built with": the upstream tools that produce + validate this site,
 // each a real build input or gate (see /provenance for the full signed chain), linked
-// upstream. Its own page now (/colophon) rather than a homepage section — every page's
-// shared footer (siteFooter, below) links to it, so it's reachable everywhere, not just
-// discovered after scrolling the homepage.
+// upstream. Its own page now (/toolchain) rather than a homepage section, linked from
+// /provenance and listed in llms.txt and the sitemap.
 const colophonListHtml = profile.colophon?.length
   ? `<ul class="colophon__list">
         ${profile.colophon.map((c) => `<li><a href="${esc(c.href)}"><span class="colophon__name">${esc(c.name)}</span>${c.role ? `<span class="colophon__role">${esc(c.role)}</span>` : ""}</a></li>`).join("\n        ")}
@@ -611,7 +610,7 @@ const buildLine = COMMIT
 // one real per-page variance (blog posts add RSS/all-writing links before the meta).
 // The compact "Hermetic Nix build · keyless-signed…" pointer used to live ONLY in the
 // homepage's inline colophon section — now every page carries it, plus a link to the
-// credits list's own page (moved off the homepage to /colophon).
+// tools list's own page (moved off the homepage to /toolchain).
 const siteFooter = ({ extra = "" } = {}) => `<footer class="foot">
       <div class="foot__id">
         <span class="foot__name">${esc(name)} &middot; ${esc(copy("footer.org"))}</span>
@@ -1097,7 +1096,7 @@ ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.pro
         <li class="prov-link"><span class="prov-link__name">${copy("prov.step.materials")}</span><div class="prov-link__body"><ul class="prov-materials">${materials.map((m) => `<li><code>${m.name}</code> <span class="prov-dg">${m.id}</span></li>`).join("")}</ul><p class="prov-materials__note">${stats.repos} repos &middot; ${stats.public} public &middot; ${stats.sources} sources &middot; ${stats.languages.length} languages — these corpus figures are computed over this corpus, not asserted; the r&eacute;sum&eacute;'s outcome metrics are asserted, each grounding-checked in CI.</p></div></li>
         <li class="prov-link"><span class="prov-link__name">${copy("prov.step.contracts")}</span><div class="prov-link__body"><p>Contracts gate content before a byte renders: the canonical résumé <code>data/profile.json</code> (<span class="prov-dg">${dgProfile}</span>) against the JSON Resume schema <code>contract/jsonresume.schema.json</code> (<span class="prov-dg">${dgProfileSchema}</span>), the render-context <code>data/presentation.json</code> (<span class="prov-dg">${dgPresentation}</span>) against <code>contract/presentation.schema.json</code> (<span class="prov-dg">${dgPresentationSchema}</span>), and every post's frontmatter against <code>contract/posts.schema.json</code> (<span class="prov-dg">${dgPostsSchema}</span>) — a non-conforming change can't build, so invalid states are unrepresentable at the boundary. Facts then transclude from canonical tokens (<code>{{thesis}}</code>, <code>{{proof.*}}</code>, <code>{{email}}</code>); an unknown token fails the build, so no claim is unsourced.</p></div></li>
         <li class="prov-link"><span class="prov-link__name">${copy("prov.step.gates")}</span><div class="prov-link__body"><p>Gates run on every build, each error-severity finding blocking it: <a href="https://github.com/bounded-systems/lone"><code>lone</code></a> blesses each rendered post's DOM (semantic HTML + a11y); <code>copy-review.mjs</code> (<span class="prov-dg">${dgCopyReview}</span>) flags overclaims via Claude; <code>linkedin-check.mjs</code> (<span class="prov-dg">${dgLinkedin}</span>) verifies r&eacute;sum&eacute; claims against the saved source; <a href="https://github.com/bounded-systems/string-audit"><code>string-audit</code></a> runs the deterministic copy-hygiene suite; the structured data (<a href="https://json-ld.org" rel="noopener">JSON-LD</a> 1.1) is validated against <a href="https://www.w3.org/TR/shacl/" rel="noopener"><code>SHACL</code></a> shapes; an <strong><a href="https://spdx.dev" rel="noopener">SPDX</a> <a href="https://www.cisa.gov/sbom" rel="noopener">SBOM</a></strong> is generated and completeness-checked; and <code>@bdelanghe/brand</code> tokens are drift-checked against the committed <code>tokens.css</code>. Every gate's result is then folded — together with the SBOM and the signed <a href="https://in-toto.io" rel="noopener">in-toto</a>/<a href="https://slsa.dev" rel="noopener">SLSA</a> attestation below — into a single honest <a href="/conformance">conformance projection</a>: <a href="https://github.com/bounded-systems/lone"><code>lone</code></a>'s <code>conformance()</code> model, which emits the strong <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" rel="noopener">WCAG</a>&nbsp;2.2&nbsp;AA / OWASP&nbsp;ASVS claim <em>only</em> when every required criterion is met — manual and unsupplied criteria stay <em>not-assessed</em>, never overclaimed.</p></div></li>
-        <li class="prov-link"><span class="prov-link__name">${copy("prov.step.builder")}</span><div class="prov-link__body"><p>Rendered by <code>build.mjs</code> (<span class="prov-dg">${dgBuild}</span>) under a toolchain pinned by <code>flake.lock</code> — Node&nbsp;22 + <code>@bdelanghe/brand</code>${brandRev ? ` @ ${brandRev.slice(0, 9)}` : (brandPkg.version ? ` v${brandPkg.version}` : "")}. Hermetic: no network, no GitHub at build — the same materials always produce the same subject, a reproducible function of the inputs above. See the <a href="/colophon">${copy("colophon.title").toLowerCase()}</a> for what built and validated it.</p></div></li>
+        <li class="prov-link"><span class="prov-link__name">${copy("prov.step.builder")}</span><div class="prov-link__body"><p>Rendered by <code>build.mjs</code> (<span class="prov-dg">${dgBuild}</span>) under a toolchain pinned by <code>flake.lock</code> — Node&nbsp;22 + <code>@bdelanghe/brand</code>${brandRev ? ` @ ${brandRev.slice(0, 9)}` : (brandPkg.version ? ` v${brandPkg.version}` : "")}. Hermetic: no network, no GitHub at build — the same materials always produce the same subject, a reproducible function of the inputs above. See the <a href="/toolchain">${copy("colophon.title").toLowerCase()}</a> for what built and validated it.</p></div></li>
         <li class="prov-seal">
           <div class="prov-seal__card">
             <p class="prov-seal__title">${copy("prov.seal.title")}</p>
@@ -1142,7 +1141,7 @@ Contracts gate content before a byte renders: the canonical résumé \`data/prof
 Gates run on every build, each error-severity finding blocking it: \`lone\` blesses each rendered DOM (semantic HTML + a11y); \`copy-review\` flags overclaims; \`linkedin-check\` verifies résumé claims; \`string-audit\` runs copy hygiene; JSON-LD is SHACL-validated; an SPDX SBOM is generated + completeness-checked; brand tokens are drift-checked. Every result folds into one honest [conformance projection](${SITE}/conformance) — lone's \`conformance()\` model, which emits the strong WCAG 2.2 AA / OWASP ASVS claim only when every required criterion is met; manual and unsupplied criteria stay not-assessed.
 
 ### ${mdFromHtml(copy("prov.step.builder"))}
-Rendered by \`build.mjs\` under a toolchain pinned by \`flake.lock\` — Node 22 + @bdelanghe/brand${brandRev ? ` @ ${brandRev.slice(0, 9)}` : (brandPkg.version ? ` v${brandPkg.version}` : "")}. Hermetic: no network, no GitHub at build — a reproducible function of the inputs. See the [colophon](${SITE}/colophon.md) for what built and validated it.
+Rendered by \`build.mjs\` under a toolchain pinned by \`flake.lock\` — Node 22 + @bdelanghe/brand${brandRev ? ` @ ${brandRev.slice(0, 9)}` : (brandPkg.version ? ` v${brandPkg.version}` : "")}. Hermetic: no network, no GitHub at build — a reproducible function of the inputs. See the [toolchain](${SITE}/toolchain.md) for what built and validated it.
 
 ## ${copy("prov.seal.title")}
 commit @@COMMIT@@ · @@DATE@@ · [bdelanghe/site](https://github.com/bdelanghe/site)
@@ -1465,7 +1464,7 @@ ${posts.length ? `\n## ${copy("nav.writing")}\n${posts.map((p) => `- [${p.meta.t
 - [${copy("nav.writing")}](${SITE}/blog.md)
 - [${copy("conf.title")}](${SITE}/conformance.md)
 - [${copy("prov.title")}](${SITE}/provenance.md)
-- [${copy("colophon.title")}](${SITE}/colophon.md)${posts.length ? "\n" + posts.map((p) => `- [${p.meta.title}](${SITE}/blog/${p.slug}.md)`).join("\n") : ""}${pages.length ? "\n" + pages.map((p) => `- [${p.meta.title}](${SITE}${p.meta.path}.md)`).join("\n") : ""}
+- [${copy("colophon.title")}](${SITE}/toolchain.md)${posts.length ? "\n" + posts.map((p) => `- [${p.meta.title}](${SITE}/blog/${p.slug}.md)`).join("\n") : ""}${pages.length ? "\n" + pages.map((p) => `- [${p.meta.title}](${SITE}${p.meta.path}.md)`).join("\n") : ""}
 
 ## ${copy("llms.machine")}
 ${MACHINE_SURFACES.map(([label, href, atom]) => `- [${copy(label)}](${href.startsWith("/") ? SITE + href : href}): ${copy(atom)}`).join("\n")}
@@ -1728,20 +1727,20 @@ ${confAreas.map((area) => `## ${area}\n${confReport.results.filter((r) => r.area
 `;
 await writeFile(join(dist, "conformance.md"), conformanceMd);
 
-// Standalone pages without a parent are listed on /colophon (their children are reached
+// Standalone pages without a parent are listed on /toolchain (their children are reached
 // through them), so every page is a click from "/" (scripts/reachability-gate.mjs).
 const topPages = pages.filter((p) => !p.meta.parent);
 const pageListHtml = `<ul class="colophon__list">
         ${topPages.map((p) => `<li><a href="${esc(p.meta.path)}"><span class="colophon__name">${esc(p.meta.title)}</span><span class="colophon__role">${esc(p.meta.description)}</span></a></li>`).join("\n        ")}
       </ul>`;
 
-// ---- /colophon — "built with": the credits list moved off the homepage -----------
+// ---- /toolchain (was /colophon, site#263) — "built with", moved off the homepage --
 // Was a homepage-only section; every page's shared footer now links here instead of
 // requiring a scroll to the bottom of "/" to find it.
 const colophonHtml = `<!doctype html>
 <html lang="en">
 <head>
-${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head.colophon.desc"), path: "/colophon", mdAlt: "/colophon.md" })}
+${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head.colophon.desc"), path: "/toolchain", mdAlt: "/toolchain.md" })}
 </head>
 <body>
   <div class="wrap">
@@ -1771,7 +1770,7 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
 </body>
 </html>
 `;
-await writeHtml("colophon.html", colophonHtml);
+await writeHtml("toolchain.html", colophonHtml);
 
 const colophonMd = `# ${copy("colophon.title")} — ${name}
 
@@ -1783,7 +1782,12 @@ ${profile.colophon.map((c) => `- ${mdLink(c.name, c.href)}${c.role ? ` — ${c.r
 
 ${MACHINE_SURFACES.map(([label, href, atom]) => `- ${mdLink(copy(label), href.startsWith("/") ? SITE + href : href)} — ${copy(atom)}`).join("\n")}
 ${topPages.length ? `\n## ${copy("colophon.pages")}\n\n${topPages.map((p) => `- ${mdLink(p.meta.title, SITE + p.meta.path)} — ${p.meta.description}`).join("\n")}\n` : ""}`;
-await writeFile(join(dist, "colophon.md"), colophonMd);
+await writeFile(join(dist, "toolchain.md"), colophonMd);
+
+// The page was /colophon until site#263. The old paths are live and indexed, so they
+// answer 301 to the new ones. Cloudflare's static assets read dist/_redirects; the kit's
+// manifest already leaves it out of the served bytes (gen-sitemanifest.mjs).
+await writeFile(join(dist, "_redirects"), "/colophon /toolchain 301\n/colophon.md /toolchain.md 301\n");
 
 // ---- standalone pages (pages/*.md) at their own paths ------------------------------
 const pageReprs = []; // [route, Repr-Digest]
@@ -2045,7 +2049,7 @@ await writeFile(join(dist, "interests.md"), interestsMd);
 // asset matches two Cache-Control rules — Cloudflare _headers MERGES overlapping
 // rules, which would emit a malformed double Cache-Control. Plus UTF-8 on text
 // assets (Cloudflare otherwise sends text/plain with no charset → Latin-1 mojibake).
-const htmlRoutes = ["/", "/resume", "/archive", "/blog", "/provenance", "/conformance", "/colophon", "/interests", ...posts.map(postUrl), ...pages.map((p) => p.meta.path)];
+const htmlRoutes = ["/", "/resume", "/archive", "/blog", "/provenance", "/conformance", "/toolchain", "/interests", ...posts.map(postUrl), ...pages.map((p) => p.meta.path)];
 // RFC 9530 Repr-Digest per canonical doc, computed over the exact bytes written above
 // (self-contained — not the later site.sha256). Scoped to the canonical documents, not
 // fingerprinted assets. Every canonical document carries one; /provenance is the ONE
@@ -2059,7 +2063,7 @@ const reprByRoute = {
   "/archive": reprDigest(archiveHtml),
   "/blog": reprDigest(blogHtml),
   "/conformance": reprDigest(conformanceHtml),
-  "/colophon": reprDigest(colophonHtml),
+  "/toolchain": reprDigest(colophonHtml),
   "/interests": reprDigest(interestsHtml),
   ...Object.fromEntries(postReprs),
   ...Object.fromEntries(pageReprs),
@@ -2074,7 +2078,7 @@ const reprLine = (r) => (reprByRoute[r] ? `\n  Repr-Digest: ${reprByRoute[r]}` :
 // the 404 page, but Cloudflare still applies the wildcard's "Content-Type:
 // text/markdown" to that response, mislabeling real HTML content. An explicit route
 // list only ever matches the .md siblings that are genuinely written below.
-const mdRoutes = ["/.md", "/index.md", "/resume.md", "/archive.md", "/blog.md", "/provenance.md", "/conformance.md", "/colophon.md", "/interests.md", ...posts.map((p) => `${postUrl(p)}.md`), ...pages.map((p) => `${p.meta.path}.md`)];
+const mdRoutes = ["/.md", "/index.md", "/resume.md", "/archive.md", "/blog.md", "/provenance.md", "/conformance.md", "/toolchain.md", "/interests.md", ...posts.map((p) => `${postUrl(p)}.md`), ...pages.map((p) => `${p.meta.path}.md`)];
 // Security headers, sitewide. A separate /* block carrying ONLY these: Cloudflare
 // merges overlapping _headers rules, which is why the cache/content-type rules below are
 // per-route — but merging is harmless when the blocks set disjoint header names, and it
@@ -2146,7 +2150,7 @@ await writeFile(join(dist, "robots.txt"), robotsTxt);
 //   /blog                    its newest post's date (the index changes when one lands)
 //   pages/ (e.g. /tatami)    the page's required "updated" frontmatter
 //   /, /archive, /interests  the corpus ingest date: their content is the corpus
-// /resume, /provenance, /conformance and /colophon have no date of their own in
+// /resume, /provenance, /conformance and /toolchain have no date of their own in
 // source, so they get no <lastmod>. The field is optional, and a borrowed date would
 // claim a change that never happened. The build is pure (no git, no clock), so "the
 // day this page's digest last changed" is not something it can know.
