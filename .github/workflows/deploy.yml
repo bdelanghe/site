@@ -192,3 +192,25 @@ jobs:
       # fail-closed redeem. The site-promote Environment has no required reviewers;
       # it keeps only a branch policy. The ceremony is the gate.
       keeper_url: "https://keeper.bounded.tools"
+
+  # WebSub publish ping (site#54). The feeds declare rel=hub (build.mjs HUB), but a hub
+  # only pushes to subscribers once the publisher pings it. Runs only after deploy
+  # succeeded, i.e. after the Face ID promote released the new feeds; a run whose gate
+  # timed out or failed never reaches here, so the hub is never pointed at an unreleased
+  # feed. The hub re-fetches each feed and pushes only what changed, so pinging on a
+  # deploy that left the feeds unchanged is harmless. No credentials: the publish ping is
+  # an unauthenticated form POST (WebSub §7 / PubSubHubbub 0.4).
+  websub:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Ping the WebSub hub for each feed
+        run: |
+          for feed in feed.xml feed.json; do
+            curl -fsS --retry 3 --retry-all-errors --max-time 30 \
+              --data-urlencode "hub.mode=publish" \
+              --data-urlencode "hub.url=https://robertdelanghe.dev/$feed" \
+              https://pubsubhubbub.appspot.com/
+            echo "pinged hub for $feed"
+          done
