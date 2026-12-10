@@ -92,6 +92,13 @@ for (const route of [...ROUTES, "/this-path-should-never-exist-12345"]) {
       window.__cspv.push(`${e.violatedDirective} blocked ${e.blockedURI || "inline"} (${String(e.sourceFile || "").split("/").pop()}:${e.lineNumber})`));
   });
   page.on("console", (m) => { if (m.type() === "error") errs.push(`console: ${m.text().slice(0, 200)}`); });
+  // Every HTTP error response, tagged same-origin or not. Chromium logs each as a bare
+  // "Failed to load resource: the server responded with a status of N" with no URL, so
+  // this is how the gate tells a third-party refusal from a broken page of our own.
+  const failed = [];
+  page.on("response", (r) => {
+    if (r.status() >= 400) failed.push({ url: r.url(), status: r.status(), same: new URL(r.url()).origin === new URL(base).origin });
+  });
   await page.goto(base + route, { waitUntil: "networkidle" }).catch((e) => errs.push(`navigation: ${e.message.split("\n")[0]}`));
 
   // A live origin can still be settling when networkidle resolves — an edge redirect or a
@@ -134,11 +141,21 @@ for (const route of [...ROUTES, "/this-path-should-never-exist-12345"]) {
   // gate fails closed either way — but they need different words, because the fix is in a
   // different place and a run that says "the policy breaks the page" when the real cause
   // was a connection reset sends the reader hunting in the wrong file.
+  // An HTTP status from another origin is not a policy violation: CSP blocks surface as
+  // securitypolicyviolation events and "Refused to ..." messages, never as a status. The
+  // /provenance freshness script calls api.github.com, which sometimes answers a CI
+  // runner with 403; that made this gate flake. So when every error response on the page
+  // came from another origin, its status messages are printed as warnings, not counted.
+  // Any same-origin error response keeps every status message counted.
+  const thirdPartyOnly = failed.length > 0 && failed.every((f) => !f.same);
+  const statusMsg = (e) => /^console: Failed to load resource: the server responded with a status of \d+/.test(e);
+  const warned = thirdPartyOnly ? errs.filter(statusMsg) : [];
   const transport = errs.filter((e) => e.startsWith("navigation:") && !ignorable(e));
-  const real = [...cspv, ...errs.filter((e) => !ignorable(e) && !e.startsWith("navigation:"))];
+  const real = [...cspv, ...errs.filter((e) => !ignorable(e) && !e.startsWith("navigation:") && !warned.includes(e))];
   if (transport.length) { unreachable++; console.log(`  ? ${route}`); transport.forEach((v) => console.log(`      ${v}`)); }
   else if (real.length) { problems += real.length; console.log(`  ✗ ${route}`); real.forEach((v) => console.log(`      ${v}`)); }
   else console.log(`  ✓ ${route}${state.mailto ? `  (mailto link)` : ""}`);
+  if (warned.length) failed.forEach((f) => console.log(`      ! third-party ${f.status}: ${f.url.slice(0, 160)} (not a policy finding)`));
   await page.close();
 }
 await browser.close();
