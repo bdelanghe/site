@@ -1151,10 +1151,13 @@ Real in-toto \`Statement/v1\` + SLSA provenance ([attestation.intoto.json](${SIT
 **Authorized.** Production is not deployed straight from a build: each version is uploaded as an un-served preview, reviewed, and promoted to production only on required human approval (the \`site-promote\` environment) — so the live site is not just intact, its promotion was authorized.
 `;
 await writeFile(join(dist, "provenance.md"), provMd);
-// 404.html is a static template; rewrite its stylesheet refs to the fingerprinted names.
+// 404.html is a static template; rewrite its stylesheet refs to the fingerprinted names
+// and fill its <!--SITE_FOOTER--> slot with the same footer every other page carries.
 {
   let h404 = await readFile(join(root, "404.html"), "utf8");
   for (const [from, to] of [["/styles.css", stylesHref], ["/brand/css/fonts.css", bFonts.href], ["/brand/tokens/tokens.css", bTokens.href], ["/brand/css/base.css", bBase.href]]) h404 = h404.replace(from, to);
+  if (!h404.includes("<!--SITE_FOOTER-->")) throw new Error("404.html: missing <!--SITE_FOOTER--> slot");
+  h404 = h404.replace("<!--SITE_FOOTER-->", () => siteFooter());
   await writeFile(join(dist, "404.html"), h404);
 }
 
