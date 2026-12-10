@@ -1752,6 +1752,7 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
       <p class="lead">${copy("colophon.lede")}</p>
     </header>
     <section class="colophon">
+      <h2>${copy("colophon.eyebrow")}</h2>
       ${colophonListHtml}
     </section>
     <section class="colophon">
@@ -1775,6 +1776,8 @@ await writeHtml("toolchain.html", colophonHtml);
 const colophonMd = `# ${copy("colophon.title")} — ${name}
 
 > ${copy("colophon.lede")}
+
+## ${copy("colophon.eyebrow")}
 
 ${profile.colophon.map((c) => `- ${mdLink(c.name, c.href)}${c.role ? ` — ${c.role}` : ""}`).join("\n")}
 
