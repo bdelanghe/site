@@ -26,7 +26,8 @@
       {
         "network": "ipso",
         "username": "bobby",
-        "url": "https://ego.ipso.is/bobby"
+        "url": "https://ego.ipso.is/bobby",
+        "listed": false
       }
     ]
   },

@@ -171,6 +171,10 @@ const knowsAbout = [...new Set([
   ...projects.flatMap((p) => p.keywords ?? []),
 ])];
 const social = basics.profiles ?? [];           // [{ network, username, url }]
+// What a visitor can click: a profile marked `"listed": false` still backs the
+// proofs (rel=me, sameAs, /.well-known/ojigi) but is not shown as a link, for an
+// address that does not serve a page yet (the ipso card at ego.ipso.is/<id>).
+const listed = social.filter((s) => s.listed !== false);
 // The homepage opens with ONE positioning statement: the headline is the statement,
 // `deck` is its single supporting line. basics.summary stays canonical résumé copy and
 // is deliberately NOT repeated here — four restatements of the same thesis in the first
@@ -405,8 +409,8 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   <link rel="stylesheet" href="${bBase.href}">
   <link rel="stylesheet" href="${stylesHref}">` : ""}`;
 };
-// One source for identity: basics.profiles → sameAs (JSON-LD), rel=me (head), footer.
-const socialHtml = social.map((s) => `<a rel="me" href="${esc(s.url)}">${esc(s.network)}</a>`).join(" &middot; ");
+// One source for identity: basics.profiles → sameAs (JSON-LD), rel=me (head), footer (listed only).
+const socialHtml = listed.map((s) => `<a rel="me" href="${esc(s.url)}">${esc(s.network)}</a>`).join(" &middot; ");
 // The record has to be a LOSSLESS FOLD of what the page shows. It used to be a
 // stub: seven employers, every date, and the degree itself all rendered on
 // /resume and appeared nowhere in the record, so `alumniOf: [{name}]` was a
@@ -928,7 +932,7 @@ const brandMark = (href, label) => {
     ? `<svg class="r-fav" viewBox="0 0 24 24" width="12" height="12" focusable="false"><title>${esc(label)}</title><path d="${d}"/></svg>`
     : `<img class="r-fav" src="https://${esc(linkHost(href))}/favicon.ico" alt="${esc(label)}" width="12" height="12" loading="lazy">`;
 };
-const rLinks = [...social.map((s) => ({ label: s.network, href: s.url })), rEmail].filter(Boolean).map((l) =>
+const rLinks = [...listed.map((s) => ({ label: s.network, href: s.url })), rEmail].filter(Boolean).map((l) =>
   l.mail
     ? mailLink({})
     : /^https?:/i.test(l.href)
@@ -1380,7 +1384,7 @@ await writeFile(join(dist, "index.md"), indexMd);
 // this is an addition, not a rename.
 await writeFile(join(dist, ".md"), indexMd);
 
-const rLinksMd = social.map((sp) => mdLink(sp.network, sp.url)).join(" · ");
+const rLinksMd = listed.map((sp) => mdLink(sp.network, sp.url)).join(" · ");
 const rContactMd = [rLocation, rLinksMd, mailMd].filter(Boolean).join(" · ");
 const resumeMd = `# ${name}
 
