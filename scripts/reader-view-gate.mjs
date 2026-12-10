@@ -74,7 +74,7 @@ const FLOOR = 0.55;
 const NAV_ONLY = new Map([
   ["404.html", "error page — no content by design"],
   ["blog.html", "post index — a list of links, not an article"],
-  ["colophon.html", "credits index — a list of links, not an article"],
+  ["toolchain.html", "tools index — a list of links, not an article"],
 ]);
 
 const visibleText = (html) =>

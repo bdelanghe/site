@@ -61,20 +61,6 @@
       "/provenance"
     ]
   },
-  "colophon.html": {
-    "h1": "Colophon",
-    "outline": "122",
-    "mains": 1,
-    "readerOk": null,
-    "internalLinks": [
-      "/",
-      "/api/v1/openapi.json",
-      "/conformance",
-      "/mcp",
-      "/provenance",
-      "/tatami"
-    ]
-  },
   "conformance.html": {
     "h1": "Conformance",
     "outline": "1233333333333",
@@ -131,13 +117,13 @@
     "internalLinks": [
       "/",
       "/attestation.intoto.json",
-      "/colophon",
       "/conformance",
       "/conformance",
       "/provenance",
       "/provenance.json",
       "/rekor",
-      "/site.sha256"
+      "/site.sha256",
+      "/toolchain"
     ]
   },
   "resume.html": {
@@ -169,6 +155,20 @@
     "readerOk": null,
     "internalLinks": [
       "/conformance",
+      "/provenance",
+      "/tatami"
+    ]
+  },
+  "toolchain.html": {
+    "h1": "Toolchain",
+    "outline": "122",
+    "mains": 1,
+    "readerOk": null,
+    "internalLinks": [
+      "/",
+      "/api/v1/openapi.json",
+      "/conformance",
+      "/mcp",
       "/provenance",
       "/tatami"
     ]

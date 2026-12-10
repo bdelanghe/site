@@ -51,7 +51,7 @@
   "colophon.more": "Hermetic Nix · keyless-signed <a href=\"https://in-toto.io\" rel=\"noopener\">in-toto</a>/<a href=\"https://slsa.dev\" rel=\"noopener\">SLSA</a> (<a href=\"https://sigstore.dev\" rel=\"noopener\">Sigstore</a> · <a href=\"https://docs.sigstore.dev/rekor/overview/\" rel=\"noopener\">Rekor</a> · <a href=\"https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry\" rel=\"noopener\">GHCR</a>) ·",
   "colophon.provenance": "provenance",
   "colophon.conformance": "conformance",
-  "colophon.title": "Colophon",
+  "colophon.title": "Toolchain",
   "colophon.lede": "The upstream tools that produce and validate this site — each a real build input or gate, not a credit list. See /provenance for the full signed chain.",
   "colophon.pages": "Pages",
   "page.updated": "Updated",

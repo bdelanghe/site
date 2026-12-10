@@ -113,7 +113,7 @@ a[href^="mailto:"]:not(.no-link-icon)::before {
    that breaks over two or three lines reads as considered; the same words set edge to
    edge read as a hero). */
 .statement { padding: clamp(30px, 5vw, 46px) 0 0; }
-/* The sub-pages (/blog, /provenance, /conformance, /colophon, /interests) still open
+/* The sub-pages (/blog, /provenance, /conformance, /toolchain, /interests) still open
    with the older `.intro` header — an eyebrow back-link over an h1 and a lede. They
    share the statement's type so no page out-shouts the home page; the masthead grammar
    has only been rolled out to / and /archive so far. */
