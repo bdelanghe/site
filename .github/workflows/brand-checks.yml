@@ -159,6 +159,10 @@ jobs:
         # The gate itself runs in prebuild and in deploy.yml against the real
         # data/site.json; these pin its logic with the clock supplied (site#284).
         run: node --test scripts/freshness-gate.test.mjs
+      - name: Outside-contact digest tests (fixtures only, no network)
+        # The digest itself runs on the fleet, not here (site#56); these pin its
+        # verdict and source handling with fetch injected.
+        run: node --test scripts/outside-contact-digest.test.mjs
       - name: Install structure-audit deps (vendored conformance-kit tenant)
         run: npm ci --prefix vendor/conformance-kit/integrity/structure-audit
       - name: Whole-page structure gate (reader survivability + outline + links)

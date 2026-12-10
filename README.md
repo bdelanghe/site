@@ -29,6 +29,19 @@ npm run build    # assemble dist/  (prebuild runs seven checks: schema, freshnes
 nix build .#site # hermetic build → ./result (nodejs + brand pinned by flake.lock)
 ```
 
+## Outside-contact digest
+
+`node scripts/outside-contact-digest.mjs` answers "did anything reach an unaffiliated
+human this week?" in a few plain lines, verdict first (`--json` for the same as JSON).
+It reads the last 7 days from each source whose credential is set and skips the rest
+with one line:
+
+- Cloudflare Web Analytics: `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_WEB_ANALYTICS_SITE_TAG`
+- GitHub traffic, stars and forks (bounded-systems repos plus this one): `GITHUB_TOKEN`
+- webmention.io: `WEBMENTION_IO_TOKEN` (not set up yet)
+
+There is no schedule in this repo: the weekly run lives on the fleet.
+
 ## Deploy
 
 Hosted on **Cloudflare Workers** (static assets). Deployment is

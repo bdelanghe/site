@@ -45,6 +45,8 @@
     "test:worker": "node --test worker/index.test.mjs",
     "check:freshness": "node scripts/freshness-gate.mjs",
     "test:freshness": "node --test scripts/freshness-gate.test.mjs",
+    "digest:outside-contact": "node scripts/outside-contact-digest.mjs",
+    "test:outside-contact": "node --test scripts/outside-contact-digest.test.mjs",
     "vendor:kit": "node scripts/vendor-integrity.mjs",
     "prebuild": "npm run check:schema && npm run check:freshness && npm run check:integrity && npm run check:brand-pin && npm run check:css && npm run check:commonmark && npm run check:vulns",
     "deploy": "wrangler deploy",
