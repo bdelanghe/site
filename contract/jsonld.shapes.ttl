@@ -162,6 +162,12 @@ schema:CollectionPageShape
     sh:class schema:ItemList ;
     sh:minCount 1 ;
     sh:message "schema:CollectionPage requires a mainEntity that is an ItemList." ;
+  ] ;
+  sh:property [
+    sh:path schema:isPartOf ;
+    sh:class schema:WebSite ;
+    sh:minCount 1 ;
+    sh:message "schema:CollectionPage requires isPartOf the WebSite." ;
   ] .
 
 schema:ItemListShape
