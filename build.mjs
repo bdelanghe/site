@@ -1748,11 +1748,18 @@ const toolchainLd = {
   description: copy("head.colophon.desc"),
   url: `${SITE}/toolchain`,
   inLanguage: "en",
+  // The site itself, linked to each tool by isBasedOn (schema.org's "derived from").
+  // softwareRequirements would need the site to be a SoftwareApplication, which it is not.
+  // Each tool's @id is its url, so these references and the list items are one node.
+  isPartOf: {
+    "@type": "WebSite", name, url: SITE,
+    isBasedOn: (profile.colophon || []).map((c) => ({ "@id": c.href })),
+  },
   mainEntity: {
     "@type": "ItemList",
     itemListElement: (profile.colophon || []).map((c, i) => ({
       "@type": "ListItem", position: i + 1,
-      item: { "@type": isRepoUrl(c.href) ? "SoftwareSourceCode" : "SoftwareApplication", name: c.name, ...(c.role ? { description: c.role } : {}), url: c.href },
+      item: { "@id": c.href, "@type": isRepoUrl(c.href) ? "SoftwareSourceCode" : "SoftwareApplication", name: c.name, ...(c.role ? { description: c.role } : {}), url: c.href },
     })),
   },
 };

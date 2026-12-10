@@ -10,7 +10,8 @@
 #   - schema:BlogPosting on /blog/<slug> posts
 #   - schema:Organization / schema:CreativeWork as nested nodes
 #   - schema:CollectionPage on /toolchain, with an ItemList of ListItems whose items are
-#     schema:SoftwareSourceCode (GitHub repos) or schema:SoftwareApplication (anything else)
+#     schema:SoftwareSourceCode (GitHub repos) or schema:SoftwareApplication (anything else),
+#     and an isPartOf schema:WebSite whose isBasedOn names each tool by the same @id
 #
 # Stable schema.org IRIs (https://schema.org/<Term>). Default severity = sh:Violation, so any
 # non-conformance fails the build (scripts/shacl-gate.mjs exits 1 unless report.conforms).
@@ -187,7 +188,31 @@ schema:ListItemShape
     sh:path schema:item ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:message "schema:ListItem requires one item." ;
+    sh:or ( [ sh:class schema:SoftwareSourceCode ] [ sh:class schema:SoftwareApplication ] ) ;
+    sh:message "schema:ListItem requires one item, a SoftwareSourceCode or SoftwareApplication." ;
+  ] .
+
+# The site, as isPartOf of /toolchain: linked to every tool it is built from by isBasedOn.
+schema:WebSiteShape
+  a sh:NodeShape ;
+  sh:targetClass schema:WebSite ;
+  sh:property [
+    sh:path schema:name ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:message "schema:WebSite requires a name." ;
+  ] ;
+  sh:property [
+    sh:path schema:url ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:message "schema:WebSite requires a url (IRI)." ;
+  ] ;
+  sh:property [
+    sh:path schema:isBasedOn ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:message "schema:WebSite requires isBasedOn links (IRIs) to the tools it is built from." ;
   ] .
 
 # Toolchain entries. No subclass inference runs, so these are named explicitly.
