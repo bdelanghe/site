@@ -9,6 +9,8 @@
 #   - schema:Person      on /  and /resume   (full profile)  + nested as BlogPosting author
 #   - schema:BlogPosting on /blog/<slug> posts
 #   - schema:Organization / schema:CreativeWork as nested nodes
+#   - schema:CollectionPage on /toolchain, with an ItemList of ListItems whose items are
+#     schema:SoftwareSourceCode (GitHub repos) or schema:SoftwareApplication (anything else)
 #
 # Stable schema.org IRIs (https://schema.org/<Term>). Default severity = sh:Violation, so any
 # non-conformance fails the build (scripts/shacl-gate.mjs exits 1 unless report.conforms).
@@ -136,4 +138,71 @@ schema:CreativeWorkShape
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:message "schema:CreativeWork requires a url (IRI)." ;
+  ] .
+
+# /toolchain: a CollectionPage whose mainEntity is an ItemList of the tools the site is built with.
+schema:CollectionPageShape
+  a sh:NodeShape ;
+  sh:targetClass schema:CollectionPage ;
+  sh:property [
+    sh:path schema:name ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:message "schema:CollectionPage requires a name." ;
+  ] ;
+  sh:property [
+    sh:path schema:url ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:message "schema:CollectionPage requires a url (IRI)." ;
+  ] ;
+  sh:property [
+    sh:path schema:mainEntity ;
+    sh:class schema:ItemList ;
+    sh:minCount 1 ;
+    sh:message "schema:CollectionPage requires a mainEntity that is an ItemList." ;
+  ] .
+
+schema:ItemListShape
+  a sh:NodeShape ;
+  sh:targetClass schema:ItemList ;
+  sh:property [
+    sh:path schema:itemListElement ;
+    sh:class schema:ListItem ;
+    sh:minCount 1 ;
+    sh:message "schema:ItemList requires at least one ListItem." ;
+  ] .
+
+schema:ListItemShape
+  a sh:NodeShape ;
+  sh:targetClass schema:ListItem ;
+  sh:property [
+    sh:path schema:position ;
+    sh:datatype xsd:integer ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:message "schema:ListItem requires one integer position." ;
+  ] ;
+  sh:property [
+    sh:path schema:item ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:message "schema:ListItem requires one item." ;
+  ] .
+
+# Toolchain entries. No subclass inference runs, so these are named explicitly.
+schema:SoftwareShape
+  a sh:NodeShape ;
+  sh:targetClass schema:SoftwareSourceCode, schema:SoftwareApplication ;
+  sh:property [
+    sh:path schema:name ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:message "Software entries require a name." ;
+  ] ;
+  sh:property [
+    sh:path schema:url ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:message "Software entries require a url (IRI)." ;
   ] .
