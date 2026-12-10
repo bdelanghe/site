@@ -1820,7 +1820,11 @@ await writeFile(join(dist, "toolchain.md"), colophonMd);
 // The page was /colophon until site#263. The old paths are live and indexed, so they
 // answer 301 to the new ones. Cloudflare's static assets read dist/_redirects; the kit's
 // manifest already leaves it out of the served bytes (gen-sitemanifest.mjs).
-await writeFile(join(dist, "_redirects"), "/colophon /toolchain 301\n/colophon.md /toolchain.md 301\n");
+//
+// /favicon.ico is asked for by clients that never read <link rel="icon"> (feed
+// readers, link unfurlers, crawlers), and it answered 404. Point it at the icon
+// the head already names rather than ship a second copy of the bytes.
+await writeFile(join(dist, "_redirects"), "/colophon /toolchain 301\n/colophon.md /toolchain.md 301\n/favicon.ico /brand/favicon-32.png 301\n");
 
 // ---- standalone pages (pages/*.md) at their own paths ------------------------------
 const pageReprs = []; // [route, Repr-Digest]
