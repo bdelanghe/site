@@ -36,12 +36,10 @@ import { parseHTML } from "linkedom";
 const dist = process.argv[2] ?? "dist";
 
 // /resume prints as the résumé PDF, so it carries no site chrome (see the résumé
-// template in build.mjs).
-// 404.html is a static template at the repo root, copied into dist with only its
-// stylesheet links rewritten; it has never carried the site footer.
+// template in build.mjs). 404.html is a static template, but build.mjs fills its
+// footer slot, so it is checked like every other page.
 const NO_FOOTER = new Map([
   ["resume.html", "prints as the résumé; no site chrome on purpose"],
-  ["404.html", "static not-found template; carries no site chrome"],
 ]);
 
 // Content that scopes a <footer> away from <body> (HTML-AAM), by tag and by the
