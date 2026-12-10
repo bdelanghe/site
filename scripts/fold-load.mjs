@@ -161,6 +161,9 @@ const RENDERED = /^\$\.(basics|work|education|projects)\b/;
 // Prose that is deliberately not in the record: long-form summaries and
 // highlights are the page's job, and schema.org has nowhere honest to put them.
 const PROSE = /\.(summary|highlights\[|description|_source|\$schema|version|canonical)/;
+// Render directives: they say how a fact is shown (`"listed": false` keeps a
+// profile out of the visible links), and are not facts a reader sees.
+const DIRECTIVE = /\.listed$/;
 
 // ── 3. PRESENTATION FOLD ─────────────────────────────────────────────────────
 
@@ -253,7 +256,7 @@ const personLd = JSON.parse(
 );
 
 const dropped = residue(profile, personLd)
-  .filter(([p]) => RENDERED.test(p) && !PROSE.test(p));
+  .filter(([p]) => RENDERED.test(p) && !PROSE.test(p) && !DIRECTIVE.test(p));
 
 const byBranch = new Map();
 for (const [p, v] of dropped) {
@@ -264,7 +267,7 @@ for (const [p, v] of dropped) {
 
 const carriedCount = [...leaves(personLd)].length;
 console.log(`  the record carries ${carriedCount} facts; the contract renders ${
-  [...leaves(profile)].filter(([p]) => RENDERED.test(p) && !PROSE.test(p)).length
+  [...leaves(profile)].filter(([p]) => RENDERED.test(p) && !PROSE.test(p) && !DIRECTIVE.test(p)).length
 }\n`);
 for (const [branch, items] of [...byBranch].sort()) {
   console.log(`  ✗ ${("$." + branch).padEnd(14)} ${items.length} fact(s) rendered, not recoverable`);
