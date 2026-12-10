@@ -188,7 +188,6 @@ jobs:
       # The promote gate is a Face ID ceremony (bounded-systems/infra#480): the callee
       # opens a ceremony pinning the run and commit, the notification issue carries the
       # verified preview URL, and the promote credential is minted only after a
-      # fail-closed redeem. With this set, the site-promote Environment's required
-      # reviewers become redundant — removing them is a repo-settings toggle recorded
-      # in the PR that added this line.
+      # fail-closed redeem. The site-promote Environment has no required reviewers;
+      # it keeps only a branch policy. The ceremony is the gate.
       keeper_url: "https://keeper.bounded.tools"

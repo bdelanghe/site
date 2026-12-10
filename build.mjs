@@ -626,8 +626,10 @@ const siteFooter = ({ extra = "" } = {}) => `<footer class="foot">
 // (pure — file hashes + the brand version, no git/network).
 const sha256File = async (p) => "sha256:" + createHash("sha256").update(await readFile(p)).digest("hex");
 const brandPkg = (await exists(join(brand, "package.json"))) ? await loadJson(join(brand, "package.json")) : {};
-// Pin the brand to the exact commit flake.lock locks (a real sha), not just its
-// version tag. flake.lock is a build input, so this stays hermetic.
+// flake.lock locks the brand as an npm registry tarball, which has no commit, so
+// locked.rev is empty and the material falls back to the package version. If the
+// input is ever a git input again, its rev is used. flake.lock is a build input,
+// so this stays hermetic.
 const flakeLock = (await exists(join(root, "flake.lock"))) ? await loadJson(join(root, "flake.lock")) : {};
 const brandRev = flakeLock?.nodes?.brand?.locked?.rev || "";
 const materials = [
