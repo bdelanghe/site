@@ -92,13 +92,18 @@ for (const route of [...ROUTES, "/this-path-should-never-exist-12345"]) {
       window.__cspv.push(`${e.violatedDirective} blocked ${e.blockedURI || "inline"} (${String(e.sourceFile || "").split("/").pop()}:${e.lineNumber})`));
   });
   page.on("console", (m) => { if (m.type() === "error") errs.push(`console: ${m.text().slice(0, 200)}`); });
-  // Every HTTP error response, tagged same-origin or not. Chromium logs each as a bare
-  // "Failed to load resource: the server responded with a status of N" with no URL, so
-  // this is how the gate tells a third-party refusal from a broken page of our own.
+  // Built mode is checking our bytes, not GitHub's API: the /provenance freshness script
+  // calls api.github.com, which sometimes answers a CI runner with 403, and that made
+  // this job flake. Answer it locally with a fixed commit. The browser enforces CSP
+  // before a request reaches this route, so a policy that blocks the call still fires
+  // securitypolicyviolation. Live mode keeps the real call.
+  if (!live) await page.route("https://api.github.com/**", (r) =>
+    r.fulfill({ status: 200, contentType: "text/plain", headers: { "access-control-allow-origin": "*" }, body: "0".repeat(40) }));
+  // Every HTTP error response. Chromium logs each as a bare "Failed to load resource:
+  // the server responded with a status of N" with no URL, so this is how the gate tells
+  // a third-party refusal from a broken page of our own (see thirdPartyOnly below).
   const failed = [];
-  page.on("response", (r) => {
-    if (r.status() >= 400) failed.push({ url: r.url(), status: r.status(), same: new URL(r.url()).origin === new URL(base).origin });
-  });
+  page.on("response", (r) => { if (r.status() >= 400) failed.push({ url: r.url(), status: r.status() }); });
   await page.goto(base + route, { waitUntil: "networkidle" }).catch((e) => errs.push(`navigation: ${e.message.split("\n")[0]}`));
 
   // A live origin can still be settling when networkidle resolves — an edge redirect or a
@@ -142,12 +147,14 @@ for (const route of [...ROUTES, "/this-path-should-never-exist-12345"]) {
   // different place and a run that says "the policy breaks the page" when the real cause
   // was a connection reset sends the reader hunting in the wrong file.
   // An HTTP status from another origin is not a policy violation: CSP blocks surface as
-  // securitypolicyviolation events and "Refused to ..." messages, never as a status. The
-  // /provenance freshness script calls api.github.com, which sometimes answers a CI
-  // runner with 403; that made this gate flake. So when every error response on the page
-  // came from another origin, its status messages are printed as warnings, not counted.
-  // Any same-origin error response keeps every status message counted.
-  const thirdPartyOnly = failed.length > 0 && failed.every((f) => !f.same);
+  // securitypolicyviolation events and "Refused to ..." messages, never as a status. In
+  // live mode the freshness call to api.github.com is real and can be refused. So when
+  // every error response on the page came from another origin than the page's own (as
+  // loaded, after any redirect), its status messages are printed as warnings, not
+  // counted. Any same-origin error response keeps every status message counted.
+  const originOf = (u) => { try { return new URL(u).origin; } catch { return ""; } };
+  const own = originOf(page.url()) || originOf(base);
+  const thirdPartyOnly = failed.length > 0 && failed.every((f) => originOf(f.url) !== own);
   const statusMsg = (e) => /^console: Failed to load resource: the server responded with a status of \d+/.test(e);
   const warned = thirdPartyOnly ? errs.filter(statusMsg) : [];
   const transport = errs.filter((e) => e.startsWith("navigation:") && !ignorable(e));
