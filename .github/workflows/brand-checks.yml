@@ -163,6 +163,12 @@ jobs:
         # The digest itself runs on the fleet, not here (site#56); these pin its
         # verdict and source handling with fetch injected.
         run: node --test scripts/outside-contact-digest.test.mjs
+      - name: WebSub ping tests, then a dry run against this build's feeds
+        # Pins feeds → ping bodies (site#54), then reads the dist/ built above: the
+        # home page must advertise feeds that declare a hub. Dry: nothing is POSTed.
+        run: |
+          node --test scripts/websub-ping.test.mjs
+          node scripts/websub-ping.mjs --dist dist
       - name: Install structure-audit deps (vendored conformance-kit tenant)
         run: npm ci --prefix vendor/conformance-kit/integrity/structure-audit
       - name: Whole-page structure gate (reader survivability + outline + links)

@@ -200,20 +200,23 @@ jobs:
   # feed. The hub re-fetches each feed and pushes only what changed, so pinging on a
   # deploy that left the feeds unchanged is harmless. No credentials: the publish ping is
   # an unauthenticated form POST (WebSub §7 / PubSubHubbub 0.4).
+  # The hub and feed URLs are read from the released feeds themselves (the home page's
+  # rel=alternate feeds, each feed's rel=hub / rel=self), so they cannot drift from
+  # build.mjs. Warn-only: the site is already live here, so a ping that fails is a
+  # ::warning annotation, never a red deploy.
   websub:
     needs: deploy
     # site-deploy.yml's promote only runs on main; a non-main workflow_dispatch runs
     # preview alone and the deploy call still succeeds, so gate on main here too.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
       - name: Ping the WebSub hub for each feed
-        run: |
-          for feed in feed.xml feed.json; do
-            curl -fsS --retry 3 --retry-all-errors --max-time 30 \
-              --data-urlencode "hub.mode=publish" \
-              --data-urlencode "hub.url=https://robertdelanghe.dev/$feed" \
-              https://pubsubhubbub.appspot.com/
-            echo "pinged hub for $feed"
-          done
+        continue-on-error: true
+        run: node scripts/websub-ping.mjs --site https://robertdelanghe.dev --apply
