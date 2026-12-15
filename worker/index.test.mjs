@@ -134,3 +134,75 @@ test("GET /mcp is 405, since a stateless server has no stream to open", async ()
   assert.equal(res.status, 405);
   assert.equal(res.headers.get("allow"), "POST");
 });
+
+// --- /clax/token: the reporter-token mint for the Clax feedback overlay -------------------
+// A throwaway Ed25519 key stands in for the queue grant; the instance is a fetch stub that
+// checks the "clax-ed25519 v2" signature the Worker produced.
+async function claxGrant() {
+  const { publicKey, privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const b64u = (b) => Buffer.from(b).toString("base64url");
+  return {
+    publicKey,
+    env: {
+      CLAX_INSTANCE: "https://clax.example.test",
+      CLAX_QUEUE: "01QUEUE",
+      CLAX_QUEUE_TOKEN: "cxq_test_token",
+      CLAX_QUEUE_KEY: b64u(await crypto.subtle.exportKey("pkcs8", privateKey)),
+    },
+  };
+}
+const mint = (e, init = {}) =>
+  worker.fetch(new Request("https://robertdelanghe.dev/clax/token", { method: "POST", body: JSON.stringify({ public_key: "pk" }), ...init }), e);
+
+test("/clax/token is a 404 until the grant is in the environment", async () => {
+  assert.equal((await mint(env)).status, 404);
+});
+
+test("/clax/token refuses non-POST and a body with no public_key", async () => {
+  const { env: e } = await claxGrant();
+  const get = await worker.fetch(new Request("https://robertdelanghe.dev/clax/token"), e);
+  assert.equal(get.status, 405);
+  const bad = await mint(e, { body: "{}" });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(await bad.json(), { error: "invalid_key" });
+});
+
+test("/clax/token mints through the instance with a verifiable v2 signature", async () => {
+  const { env: e, publicKey } = await claxGrant();
+  const realFetch = globalThis.fetch;
+  let seen;
+  globalThis.fetch = async (url, init) => {
+    seen = { url: String(url), init };
+    return new Response(JSON.stringify({ token: "rt_1", expires_at: 99 }), { status: 200 });
+  };
+  try {
+    const res = await mint(e);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await res.json(), { token: "rt_1", expires_at: 99 });
+  } finally { globalThis.fetch = realFetch; }
+
+  assert.equal(seen.url, "https://clax.example.test/api/queues/01QUEUE/reporter-tokens");
+  assert.equal(seen.init.headers.authorization, "Clax-Queue cxq_test_token");
+  assert.deepEqual(JSON.parse(seen.init.body), { reporter_id: "robertdelanghe.dev", origin: "https://robertdelanghe.dev", public_key: "pk" });
+  const { t, n, s } = Object.fromEntries(seen.init.headers["clax-signature"].split(", ").map((p) => p.split(/=(.*)/s).slice(0, 2)));
+  const sha = async (x) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x))).toString("hex");
+  const canonical = ["clax-ed25519 v2", "POST", "/api/queues/01QUEUE/reporter-tokens", "clax.example.test", t, n,
+    await sha(seen.init.body), await sha("cxq_test_token"), await sha("-\n-\n-\n-\n-\n")].join("\n");
+  assert.ok(await crypto.subtle.verify("Ed25519", publicKey, Buffer.from(s, "base64url"), new TextEncoder().encode(canonical)));
+});
+
+test("/clax/token passes limit_reached through and hides every other upstream failure", async () => {
+  const { env: e } = await claxGrant();
+  const realFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: "limit_reached" }), { status: 429 });
+    const limited = await mint(e);
+    assert.equal(limited.status, 429);
+    assert.deepEqual(await limited.json(), { error: "limit_reached" });
+    globalThis.fetch = async () => new Response("boom", { status: 500 });
+    const failed = await mint(e);
+    assert.equal(failed.status, 503);
+    assert.deepEqual(await failed.json(), { error: "feedback_unavailable" });
+  } finally { globalThis.fetch = realFetch; }
+});
