@@ -49,7 +49,7 @@ Reference implementation: `claxToken` in `worker/index.js` (Cloudflare Worker, W
 | `CLAX_QUEUE_TOKEN` | the grant's token |
 | `CLAX_QUEUE_KEY` | the grant's Ed25519 key |
 
-On Cloudflare: `wrangler secret put <NAME>` for each.
+On Cloudflare these are managed in OpenTofu in bdelanghe/infra (`cloudflare/`, applied by the `cloudflare-apply` dispatch workflow), not with `wrangler secret put`. Set the GitHub Actions secrets of the same names on that repo, then apply. The site's own deploy owns the worker script; tofu owns only these four secrets.
 
 ## 4. Allow the instance in your CSP
 
@@ -68,6 +68,6 @@ Nothing on the site enforces who may turn devmode on. The gate is that the insta
 
 - [ ] queue created, origins listed
 - [ ] snippet in `<head>`
-- [ ] token route deployed with the four secrets
+- [ ] token route deployed, with the four secrets applied through bdelanghe/infra
 - [ ] CSP allows the instance in `script-src` and `connect-src`
 - [ ] `?clax=1` shows the entry point; `?clax=0` removes it; a test report appears in `clax queue ls`
