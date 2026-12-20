@@ -2,12 +2,13 @@ name: pangram
 
 # No agent-written text goes public under Bobby's name unless Pangram (the
 # AI-text detector) has scanned it and passed it. The scan runs locally in the
-# publish flow (npm run check:pangram -- <file>), which writes the verdict to
-# data/pangram-verdicts.json, keyed by the sha256 of the normalized prose, scores
-# only. This job holds no key, calls no outside service and needs no secret: it
-# checks that every changed post (posts/*.md) has a passing verdict for its
-# exact current prose. It FAILS CLOSED: a missing verdict, prose edited after the
-# scan, or a failing verdict all fail the job.
+# publish flow (npm run check:pangram -- <file>). A pass writes a pass marker
+# (no scores) to data/pangram-verdicts.json, keyed by the sha256 of the
+# normalized prose; failures are never recorded. This job holds no key, calls no
+# outside service and needs no secret: it checks that every changed post
+# (posts/*.md) has a pass marker for its exact current prose. It FAILS CLOSED: a
+# missing or invalid marker, prose edited after the scan, or a failed git diff
+# all fail the job.
 on:
   workflow_dispatch:
   pull_request:
@@ -31,7 +32,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
-      - name: Verify recorded verdicts for changed posts and ready drafts
+      - name: Verify recorded passes for changed posts
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
@@ -44,8 +45,14 @@ jobs:
           fi
           # --no-renames: a rename (git mv plus an edit) shows as an add, so it is verified.
           # --diff-filter=d: everything but deletions. NUL-separated into an array, so no
-          # word splitting or glob expansion touches a file name.
-          mapfile -d '' files < <(git diff -z --name-only --no-renames --diff-filter=d "$BASE_SHA"...HEAD -- 'posts/*.md')
+          # word splitting or glob expansion touches a file name. git diff writes to a file
+          # first, as its own command, so set -e fails the job if it fails (a process
+          # substitution's exit status is invisible to set -e and pipefail).
+          # list:begin
+          list=$(mktemp)
+          git diff -z --name-only --no-renames --diff-filter=d "$BASE_SHA"...HEAD -- 'posts/*.md' > "$list"
+          mapfile -d '' files < "$list"
+          # list:end
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No post prose changed."
             exit 0

@@ -203,7 +203,7 @@ async function fixture() {
   return root;
 }
 
-const env = (root, extra = {}) => ({ PANGRAM_API_KEY: "k", PANGRAM_CACHE: join(root, `c-${Math.random()}.json`), PANGRAM_LEDGER: join(root, "l.json"), ...extra });
+const env = (root, extra = {}) => ({ PANGRAM_API_KEY: "k", PANGRAM_CACHE: join(root, `c-${Math.random()}.json`), PANGRAM_RECORD: join(root, `r-${Math.random()}.json`), PANGRAM_LEDGER: join(root, "l.json"), ...extra });
 
 test("defaultTargets finds every post and no drafts, tolerating missing dirs", async () => {
   const root = await fixture();
@@ -298,16 +298,38 @@ test("importing the module starts no scan", async () => {
   assert.equal(typeof mod.checkText, "function");
 });
 
-test("--verify needs no key: passes on a recorded pass, fails on missing, failing or stale verdicts", async () => {
+test("the committed record holds pass markers only: no scores, never a failure", async () => {
+  const root = await fixture();
+  await writeFile(join(root, "posts", "b.md"), "---\ntitle: B\n---\nBody of b.\n");
+  const e = env(root);
+  // a passes, b fails (one AI segment); both are scanned in one run.
+  const code = await main(["posts/a.md", "posts/b.md"], e, { root, scan: { ...stub([done(0, 0), done(0.01, 0, 1)]), sleep: noSleep } });
+  assert.equal(code, 1);
+  const rec = JSON.parse(await readFile(e.PANGRAM_RECORD, "utf8"));
+  assert.deepEqual(Object.keys(rec), [hashText("Body of a.")], "only the pass is recorded");
+  const [entry] = Object.values(rec);
+  assert.deepEqual(Object.keys(entry).sort(), ["checked", "max_ai", "model", "pass"]);
+  assert.equal(entry.pass, true);
+  assert.doesNotMatch(JSON.stringify(rec), /fraction_ai|num_ai_segments|assisted/);
+  // Scores for both stay in the local cache only.
+  const cache = JSON.parse(await readFile(e.PANGRAM_CACHE, "utf8"));
+  assert.equal(Object.keys(cache).length, 2);
+  // A cached pass still writes its marker to a fresh record, for free.
+  const e2 = { ...e, PANGRAM_RECORD: join(root, "r-fresh.json") };
+  assert.equal(await main(["posts/a.md"], e2, { root, scan: { fetchImpl: () => assert.fail("cached") } }), 0);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(e2.PANGRAM_RECORD, "utf8"))), [hashText("Body of a.")]);
+});
+
+test("--verify needs no key: passes on a recorded pass, fails on missing, stale or invalid markers", async () => {
   const root = await fixture();
   const e = env(root);
-  // A local scan records the verdict.
+  // A local scan records the pass marker.
   assert.equal(await main(["posts/a.md"], e, { root, scan: { ...stub([done(0, 0)]), sleep: noSleep } }), 0);
-  const rec = JSON.parse(await readFile(e.PANGRAM_CACHE, "utf8"));
+  const rec = JSON.parse(await readFile(e.PANGRAM_RECORD, "utf8"));
   const [entry] = Object.values(rec);
   assert.equal(entry.model, "pangram-4");
   assert.match(entry.checked, /^\d{4}-\d{2}-\d{2}$/);
-  const ci = { PANGRAM_CACHE: e.PANGRAM_CACHE, PANGRAM_KEY_CMD: "" };
+  const ci = { PANGRAM_RECORD: e.PANGRAM_RECORD, PANGRAM_KEY_CMD: "" };
   const noNet = { resolveKey: () => assert.fail("verify must not look for a key"), scan: { fetchImpl: () => assert.fail("verify must not call Pangram") } };
   assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 0);
   // Never scanned: fails.
@@ -315,17 +337,26 @@ test("--verify needs no key: passes on a recorded pass, fails on missing, failin
   // Prose edited after the scan: the hash no longer matches, so it fails.
   await writeFile(join(root, "posts", "a.md"), "---\ntitle: A\n---\nBody of a, edited after the scan.\n");
   assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1);
-  // A recorded failing verdict fails.
-  await writeFile(e.PANGRAM_CACHE, JSON.stringify({ [hashText("Body of a, edited after the scan.")]: { fraction_ai: 0.01, fraction_ai_assisted: 0, num_ai_segments: 1 } }));
-  assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1);
+  // Invalid markers fail: not pass:true, another model, a looser threshold, or scores instead of a marker.
+  const h = hashText("Body of a, edited after the scan.");
+  const good = { pass: true, model: "pangram-4", max_ai: 0.05, checked: "2026-12-20" };
+  for (const bad of [{ ...good, pass: "true" }, { ...good, pass: false }, { ...good, model: "pangram-3" }, { ...good, max_ai: 0.5 }, { fraction_ai: 0, fraction_ai_assisted: 0, num_ai_segments: 0 }]) {
+    await writeFile(e.PANGRAM_RECORD, JSON.stringify({ [h]: bad }));
+    assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1, JSON.stringify(bad));
+  }
+  await writeFile(e.PANGRAM_RECORD, JSON.stringify({ [h]: good }));
+  assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 0);
 });
 
 test("pangram.yml lists renamed posts and odd file names exactly (review fixes 1 and 4)", async () => {
   const { execFileSync } = await import("node:child_process");
   const wf = await readFile(new URL("../.github/workflows/pangram.yml", import.meta.url), "utf8");
   assert.doesNotMatch(wf, /SC2086/, "no unquoted, glob-expanding file list");
-  const line = wf.split("\n").find((l) => l.includes("mapfile -d ''"));
-  assert.ok(line, "the workflow builds its file list with mapfile");
+  const block = wf.match(/# list:begin\n([\s\S]*?)\n\s*# list:end/);
+  assert.ok(block, "the workflow marks its file-list block");
+  const line = block[1].split("\n").map((l) => l.trim()).join("\n");
+  assert.match(line, /mapfile -d ''/);
+  assert.doesNotMatch(line, /<\(/, "no process substitution: its exit status is invisible to set -e");
   const root = await tmp();
   const git = (...a) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
   git("init", "-q");
@@ -345,4 +376,14 @@ test("pangram.yml lists renamed posts and odd file names exactly (review fixes 1
   const script = `set -euo pipefail\n${line.trim()}\nprintf '%s\\n' "\${files[@]}"`;
   const out = execFileSync("bash", ["-c", script], { cwd: root, env: { ...process.env, BASE_SHA: base }, encoding: "utf8" });
   assert.deepEqual(out.trim().split("\n").sort(), ["posts/[o]ld.md", "posts/new.md", "posts/with space.md"]);
+  // A failed git diff (an unreachable BASE_SHA) must fail the step, not read as "no posts changed".
+  const failing = `set -euo pipefail\n${line}\necho reached-after-list`;
+  let threw = null;
+  try {
+    execFileSync("bash", ["-c", failing], { cwd: root, env: { ...process.env, BASE_SHA: "0".repeat(40) }, encoding: "utf8", stdio: "pipe" });
+  } catch (e) {
+    threw = e;
+  }
+  assert.ok(threw, "the list block must exit non-zero when git diff fails");
+  assert.doesNotMatch(String(threw.stdout), /reached-after-list/);
 });

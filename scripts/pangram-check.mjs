@@ -37,8 +37,13 @@ export const MODEL = "pangram-4";
 export const USD_PER_100_WORDS = 0.05;
 export const DEFAULT_MAX_SPEND = 1;
 export const DEFAULT_MAX_MONTH = 5;
-/** The verdict record: committed, keyed by prose hash, scores only. Local scans write it; CI --verify reads it. */
-export const DEFAULT_CACHE = "data/pangram-verdicts.json";
+/** Local score cache (gitignored): scores for passes and failures, keyed by prose hash, never text. */
+export const DEFAULT_CACHE = ".cache/pangram-results.json";
+/**
+ * The verdict record: committed, public. A pass marker per prose hash and nothing else: no scores,
+ * and never a failure. A local post scan writes it; CI --verify reads it.
+ */
+export const DEFAULT_RECORD = "data/pangram-verdicts.json";
 export const DEFAULT_LEDGER = ".cache/pangram-ledger.json";
 
 export const wordCount = (text) => (text.match(/\S+/g) ?? []).length;
@@ -176,6 +181,7 @@ export async function createGate({
   key,
   cachePath = DEFAULT_CACHE,
   ledgerPath = DEFAULT_LEDGER,
+  recordPath = null,
   maxAi = DEFAULT_MAX_AI,
   maxSpend = DEFAULT_MAX_SPEND,
   maxMonth = DEFAULT_MAX_MONTH,
@@ -184,6 +190,12 @@ export async function createGate({
 } = {}) {
   const cache = await readJson(cachePath);
   const ledger = await readJson(ledgerPath);
+  // The public record gets a pass marker only, and only when the verdict passed.
+  const record = recordPath ? await readJson(recordPath) : null;
+  const mark = (h, v) => {
+    if (record && v.ok) record[h] = { pass: true, model: MODEL, max_ai: maxAi, checked: now().toISOString().slice(0, 10) };
+    return v;
+  };
   let spent = 0;
   return {
     get spent() {
@@ -195,7 +207,7 @@ export async function createGate({
       if (!prose) return { ok: false, share: null, aiSegments: null, reason: "no prose to scan", cached: false, cost: 0 };
       const h = hashText(prose);
       const scores = (r) => ({ fraction_ai: r.fraction_ai, fraction_ai_assisted: r.fraction_ai_assisted, num_ai_segments: Number(r.num_ai_segments ?? 0) });
-      if (cache[h]) return { ...verdict(cache[h], maxAi), ...scores(cache[h]), key: h, cached: true, cost: 0 };
+      if (cache[h]) return mark(h, { ...verdict(cache[h], maxAi), ...scores(cache[h]), key: h, cached: true, cost: 0 });
       if (!key) throw new Error(`no Pangram key: set PANGRAM_API_KEY or PANGRAM_KEY_CMD (key at ${KEY_PATH})`);
       const price = cost(prose);
       if (spent + price > maxSpend) {
@@ -213,10 +225,12 @@ export async function createGate({
       const v = verdict(result, maxAi);
       // Keep only the score fields: the cache never holds the text.
       if (v.share !== null) cache[h] = { ...scores(result), model: MODEL, checked: now().toISOString().slice(0, 10) };
-      return { ...v, ...(v.share !== null ? scores(result) : {}), key: h, cached: false, cost: price };
+      return mark(h, { ...v, ...(v.share !== null ? scores(result) : {}), key: h, cached: false, cost: price });
     },
     async save() {
-      for (const [p, data] of [[cachePath, cache], [ledgerPath, ledger]]) {
+      const stores = [[cachePath, cache], [ledgerPath, ledger]];
+      if (record) stores.push([recordPath, record]);
+      for (const [p, data] of stores) {
         await mkdir(dirname(p), { recursive: true });
         await writeFile(p, JSON.stringify(data, null, 1));
       }
@@ -302,8 +316,9 @@ const readStdin = async () => {
 
 /**
  * `--verify`: no key, no network. Every planned file's prose must already have a passing verdict
- * in the committed verdict record (PANGRAM_CACHE, default data/pangram-verdicts.json), written by a
- * local scan. CI runs this, so the key never leaves the machine that scans.
+ * in the committed verdict record (PANGRAM_RECORD, default data/pangram-verdicts.json): a pass marker
+ * for its hash, from this model, at a threshold no looser than today's. A local scan writes it. CI runs
+ * this, so the key never leaves the machine that scans.
  */
 async function verifyMode(root, plan, env, failed, total) {
   let maxAi;
@@ -313,18 +328,18 @@ async function verifyMode(root, plan, env, failed, total) {
     console.error(`pangram-check: ${e.message}`);
     return 2;
   }
-  const record = await readJson(resolve(root, env.PANGRAM_CACHE ?? DEFAULT_CACHE));
+  const recordName = env.PANGRAM_RECORD ?? DEFAULT_RECORD;
+  const record = await readJson(resolve(root, recordName));
   for (const { t, src, fm } of plan) {
     const { prose } = await proseFor(root, t, src, fm);
     const entry = prose ? record[hashText(prose)] : null;
-    if (!entry) {
-      console.error(`FAIL ${t}: no Pangram verdict for this exact prose; scan it locally (npm run check:pangram -- ${t}) and commit ${env.PANGRAM_CACHE ?? DEFAULT_CACHE}`);
+    const valid = entry?.pass === true && entry.model === MODEL && typeof entry.max_ai === "number" && entry.max_ai <= maxAi;
+    if (!valid) {
+      console.error(`FAIL ${t}: no passing Pangram record for this exact prose; scan it locally (npm run check:pangram -- ${t}) and commit ${recordName}`);
       failed++;
       continue;
     }
-    const v = verdict(entry, maxAi);
-    console.log(`${v.ok ? "ok  " : "FAIL"} ${t}: ${v.reason} (recorded verdict${entry.checked ? ` of ${entry.checked}` : ""})`);
-    if (!v.ok) failed++;
+    console.log(`ok   ${t}: recorded pass${entry.checked ? ` of ${entry.checked}` : ""}`);
   }
   if (failed) console.error(`pangram-check: ${failed} of ${total} failed verification`);
   return failed ? 1 : 0;
@@ -378,9 +393,11 @@ export async function main(argv = process.argv.slice(2), env = process.env, opts
   }
   const gate = await createGate({
     key,
-    // resolve, not join: CI keeps the cache and ledger outside the checkout (absolute paths).
+    // resolve, not join: absolute paths work too.
     cachePath: resolve(root, env.PANGRAM_CACHE ?? DEFAULT_CACHE),
     ledgerPath: resolve(root, env.PANGRAM_LEDGER ?? DEFAULT_LEDGER),
+    // Post scans also write pass markers to the committed record; scores stay in the local cache.
+    recordPath: resolve(root, env.PANGRAM_RECORD ?? DEFAULT_RECORD),
     maxAi,
     maxSpend,
     maxMonth,
