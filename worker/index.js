@@ -48,7 +48,7 @@ const TOOLS = [
     description: "Fetch a single blog post by slug.",
     inputSchema: {
       type: "object",
-      properties: { slug: { type: "string", description: "Post slug, e.g. agent-authored-code-drift" } },
+      properties: { slug: { type: "string", description: "Post slug, as list_posts returns it" } },
       required: ["slug"],
       additionalProperties: false,
     },

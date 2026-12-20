@@ -159,6 +159,9 @@ jobs:
         # The gate itself runs in prebuild and in deploy.yml against the real
         # data/site.json; these pin its logic with the clock supplied (site#284).
         run: node --test scripts/freshness-gate.test.mjs
+      - name: Published-post and social-card filter tests (site#359)
+        # Only published posts' cards reach dist/ and the signed site.sha256.
+        run: node --test posts.test.mjs
       - name: Outside-contact digest tests (fixtures only, no network)
         # The digest itself runs on the fleet, not here (site#56); these pin its
         # verdict and source handling with fetch injected.

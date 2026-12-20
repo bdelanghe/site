@@ -59,6 +59,18 @@ export const interpolate = (md, tokens, where = "post") =>
     return String(v);
   });
 
+// This site is robertdelanghe.dev: only 'dev' (or untargeted) posts are published.
+// 'bounded-tools' and 'draft' posts are validated but never built.
+export const isPublished = (p) => (p.meta.target ?? "dev") === "dev";
+
+// The social cards that ship: home.png plus one card per published post. A card for
+// an unpublished post stays in the repo (cards.yml regenerates missing ones) but must
+// not reach dist/, where it would name the post in the signed site.sha256.
+export const publishedCards = (cardFiles, posts) => {
+  const keep = new Set(["home.png", ...posts.filter(isPublished).map((p) => `${p.slug}.png`)]);
+  return cardFiles.filter((f) => keep.has(f));
+};
+
 export const loadPosts = async (dir, tokens = {}) => {
   let files = [];
   try { files = (await readdir(dir)).filter((f) => f.endsWith(".md")); } catch { return []; }
