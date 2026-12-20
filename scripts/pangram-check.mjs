@@ -4,6 +4,7 @@
 //   node scripts/pangram-check.mjs --list              print what would be scanned; no key, no network
 //   node scripts/pangram-check.mjs                     scan posts/*.md and ready drafts/*/draft.md
 //   node scripts/pangram-check.mjs posts/a.md b.md     scan only these files (CI passes the changed ones)
+//   node scripts/pangram-check.mjs --text-file f --json   judge one plain text (or - for stdin); JSON out
 //
 // Key: PANGRAM_API_KEY if set, else the stdout of PANGRAM_KEY_CMD (default `pangram-api-key`,
 // the phobos wrapper that reads op://Fleet/pangram-api/credential through the read-only
@@ -191,7 +192,8 @@ export async function createGate({
       const prose = normalizeText(text);
       if (!prose) return { ok: false, share: null, aiSegments: null, reason: "no prose to scan", cached: false, cost: 0 };
       const h = hashText(prose);
-      if (cache[h]) return { ...verdict(cache[h], maxAi), cached: true, cost: 0 };
+      const scores = (r) => ({ fraction_ai: r.fraction_ai, fraction_ai_assisted: r.fraction_ai_assisted, num_ai_segments: Number(r.num_ai_segments ?? 0) });
+      if (cache[h]) return { ...verdict(cache[h], maxAi), ...scores(cache[h]), key: h, cached: true, cost: 0 };
       if (!key) throw new Error(`no Pangram key: set PANGRAM_API_KEY or PANGRAM_KEY_CMD (key at ${KEY_PATH})`);
       const price = cost(prose);
       if (spent + price > maxSpend) {
@@ -208,10 +210,8 @@ export async function createGate({
       const result = await scan(prose, { key, ...scanOpts });
       const v = verdict(result, maxAi);
       // Keep only the score fields: the cache never holds the text.
-      if (v.share !== null) {
-        cache[h] = { fraction_ai: result.fraction_ai, fraction_ai_assisted: result.fraction_ai_assisted, num_ai_segments: v.aiSegments };
-      }
-      return { ...v, cached: false, cost: price };
+      if (v.share !== null) cache[h] = scores(result);
+      return { ...v, ...(v.share !== null ? scores(result) : {}), key: h, cached: false, cost: price };
     },
     async save() {
       for (const [p, data] of [[cachePath, cache], [ledgerPath, ledger]]) {
@@ -255,7 +255,56 @@ function numberEnv(env, name, fallback, max = Infinity) {
   return n;
 }
 
+/**
+ * `--text-file <path|-> [--json]`: judge one plain text (no markdown stripping). With --json, prints
+ * {sha256, words, fraction_ai, fraction_ai_assisted, num_ai_segments, pass, reason, cached, cost},
+ * where sha256 is of the text exactly as read. Exit 0 pass, 1 fail, 2 no key, bad input or any error.
+ */
+async function textFileMode(argv, env, opts) {
+  const path = argv[argv.indexOf("--text-file") + 1];
+  const asJson = argv.includes("--json");
+  const root = opts.root ?? process.cwd();
+  const emit = (o, code) => {
+    if (asJson) console.log(JSON.stringify(o));
+    else console[code ? "error" : "log"](`${o.pass ? "ok  " : "FAIL"} ${path}: ${o.reason}`);
+    return code;
+  };
+  if (!path || path.startsWith("--")) return emit({ pass: false, reason: "--text-file needs a path or -" }, 2);
+  const text = await (path === "-" ? readStdin() : readFile(resolve(root, path), "utf8")).catch(() => null);
+  if (text === null) return emit({ pass: false, reason: `cannot read ${path}` }, 2);
+  const base = { sha256: createHash("sha256").update(text).digest("hex"), words: wordCount(text) };
+  let gate;
+  try {
+    const key = await (opts.resolveKey ?? resolveKey)(env);
+    gate = await createGate({
+      key,
+      cachePath: resolve(root, env.PANGRAM_CACHE ?? DEFAULT_CACHE),
+      ledgerPath: resolve(root, env.PANGRAM_LEDGER ?? DEFAULT_LEDGER),
+      maxAi: numberEnv(env, "PANGRAM_MAX_AI", DEFAULT_MAX_AI, 1),
+      maxSpend: numberEnv(env, "PANGRAM_MAX_SPEND", DEFAULT_MAX_SPEND),
+      maxMonth: numberEnv(env, "PANGRAM_MAX_MONTH", DEFAULT_MAX_MONTH),
+      scanOpts: opts.scan,
+      now: opts.now,
+    });
+    const v = await gate.check(text);
+    await gate.save();
+    const { fraction_ai = null, fraction_ai_assisted = null, num_ai_segments = null } = v;
+    const out = { ...base, fraction_ai, fraction_ai_assisted, num_ai_segments, pass: v.ok, reason: v.reason, cached: v.cached, cost: v.cost };
+    return emit(out, v.ok ? 0 : v.share === null ? 2 : 1);
+  } catch (e) {
+    await gate?.save().catch(() => {});
+    return emit({ ...base, fraction_ai: null, fraction_ai_assisted: null, num_ai_segments: null, pass: false, reason: e.message }, 2);
+  }
+}
+
+const readStdin = async () => {
+  let s = "";
+  for await (const chunk of process.stdin) s += chunk;
+  return s;
+};
+
 export async function main(argv = process.argv.slice(2), env = process.env, opts = {}) {
+  if (argv.includes("--text-file")) return textFileMode(argv, env, opts);
   const list = argv.includes("--list");
   const files = argv.filter((a) => !a.startsWith("--"));
   const root = opts.root ?? process.cwd();

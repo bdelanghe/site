@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import {
   stripFrontmatter,
@@ -233,4 +234,44 @@ test("main judges a crosspost by its canonical source's prose, reusing the cache
   assert.equal(await main(["posts/a.md"], e, { root, scan: { ...stub([done(0, 0)]), sleep: noSleep } }), 0);
   const fetchImpl = () => assert.fail("canonical copy must reuse the cache");
   assert.equal(await main(["posts/copy.md"], e, { root, scan: { fetchImpl } }), 0);
+});
+
+async function capture(fn) {
+  const lines = [];
+  const [log, err] = [console.log, console.error];
+  console.log = console.error = (l) => lines.push(l);
+  try {
+    return { code: await fn(), lines };
+  } finally {
+    [console.log, console.error] = [log, err];
+  }
+}
+
+test("--text-file --json reports scores, sha256 and pass, with 0/1/2 exits", async () => {
+  const root = await tmp();
+  await writeFile(join(root, "t.txt"), "Plain microcopy string.");
+  const run = (d, extra = {}) =>
+    capture(() => main(["--text-file", "t.txt", "--json"], env(root, extra), { root, scan: { ...stub([d]), sleep: noSleep } }));
+  const pass = await run(done(0.01, 0));
+  assert.equal(pass.code, 0);
+  const o = JSON.parse(pass.lines[0]);
+  assert.equal(o.pass, true);
+  assert.equal(o.sha256, createHash("sha256").update("Plain microcopy string.").digest("hex"));
+  assert.deepEqual([o.words, o.fraction_ai, o.fraction_ai_assisted, o.num_ai_segments], [3, 0.01, 0, 0]);
+  const fail = await run(done(0.01, 0, 1), { PANGRAM_CACHE: join(root, "c2.json") });
+  assert.equal(fail.code, 1);
+  assert.equal(JSON.parse(fail.lines[0]).pass, false);
+  const broken = await run({ stage: "STAGE_FAILED" }, { PANGRAM_CACHE: join(root, "c3.json") });
+  assert.equal(broken.code, 2);
+  const noKey = await capture(() => main(["--text-file", "t.txt", "--json"], { PANGRAM_KEY_CMD: "", PANGRAM_CACHE: join(root, "c4.json"), PANGRAM_LEDGER: join(root, "l4.json") }, { root }));
+  assert.equal(noKey.code, 2);
+  assert.match(JSON.parse(noKey.lines[0]).reason, /no Pangram key/);
+  const capped = await run(done(0, 0), { PANGRAM_CACHE: join(root, "c5.json"), PANGRAM_MAX_SPEND: "0" });
+  assert.equal(capped.code, 2);
+  assert.match(JSON.parse(capped.lines[0]).reason, /spend cap/);
+});
+
+test("importing the module starts no scan", async () => {
+  const mod = await import("./pangram-check.mjs?side-effect-check");
+  assert.equal(typeof mod.checkText, "function");
 });
