@@ -60,7 +60,10 @@
     "audit": "node scripts/audit.mjs --strict",
     "audit:vendor": "node scripts/vendor-audit.mjs",
     "check:csp": "node scripts/csp-gate.mjs",
-    "check:csp-browser": "node scripts/csp-browser-gate.mjs"
+    "check:csp-browser": "node scripts/csp-browser-gate.mjs",
+    "build:provenance": "PROVENANCE_TAG=1 node build.mjs",
+    "check:provenance-strip": "node build.mjs && PROVENANCE_TAG=strip node build.mjs && diff -r dist dist-prov",
+    "check:provenance": "node scripts/provenance-place.mjs --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
