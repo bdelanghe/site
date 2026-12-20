@@ -11,11 +11,13 @@
 //
 //   devto.json     body for POST https://dev.to/api/articles, published:false (lands as a
 //                  dev.to draft), canonical_url set to the site
-//   hashnode.json  GraphQL createDraft for https://gql.hashnode.com, originalArticleURL
-//                  set to the site
+//   hashnode.json  FALLBACK ONLY: a GraphQL createDraft body. The path is Hashnode's MCP
+//                  server (.mcp.json, OAuth sign-in, draft tools), which needs no token; use
+//                  these fields (title, subtitle, contentMarkdown, originalArticleURL) as its
+//                  input. Sending this body to gql.hashnode.com needs a PAT and is not planned.
 //
 // It makes no network call and needs no key. Sending is a separate, later step that
-// needs the author's own API keys (docs/distribution-plan.md); the body text is the
+// needs the author's dev.to key; Hashnode goes through its MCP server (docs/distribution-plan.md); the body text is the
 // author's post unchanged, plus one "Originally published at" line.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -80,8 +82,8 @@ async function main() {
   await writeFile(join(out, "hashnode.json"), JSON.stringify(p.hashnode, null, 2) + "\n");
   console.log(`canonical: ${p.canonical}`);
   console.log(`wrote ${join(out, "devto.json")} (dev.to draft, tags: ${p.devto.article.tags.join(", ") || "none"})`);
-  console.log(`wrote ${join(out, "hashnode.json")} (Hashnode createDraft; fill in the publication id)`);
-  console.log("Nothing was sent. Sending needs your dev.to and Hashnode keys: docs/distribution-plan.md.");
+  console.log(`wrote ${join(out, "hashnode.json")} (fallback only: Hashnode drafts go through the MCP server)`);
+  console.log("Nothing was sent. Sending dev.to needs your dev.to key; Hashnode drafts go through its MCP server: docs/distribution-plan.md.");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

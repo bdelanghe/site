@@ -76,9 +76,9 @@ Nothing in this repo posts anywhere or creates an account. Everything under "by 
 
 - **Audience:** developers who follow blogs on Hashnode; similar to dev.to.
 - **Topics:** 1, 2, 4, 5.
-- **How:** a full-text cross-post with `originalArticleURL` set to the site, which Hashnode uses as the canonical URL. `npm run crosspost -- <slug>` writes `hashnode.json` (a GraphQL `createDraft`).
-- **By hand:** the account and a Hashnode publication (blog) to post into. Then review the draft there and publish. Check the mutation against Hashnode's current API docs before the first send.
-- **Could be automated:** sending `hashnode.json` to `https://gql.hashnode.com` with your personal access token and publication id. It lands as a draft.
+- **How:** a full-text cross-post with `originalArticleURL` set to the site, which Hashnode uses as the canonical URL. Create it as a **draft** with the Hashnode MCP server's draft tools (declared in `.mcp.json`; OAuth sign-in, no token), `originalArticleURL` set to `https://robertdelanghe.dev/blog/<slug>`. `npm run crosspost -- <slug>` still writes `hashnode.json` with the fields, as a fallback only.
+- **By hand:** the account and a Hashnode publication (blog) to post into. Then review the draft there and publish: publishing stays your click on Hashnode.
+- **Could be automated:** creating the draft over the MCP server (above). It lands as a draft; the agent never publishes.
 
 ### Bluesky and Mastodon
 
@@ -105,7 +105,7 @@ Each of these is a grant only you can make. None is needed to write or publish o
 | Ask | Why | Scope | Undo |
 |---|---|---|---|
 | dev.to API key | send `devto.json` as a dev.to draft | your dev.to account; the key can create and edit articles | revoke the key in dev.to settings |
-| Hashnode personal access token + publication id | send `hashnode.json` as a Hashnode draft | your Hashnode account | revoke the token in Hashnode settings |
+| Hashnode MCP sign-in (OAuth) | create Hashnode drafts through the MCP server: approve Hashnode access when the browser opens. No token is stored | your Hashnode account, via the server's tools | revoke the app in Hashnode account settings |
 | Bluesky app password (optional) | post a note you wrote | app passwords can't change account settings | delete the app password |
 | Mastodon token, `write:statuses` (optional) | post a note you wrote | posting only | revoke the application |
 | Lobsters invite | submitting to Lobsters | — | — |

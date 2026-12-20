@@ -80,6 +80,6 @@ npm run build && npm run crosspost -- <slug>
 This writes two request bodies to `dist/cross-post/<slug>/` and sends nothing:
 
 - `devto.json`: a dev.to article with `published: false` and `canonical_url` set to `https://robertdelanghe.dev/blog/<slug>`;
-- `hashnode.json`: a Hashnode `createDraft` with `originalArticleURL` set to the same.
+- `hashnode.json`: the fields for a Hashnode draft (`title`, `subtitle`, `contentMarkdown`, `originalArticleURL` set to the same). It is a fallback payload: the normal path is the Hashnode MCP server below.
 
-The body is the built Markdown twin of the post, unchanged except that root-relative links become absolute and an "Originally published at" line is added at the end. Sending them, and posting anywhere else, is covered in [distribution-plan.md](distribution-plan.md). Once a copy is live somewhere, add its URL to the post's `syndication:` frontmatter, and the page will show it as a `u-syndication` backlink.
+The body is the built Markdown twin of the post, unchanged except that root-relative links become absolute and an "Originally published at" line is added at the end. Hashnode copies are created as **drafts** through the Hashnode MCP server (`.mcp.json`, `https://mcp.hashnode.com/mcp`) using its draft tools, with `originalArticleURL` set to the canonical robertdelanghe.dev URL. Sign-in is OAuth in the browser, so no token is stored. Publishing stays your click on Hashnode. dev.to has no MCP, so its payload path is unchanged. Sending them, and posting anywhere else, is covered in [distribution-plan.md](distribution-plan.md). Once a copy is live somewhere, add its URL to the post's `syndication:` frontmatter, and the page will show it as a `u-syndication` backlink.
