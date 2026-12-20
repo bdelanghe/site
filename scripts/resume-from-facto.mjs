@@ -208,7 +208,8 @@ export function render(snapshot, legacy) {
   const meta = Object.fromEntries(Object.entries({
     canonical: doc.props.canonical,
     version: doc.props.version,
-    _source: one(doc, "_source", ["meta", "_source"], "meta._source"),
+    // meta._source is not rendered: it was agent-written notes with no reader value, and
+    // build.mjs publishes meta in /resume.json (Coordinator ruling 2026-12-21).
     // Written only when it differs from the default every renderer already applies.
     withheld: fields.join() === WITHHELD_DEFAULT.join() ? undefined : { fields },
   }).filter(([, v]) => v !== undefined));

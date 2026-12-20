@@ -179,7 +179,6 @@
   ],
   "meta": {
     "canonical": "https://robertdelanghe.dev/resume.json",
-    "version": "019cb46a1dec05c312e03f1cf37a4526eaf3bae5a70e721ec6efd118e89e7d05",
-    "_source": "Canonical résumé doc in JSON Resume format (jsonresume.org). Authored + signed off here (review.mjs) and published to bdelanghe/site, where build.mjs renders /resume + /resume.json. Curated from a saved LinkedIn webarchive, NOT live-fetched. Site render-context (banner, intro, seeking, nav links, the decorative place line) lives in presentation.json. Edit here, not in site."
+    "version": "019cb46a1dec05c312e03f1cf37a4526eaf3bae5a70e721ec6efd118e89e7d05"
   }
 }
