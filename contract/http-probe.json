@@ -1,6 +1,6 @@
 {
   "_note": "RFC 9110 HTTP-correctness probe config consumed by the vendored conformance-kit integrity/http-probe.mjs (the routes are an INPUT — nothing is hardcoded in the kit). Used post-deploy in .github/workflows/deploy.yml against the live origin.",
-  "htmlRoutes": ["/", "/resume", "/blog", "/provenance", "/blog/agent-authored-code-drift"],
+  "htmlRoutes": ["/", "/resume", "/blog", "/provenance"],
   "typed": [
     { "path": "/robots.txt", "type": "text/plain", "charset": true },
     { "path": "/sitemap.xml", "type": "xml" },

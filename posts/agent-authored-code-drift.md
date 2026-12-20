@@ -4,7 +4,7 @@ type: post
 date: 2026-06-22
 description: When agents write modules in parallel, the modules stop agreeing with each other. That is a contract-enforcement problem, and you can make CI catch it.
 tags: [capability-security, agent-infra, contracts]
-target: dev
+target: draft
 ---
 AI agents are good at writing code now. They are much worse at keeping a large codebase consistent with itself while many parts of it change at once. That second problem is where agent-authored projects actually break, and it gets harder as you add more agents and more modules.
 
