@@ -199,9 +199,91 @@ async function handleRpc(msg, env, origin) {
   return rpcError(id, -32601, `unknown method: ${method}`);
 }
 
+// ---- Clax feedback: reporter-token route (devmode install; docs/clax-feedback.md) ----
+// The overlay POSTs {public_key} here; this mints a reporter token from the Clax instance
+// using the queue's service grant, which lives only in the Worker's env (never in the
+// bundle or the repo). Port of the SDK's "clax-ed25519 v2" request signing: WebCrypto
+// only, so this file keeps its zero-import posture. With the env unset the route is a 404,
+// so an undeployed grant is indistinguishable from no route at all.
+const b64u = (bytes) =>
+  btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => {
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+const sha256hex = async (text) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+const CONTROL = /[\x00-\x1f\x7f]/;
+
+async function claxSign({ method, path, host, body, token, key, t }) {
+  const nonce = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  for (const v of [method, path, host, nonce]) if (CONTROL.test(v)) throw new Error("control character in signed field");
+  const canonical = [
+    "clax-ed25519 v2", method, path, host, String(t), nonce,
+    await sha256hex(body), await sha256hex(token), await sha256hex("-\n-\n-\n-\n-\n"),
+  ].join("\n");
+  const sig = await crypto.subtle.sign("Ed25519", key, new TextEncoder().encode(canonical));
+  return `t=${t}, n=${nonce}, s=${b64u(sig)}`;
+}
+
+const noStore = { "content-type": "application/json", "cache-control": "no-store" };
+const claxJson = (status, obj) => new Response(JSON.stringify(obj), { status, headers: noStore });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function claxToken(request, env) {
+  const { CLAX_INSTANCE: instance, CLAX_QUEUE: queue, CLAX_QUEUE_TOKEN: token, CLAX_QUEUE_KEY: priv } = env;
+  if (!instance || !queue || !token || !priv) return new Response("Not found", { status: 404 });
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { allow: "POST" } });
+
+  let publicKey;
+  try { publicKey = (await request.json()).public_key; } catch { /* falls through */ }
+  if (typeof publicKey !== "string" || !publicKey) return claxJson(400, { error: "invalid_key" });
+
+  const origin = new URL(request.url).origin;
+  const target = new URL(`/api/queues/${encodeURIComponent(queue)}/reporter-tokens`, instance);
+  // reporter_id is a stable id for this site's one reporter; never an email.
+  const body = JSON.stringify({ reporter_id: new URL(request.url).hostname, origin, public_key: publicKey });
+  const key = await crypto.subtle.importKey("pkcs8", unb64u(priv), { name: "Ed25519" }, false, ["sign"]);
+
+  let skew = 0, stale = false;
+  for (let backoff = 0; ; ) {
+    const t = Math.floor(Date.now() / 1000) + skew;
+    const sig = await claxSign({ method: "POST", path: target.pathname + target.search, host: target.host, body, token, key, t });
+    let res;
+    try {
+      res = await fetch(target, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Clax-Queue ${token}`, "clax-signature": sig },
+        body,
+      });
+    } catch { return claxJson(503, { error: "feedback_unavailable" }); }
+
+    if (res.ok) {
+      const { token: reporterToken, expires_at } = await res.json();
+      return claxJson(200, { token: reporterToken, expires_at });
+    }
+    if (res.status === 401 && !stale) {
+      // stale_request: learn the clock offset from the response Date and re-sign once.
+      stale = true;
+      const date = Date.parse(res.headers.get("date") ?? "");
+      if (Number.isFinite(date)) { skew = Math.floor(date / 1000) - Math.floor(Date.now() / 1000); continue; }
+    }
+    // limit_reached is a quota answer, not congestion: retrying cannot change it.
+    const code = await res.clone().json().then((j) => j?.error ?? "", () => "");
+    if (code === "invalid_key" || code === "limit_reached") return claxJson(res.status === 429 ? 429 : 400, { error: code });
+    if ((res.status === 429 || res.status === 503) && backoff < 3) {
+      const ms = 1000 * 2 ** backoff;
+      backoff++;
+      await sleep(ms + Math.random() * ms * 0.25);
+      continue;
+    }
+    return claxJson(503, { error: "feedback_unavailable" });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/clax/token") return claxToken(request, env);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(request);
 
     if (request.method !== "POST") {

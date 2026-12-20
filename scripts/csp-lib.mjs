@@ -3,6 +3,7 @@
 // the policy the generator wrote. What they must NOT share is the decision — the gate
 // re-derives from the built bytes and compares, rather than trusting a recorded answer.
 import { readdir, readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
 
@@ -38,13 +39,18 @@ export async function collect(dist) {
 
 // connect-src carries api.github.com because the provenance freshness probe compares the
 // deployed commit against the repo's main; everything else this site loads is same-origin.
+//
+// clax.config.json names the Clax feedback instance (devmode only; see docs/clax-feedback.md).
+// script-src gets 'self' for the same-origin devmode loader plus the instance for its overlay;
+// connect-src gets the instance for the overlay's report submissions.
+const clax = JSON.parse(readFileSync(new URL("../clax.config.json", import.meta.url), "utf8"));
 export const policy = ({ scripts, styles }) => [
   "default-src 'none'",
-  `script-src ${scripts.join(" ")}`,
+  `script-src 'self' ${clax.instance} ${scripts.join(" ")}`,
   `style-src 'self' ${styles.join(" ")}`,
   "img-src 'self'",
   "font-src 'self'",
-  "connect-src 'self' https://api.github.com",
+  `connect-src 'self' https://api.github.com ${clax.instance}`,
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",

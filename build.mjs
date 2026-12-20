@@ -77,6 +77,8 @@ if (!(await exists(join(brand, "tokens", "tokens.css")))) {
 // key-presence). Invalid content can't produce a build — invalid states made
 // unrepresentable at the boundary.
 const loadJson = async (p) => JSON.parse(await readFile(p, "utf8"));
+// Clax feedback install (devmode-gated). See docs/clax-feedback.md.
+const clax = JSON.parse(await readFile(new URL("./clax.config.json", import.meta.url), "utf8"));
 const validateContract = async (name, schemaName = name) => {
   const data = await loadJson(join(root, "data", `${name}.json`));
   const schema = await loadJson(join(root, "contract", `${schemaName}.schema.json`));
@@ -375,6 +377,7 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   <link rel="icon" type="image/png" href="/brand/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="/brand/mark/mark-accent.svg">
   <link rel="manifest" href="/site.webmanifest">
+  <script defer src="/assets/clax-devmode.js" data-instance="${clax.instance}" data-container="${clax.container}" data-auth="${clax.auth}"></script>
   <meta property="og:type" content="${ogType}">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${ot}">
@@ -1324,6 +1327,7 @@ await writeFile(join(dist, "feed.json"), jsonFeedStr);
 await writeFile(join(dist, stylesHref.slice(1)), stylesCss); // fingerprinted name (see stylesHref)
 await cp(join(root, "assets/logo.svg"), join(dist, "assets/logo.svg"));
 await cp(join(root, "assets/og.png"), join(dist, "assets/og.png"));
+await cp(join(root, "assets/clax-devmode.js"), join(dist, "assets/clax-devmode.js"));
 if (await exists(join(root, "assets", "cards"))) await cp(join(root, "assets", "cards"), join(dist, "assets", "cards"), { recursive: true });
 await mkdir(join(dist, "brand"), { recursive: true });
 for (const p of ["tokens/tokens.css", "css", "lockup", "mark", "favicon-32.png"]) {
