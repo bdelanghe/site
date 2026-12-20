@@ -63,13 +63,16 @@ test("extractProse keeps prose and link text, drops code, quotes, images, commen
   assert.equal(extractProse(body), "Intro with a link and .\n\n\n\n\n\nClosing line.".replace(/\n{3,}/g, "\n\n"));
 });
 
-test("skipReason: index pages, listings, unready drafts and wip posts are skipped", () => {
-  assert.match(skipReason("posts/index.md", {}), /index/);
-  assert.match(skipReason("posts/a.md", { type: "listing" }), /listing/);
-  assert.match(skipReason("posts/a.md", { status: "wip" }), /wip/);
-  assert.equal(skipReason("posts/a.md", { type: "post" }), null);
-  assert.match(skipReason("drafts/d/draft.md", {}), /ready/);
-  assert.equal(skipReason("drafts/d/draft.md", { status: "ready" }), null);
+test("skipReason: every posts/*.md is scanned whatever its name or frontmatter; nothing else is sent", () => {
+  // build.mjs publishes every posts/*.md, so none may be skipped (review fix 3).
+  for (const [p, fm] of [["posts/index.md", {}], ["posts/a.md", { type: "listing" }], ["posts/a.md", { type: "index" }], ["posts/a.md", { status: "wip" }], ["posts/a.md", { status: "draft" }], ["posts/a.md", {}]]) {
+    assert.equal(skipReason(p, fm), null, `${p} ${JSON.stringify(fm)}`);
+  }
+  // Unpublished drafts and anything outside posts/ never go to Pangram.
+  assert.match(skipReason("drafts/d/draft.md", { status: "ready" }), /not a published post/);
+  assert.match(skipReason("drafts/d/draft.md", {}), /not a published post/);
+  assert.match(skipReason("pages/about.md", {}), /not a published post/);
+  assert.match(skipReason("posts/sub/a.md", {}), /not a published post/);
 });
 
 test("verdict passes under the limit and fails over it", () => {
@@ -89,6 +92,21 @@ test("verdict fails closed when the scores are missing", () => {
   assert.equal(verdict({}).ok, false);
   assert.equal(verdict({ fraction_ai: 0 }).ok, false);
   assert.equal(verdict(null).ok, false);
+});
+
+test("verdict rejects anything that is not a real number in range (no coercion to 0)", () => {
+  // Number(null), Number("") and Number(false) are 0; each of these must fail (review fix 2).
+  const ok = { fraction_ai: 0, fraction_ai_assisted: 0, num_ai_segments: 0 };
+  assert.equal(verdict(ok).ok, true);
+  for (const bad of [null, "", "0", false, -0.1, 1.5, NaN, Infinity, undefined]) {
+    assert.equal(verdict({ ...ok, fraction_ai: bad }).ok, false, `fraction_ai ${String(bad)}`);
+    assert.equal(verdict({ ...ok, fraction_ai_assisted: bad }).ok, false, `fraction_ai_assisted ${String(bad)}`);
+  }
+  for (const bad of [null, "", "0", false, -1, 0.5, NaN, undefined]) {
+    assert.equal(verdict({ ...ok, num_ai_segments: bad }).ok, false, `num_ai_segments ${String(bad)}`);
+  }
+  const { num_ai_segments: _, ...noSegments } = ok;
+  assert.equal(verdict(noSegments).ok, false, "a missing num_ai_segments is not 0");
 });
 
 test("scan polls until STAGE_SUCCESS and sends the key", async () => {
@@ -187,24 +205,24 @@ async function fixture() {
 
 const env = (root, extra = {}) => ({ PANGRAM_API_KEY: "k", PANGRAM_CACHE: join(root, `c-${Math.random()}.json`), PANGRAM_LEDGER: join(root, "l.json"), ...extra });
 
-test("defaultTargets finds posts and drafts, tolerating missing dirs", async () => {
+test("defaultTargets finds every post and no drafts, tolerating missing dirs", async () => {
   const root = await fixture();
-  assert.deepEqual(await defaultTargets(root), ["drafts/d1/draft.md", "drafts/d2/draft.md", "posts/a.md", "posts/copy.md", "posts/index.md"]);
+  assert.deepEqual(await defaultTargets(root), ["posts/a.md", "posts/copy.md", "posts/index.md"]);
   assert.deepEqual(await defaultTargets(await tmp()), []);
 });
 
-test("main --list skips the index and the unready draft, and needs no key", async () => {
+test("main --list includes posts/index.md, skips every draft, and needs no key", async () => {
   const root = await fixture();
   const lines = [];
   const log = console.log;
   console.log = (l) => lines.push(l);
   try {
-    assert.equal(await main(["--list"], {}, { root }), 0);
+    assert.equal(await main(["--list", "posts/a.md", "posts/index.md", "drafts/d2/draft.md"], {}, { root }), 0);
   } finally {
     console.log = log;
   }
   const listed = lines.filter((l) => !l.startsWith("skip "));
-  assert.deepEqual(listed, ["drafts/d2/draft.md", "posts/a.md", "posts/copy.md"]);
+  assert.deepEqual(listed, ["posts/a.md", "posts/index.md"]);
 });
 
 test("main exits 2 with no key", async () => {
@@ -228,12 +246,16 @@ test("main passes clean text and fails AI text", async () => {
   assert.equal(await main(["posts/missing.md"], env(root), { root, scan: scanOpts(done(0, 0)) }), 1);
 });
 
-test("main judges a crosspost by its canonical source's prose, reusing the cached result", async () => {
+test("main scans a post's own prose and never reads or sends its canonical: source", async () => {
   const root = await fixture();
   const e = env(root);
   assert.equal(await main(["posts/a.md"], e, { root, scan: { ...stub([done(0, 0)]), sleep: noSleep } }), 0);
-  const fetchImpl = () => assert.fail("canonical copy must reuse the cache");
-  assert.equal(await main(["posts/copy.md"], e, { root, scan: { fetchImpl } }), 0);
+  // copy.md names posts/a.md as canonical but has its own, different prose: it must be scanned itself.
+  const s = stub([done(0, 0)]);
+  assert.equal(await main(["posts/copy.md"], e, { root, scan: { ...s, sleep: noSleep } }), 0);
+  const sent = JSON.stringify(s.calls);
+  assert.match(sent, /lightly edited/);
+  assert.doesNotMatch(sent, /Body of a\.\\n|Body of a\."/);
 });
 
 async function capture(fn) {
@@ -289,11 +311,38 @@ test("--verify needs no key: passes on a recorded pass, fails on missing, failin
   const noNet = { resolveKey: () => assert.fail("verify must not look for a key"), scan: { fetchImpl: () => assert.fail("verify must not call Pangram") } };
   assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 0);
   // Never scanned: fails.
-  assert.equal(await main(["--verify", "drafts/d2/draft.md"], ci, { root, ...noNet }), 1);
+  assert.equal(await main(["--verify", "posts/index.md"], ci, { root, ...noNet }), 1);
   // Prose edited after the scan: the hash no longer matches, so it fails.
   await writeFile(join(root, "posts", "a.md"), "---\ntitle: A\n---\nBody of a, edited after the scan.\n");
   assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1);
   // A recorded failing verdict fails.
   await writeFile(e.PANGRAM_CACHE, JSON.stringify({ [hashText("Body of a, edited after the scan.")]: { fraction_ai: 0.01, fraction_ai_assisted: 0, num_ai_segments: 1 } }));
   assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1);
+});
+
+test("pangram.yml lists renamed posts and odd file names exactly (review fixes 1 and 4)", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const wf = await readFile(new URL("../.github/workflows/pangram.yml", import.meta.url), "utf8");
+  assert.doesNotMatch(wf, /SC2086/, "no unquoted, glob-expanding file list");
+  const line = wf.split("\n").find((l) => l.includes("mapfile -d ''"));
+  assert.ok(line, "the workflow builds its file list with mapfile");
+  const root = await tmp();
+  const git = (...a) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
+  git("init", "-q");
+  await mkdir(join(root, "posts"));
+  await writeFile(join(root, "posts", "old.md"), "Body.\n");
+  await writeFile(join(root, "posts", "gone.md"), "Gone.\n");
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  const base = git("rev-parse", "HEAD").trim();
+  git("mv", "posts/old.md", "posts/new.md");
+  await writeFile(join(root, "posts", "new.md"), "Body, edited after the rename.\n");
+  await writeFile(join(root, "posts", "[o]ld.md"), "Glob-shaped name.\n");
+  await writeFile(join(root, "posts", "with space.md"), "Spaced.\n");
+  git("rm", "-q", "posts/gone.md");
+  git("add", "-A");
+  git("commit", "-qm", "head");
+  const script = `set -euo pipefail\n${line.trim()}\nprintf '%s\\n' "\${files[@]}"`;
+  const out = execFileSync("bash", ["-c", script], { cwd: root, env: { ...process.env, BASE_SHA: base }, encoding: "utf8" });
+  assert.deepEqual(out.trim().split("\n").sort(), ["posts/[o]ld.md", "posts/new.md", "posts/with space.md"]);
 });

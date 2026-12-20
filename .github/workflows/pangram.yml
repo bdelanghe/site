@@ -5,7 +5,7 @@ name: pangram
 # publish flow (npm run check:pangram -- <file>), which writes the verdict to
 # data/pangram-verdicts.json, keyed by the sha256 of the normalized prose, scores
 # only. This job holds no key, calls no outside service and needs no secret: it
-# checks that every changed post and ready draft has a passing verdict for its
+# checks that every changed post (posts/*.md) has a passing verdict for its
 # exact current prose. It FAILS CLOSED: a missing verdict, prose edited after the
 # scan, or a failing verdict all fail the job.
 on:
@@ -13,7 +13,6 @@ on:
   pull_request:
     paths:
       - "posts/**"
-      - "drafts/**"
       - "data/pangram-verdicts.json"
       - "scripts/pangram-check.mjs"
       - ".github/workflows/pangram.yml"
@@ -35,16 +34,20 @@ jobs:
       - name: Verify recorded verdicts for changed posts and ready drafts
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
         run: |
-          set -eu
-          if [ -n "${BASE_SHA:-}" ]; then
-            files=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- 'posts/*.md' 'drafts/*/draft.md' | tr '\n' ' ')
-            if [ -z "$files" ]; then
-              echo "No post or draft prose changed."
-              exit 0
-            fi
-          else
-            files=""
+          set -euo pipefail
+          if [ -z "${BASE_SHA:-}" ]; then
+            # workflow_dispatch: verify every post.
+            node scripts/pangram-check.mjs --verify
+            exit 0
           fi
-          # shellcheck disable=SC2086
-          node scripts/pangram-check.mjs --verify $files
+          # --no-renames: a rename (git mv plus an edit) shows as an add, so it is verified.
+          # --diff-filter=d: everything but deletions. NUL-separated into an array, so no
+          # word splitting or glob expansion touches a file name.
+          mapfile -d '' files < <(git diff -z --name-only --no-renames --diff-filter=d "$BASE_SHA"...HEAD -- 'posts/*.md')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No post prose changed."
+            exit 0
+          fi
+          node scripts/pangram-check.mjs --verify "${files[@]}"

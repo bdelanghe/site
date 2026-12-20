@@ -2,9 +2,12 @@
 // pangram-check — fail closed unless Pangram scans every public post as human-written.
 //
 //   node scripts/pangram-check.mjs --list              print what would be scanned; no key, no network
-//   node scripts/pangram-check.mjs                     scan posts/*.md and ready drafts/*/draft.md
-//   node scripts/pangram-check.mjs posts/a.md b.md     scan only these files (CI passes the changed ones)
-//   node scripts/pangram-check.mjs --text-file f --json   judge one plain text (or - for stdin); JSON out
+//   node scripts/pangram-check.mjs                     scan every posts/*.md (the prose that ships)
+//   node scripts/pangram-check.mjs posts/a.md          scan only these posts; anything outside posts/ is skipped, never sent
+//   node scripts/pangram-check.mjs --verify [posts…]   no key, no network: check the committed verdicts (CI)
+//   node scripts/pangram-check.mjs --text-file f --json   judge one plain text (or - for stdin); JSON out; never in CI
+//
+// Only published prose is sent to Pangram, an outside service; drafts and canonical sources are not.
 //
 // Key: PANGRAM_API_KEY if set, else the stdout of PANGRAM_KEY_CMD (default `pangram-api-key`,
 // the phobos wrapper that reads op://Fleet/pangram-api/credential through the read-only
@@ -88,38 +91,36 @@ export function extractProse(body) {
 }
 
 /**
- * Why a file is not scanned, or null when it is. Index and listing pages are skipped;
- * posts are scanned unless marked draft or wip; drafts only once marked ready.
+ * Why a file is not scanned, or null when it is. Only prose that ships goes to Pangram (an
+ * outside service): every posts/*.md, which build.mjs publishes whatever its name or
+ * frontmatter (index and listing pages are generated, never read from posts/), so no post is
+ * ever skipped. Anything else, unpublished drafts included, is never sent.
  */
-export function skipReason(path, fm) {
-  if (basename(path) === "index.md") return "index page";
-  if (fm.type === "index" || fm.type === "listing") return `type: ${fm.type}`;
-  const status = (fm.status ?? "").toLowerCase();
-  if (path.split("/").includes("drafts")) return status === "ready" ? null : `draft not marked status: ready`;
-  if (status === "draft" || status === "wip") return `status: ${status}`;
-  return null;
+export function skipReason(path, _fm) {
+  const parts = normalize(path).split("/");
+  if (parts.length === 2 && parts[0] === "posts" && parts[1].endsWith(".md")) return null;
+  return "not a published post (only posts/*.md is sent to Pangram)";
 }
 
-/** Every file the gate covers by default: posts/*.md and drafts/<slug>/draft.md. */
+/** Every file the gate covers by default: posts/*.md, the prose that ships. */
 export async function defaultTargets(root) {
   const out = [];
   for (const f of await readdir(join(root, "posts")).catch(() => [])) {
     if (f.endsWith(".md")) out.push(join("posts", f));
-  }
-  for (const d of await readdir(join(root, "drafts")).catch(() => [])) {
-    const p = join("drafts", d, "draft.md");
-    if (await readFile(join(root, p)).then(() => true, () => false)) out.push(p);
   }
   return out.sort();
 }
 
 /** Decide one Pangram result. Anything missing a score is a failure, never a pass. */
 export function verdict(result, maxAi = DEFAULT_MAX_AI) {
-  const ai = Number(result?.fraction_ai);
-  const assisted = Number(result?.fraction_ai_assisted);
-  const aiSegments = Number(result?.num_ai_segments ?? 0);
-  if (!Number.isFinite(ai) || !Number.isFinite(assisted) || !Number.isFinite(aiSegments)) {
-    return { ok: false, share: null, aiSegments: null, reason: "result has no fraction_ai / fraction_ai_assisted" };
+  // Strict: only real numbers in range count. Number(null), Number("") and Number(false) are 0,
+  // so coercion would turn a missing score into a pass.
+  const fraction = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
+  const ai = result?.fraction_ai;
+  const assisted = result?.fraction_ai_assisted;
+  const aiSegments = result?.num_ai_segments;
+  if (!fraction(ai) || !fraction(assisted) || !(Number.isInteger(aiSegments) && aiSegments >= 0)) {
+    return { ok: false, share: null, aiSegments: null, reason: "result lacks a valid fraction_ai, fraction_ai_assisted (0..1) or num_ai_segments (integer >= 0)" };
   }
   const share = ai + assisted;
   if (share > maxAi) return { ok: false, share, aiSegments, reason: `AI share ${pct(share)} is over the ${pct(maxAi)} limit` };
@@ -236,16 +237,11 @@ export async function checkText(text, opts = {}) {
   }
 }
 
-/** The prose a file is judged on: its own, or its canonical source's when that is a local file. */
-async function proseFor(root, path, src, fm) {
-  const canon = fm.canonical;
-  if (canon && !/^[a-z]+:/i.test(canon)) {
-    const p = normalize(canon.replace(/^\//, ""));
-    if (!p.startsWith("..")) {
-      const csrc = await readFile(join(root, p), "utf8").catch(() => null);
-      if (csrc !== null) return { prose: extractProse(stripFrontmatter(csrc)), via: p };
-    }
-  }
+/**
+ * The prose a file is judged on: always its own. A canonical: source is never read or sent;
+ * a crosspost with the same prose hashes the same and reuses the recorded verdict.
+ */
+async function proseFor(_root, _path, src, _fm) {
   return { prose: extractProse(stripFrontmatter(src)), via: null };
 }
 
@@ -359,7 +355,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, opts
     return 0;
   }
   if (!plan.length) {
-    console.log("pangram-check: no posts or ready drafts to scan");
+    console.log("pangram-check: no posts to scan");
     return failed ? 1 : 0;
   }
   if (argv.includes("--verify")) return verifyMode(root, plan, env, failed, targets.length);
