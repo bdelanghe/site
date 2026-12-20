@@ -9,8 +9,10 @@
 //   * Sizes are gzip -6, the one coding every client accepts. The edge's zstd came out
 //     6% larger than gzip -6 on the home page (measured 2026-12-20), so each limit
 //     keeps 10% headroom.
+//   * HEADERS. The response headers share the window. The home page's were 1,627 B
+//     on 2026-12-20 (the CSP is most of it), so 2,048 B is set aside.
 //   * CRITICAL_BYTES. The document head plus every render-blocking stylesheet has to
-//     fit in one window: the browser cannot paint before it has both.
+//     fit in what is left of one window: the browser cannot paint before it has both.
 //   * DOCUMENT_BYTES. The whole document has to arrive within two more round trips
 //     after the first one. Slow start doubles the window each round trip, so that is
 //     1 + 2 = 3 windows. On the reference link that keeps the last byte inside the
@@ -31,7 +33,8 @@ import { gzipSync } from "node:zlib";
 const dist = process.argv[2] || "dist";
 const WINDOW = 10 * 1460;
 const HEADROOM = 1.1;
-const CRITICAL_BYTES = Math.floor(WINDOW / HEADROOM);
+const HEADERS = 2048;
+const CRITICAL_BYTES = Math.floor((WINDOW - HEADERS) / HEADROOM);
 const DOCUMENT_BYTES = Math.floor((3 * WINDOW) / HEADROOM);
 const FINGERPRINT = /\.[0-9a-f]{8,}\.(css|js|woff2)$/;
 
