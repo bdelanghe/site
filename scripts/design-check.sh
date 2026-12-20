@@ -54,7 +54,7 @@ asset="impeccable-$os-$arch"; want=$(engine_sha256 "$os-$arch")
 data="${XDG_DATA_HOME:-$HOME/.local/share}/design-check"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/design-check"
 bin="$data/bin/impeccable-$ENGINE_VERSION-$os-$arch"
-if [ ! -x "$bin" ] && [ "${CI:-}" = true ]; then
+if [ ! -x "$bin" ] && [ "$mode" != hook ] && [ "${CI:-}" = true ]; then   # the hook never downloads, even with CI set
   mkdir -p "$data/bin"
   curl -fsSL -o "$bin.part" \
     "https://github.com/pbakaus/impeccable/releases/download/engine-v$ENGINE_VERSION/$asset" \
