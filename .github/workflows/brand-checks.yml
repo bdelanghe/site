@@ -76,6 +76,17 @@ jobs:
         run: |
           node audit-catalog.mjs --check
           node scripts/check-copy-coverage.mjs dist
+      - name: Locale preview tests (the preview gate, stale overlays, per-locale dates)
+        run: node --test scripts/copy-locale.test.mjs
+      - name: ja preview coverage (warns only; never fails, never deployed)
+        # Japanese is the first locale because a string that was not translated is easy
+        # to see: it is still in roman characters, or it is the English unchanged. CI
+        # holds no translations (they stay in facto until Bobby has looked at them), so
+        # here every atom falls back to English and the warnings list the whole gap.
+        # dist-ja/ is a separate tree; nothing below reads it.
+        run: |
+          SITE_LOCALE=ja SITE_LOCALE_PREVIEW=1 node build.mjs
+          node scripts/check-locale-coverage.mjs --locale ja dist dist-ja
       - name: No hardcoded colours (all colours are tokens)
         run: node node_modules/@bdelanghe/brand-tools/tools/coverage.mjs --colors --check dist
       - name: Content tokens (schema + Gherkin + lint)
