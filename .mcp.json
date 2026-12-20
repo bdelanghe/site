@@ -17,17 +17,12 @@
     "(site-mcp#26). Until that is released, npx would install the older three-verb",
     "surface whose get_conformance returns the whole 19.7 KB report. Swap this entry",
     "for the stdio server once a release carries the folded verbs.",
-    "",
-    "hashnode: Hashnode's remote MCP server (drafts, posts, series, comments, images). Sign-in is OAuth in the browser, so the URL is the whole entry: no token, nothing secret in a public repo. Cross-posts are created as drafts with originalArticleURL set to the canonical site URL; publishing stays the author's click (docs/writing-workflow.md)."
+    ""
   ],
   "mcpServers": {
     "robertdelanghe": {
       "type": "http",
       "url": "https://robertdelanghe.dev/mcp"
-    },
-    "hashnode": {
-      "type": "http",
-      "url": "https://mcp.hashnode.com/mcp"
     }
   }
 }

@@ -67,4 +67,6 @@ test("payloads are canonical to the site and create drafts only", () => {
   assert.equal(p.hashnode.variables.input.originalArticleURL, "https://robertdelanghe.dev/blog/s");
   assert.match(p.hashnode.query, /createDraft/);
   assert.match(p.devto.article.body_markdown, /Originally published at/);
+  assert.match(p.hashnodePaste, /^---\ntitle: "T"\nsubtitle: "D"\ncanonical_url: https:\/\/robertdelanghe.dev\/blog\/s\n/);
+  assert.match(p.hashnodePaste, /Originally published at/);
 });

@@ -11,14 +11,19 @@
 //
 //   devto.json     body for POST https://dev.to/api/articles, published:false (lands as a
 //                  dev.to draft), canonical_url set to the site
-//   hashnode.json  FALLBACK ONLY: a GraphQL createDraft body. The path is Hashnode's MCP
-//                  server (.mcp.json, OAuth sign-in, draft tools), which needs no token; use
-//                  these fields (title, subtitle, contentMarkdown, originalArticleURL) as its
-//                  input. Sending this body to gql.hashnode.com needs a PAT and is not planned.
+//   hashnode.md    PRIMARY Hashnode path, by hand: front matter (title, subtitle, canonical
+//                  URL, tags) then the body. Paste the body into Hashnode's editor and set
+//                  the canonical URL (originalArticleURL) in the post settings.
+//   hashnode.json  FALLBACK, needs Hashnode Pro: a GraphQL createDraft body. Send it with a
+//                  PAT, in the author's own signed-in shell only:
+//                    op read op://Personal/hashnode-api/credential
+//                  (agent service accounts cannot read the Personal vault). The same fields
+//                  (title, subtitle, contentMarkdown, originalArticleURL) are the input to
+//                  Hashnode's MCP server, also Pro; see docs/distribution-plan.md.
 //
-// It makes no network call and needs no key. Sending is a separate, later step that
-// needs the author's dev.to key; Hashnode goes through its MCP server (docs/distribution-plan.md); the body text is the
-// author's post unchanged, plus one "Originally published at" line.
+// It makes no network call and needs no key. Sending dev.to is a separate, later step that
+// needs op://Personal/devto-api/credential; the body text is the author's post unchanged,
+// plus one "Originally published at" line.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -43,8 +48,11 @@ export function payloads({ slug, meta, twin }) {
   const canonical = `${SITE}/blog/${slug}`;
   const body = `${absolutize(stripTwinHeader(twin))}\n\n---\n\n*Originally published at [${canonical.replace(/^https:\/\//, "")}](${canonical}).*\n`;
   const tags = Array.isArray(meta.tags) ? meta.tags : [];
+  const q = (v) => JSON.stringify(String(v ?? ""));
+  const paste = `---\ntitle: ${q(meta.title)}\nsubtitle: ${q(meta.description)}\ncanonical_url: ${canonical}\ntags: [${tags.map(q).join(", ")}]\n---\n\n${body}`;
   return {
     canonical,
+    hashnodePaste: paste,
     devto: { article: { title: meta.title, body_markdown: body, published: false, canonical_url: canonical, description: meta.description, tags: devtoTags(tags) } },
     hashnode: {
       query: "mutation CreateDraft($input: CreateDraftInput!) { createDraft(input: $input) { draft { id } } }",
@@ -80,10 +88,12 @@ async function main() {
   await mkdir(out, { recursive: true });
   await writeFile(join(out, "devto.json"), JSON.stringify(p.devto, null, 2) + "\n");
   await writeFile(join(out, "hashnode.json"), JSON.stringify(p.hashnode, null, 2) + "\n");
+  await writeFile(join(out, "hashnode.md"), p.hashnodePaste);
   console.log(`canonical: ${p.canonical}`);
+  console.log(`wrote ${join(out, "hashnode.md")} (Hashnode, by hand: paste the body, set the canonical URL in post settings)`);
   console.log(`wrote ${join(out, "devto.json")} (dev.to draft, tags: ${p.devto.article.tags.join(", ") || "none"})`);
-  console.log(`wrote ${join(out, "hashnode.json")} (fallback only: Hashnode drafts go through the MCP server)`);
-  console.log("Nothing was sent. Sending dev.to needs your dev.to key; Hashnode drafts go through its MCP server: docs/distribution-plan.md.");
+  console.log(`wrote ${join(out, "hashnode.json")} (fallback, needs Hashnode Pro)`);
+  console.log("Nothing was sent. Sending dev.to needs your dev.to key; Hashnode is pasted by hand: docs/distribution-plan.md.");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
