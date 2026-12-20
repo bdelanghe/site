@@ -1,41 +1,54 @@
 #!/usr/bin/env node
 // Delivery budget: the bytes a page needs before the browser can draw anything.
 //
-// Each limit is derived, not copied from a score:
-//   * WINDOW. A new connection starts with an initial congestion window of 10
-//     segments (RFC 6928; QUIC's is about the same, RFC 9002 section 7.2). At a 1460-byte
-//     MSS that is 14,600 bytes. Anything the first paint needs beyond that waits one
-//     more round trip, which is 150 ms on the reference link (slow 4G).
-//   * Sizes are gzip -6, the one coding every client accepts. The edge's zstd came out
-//     6% larger than gzip -6 on the home page (measured 2026-12-20), so each limit
-//     keeps 10% headroom.
-//   * HEADERS. The response headers share the window. The home page's were 1,627 B
-//     on 2026-12-20 (the CSP is most of it), so 2,048 B is set aside.
-//   * CRITICAL_BYTES. The document head plus every render-blocking stylesheet has to
-//     fit in what is left of one window: the browser cannot paint before it has both.
-//   * DOCUMENT_BYTES. The whole document has to arrive within two more round trips
-//     after the first one. Slow start doubles the window each round trip, so that is
-//     1 + 2 = 3 windows. On the reference link that keeps the last byte inside the
-//     ~1 s flow limit (4 round trips to the first byte, 2 more for the rest).
+// The limits are not set here. They are read from aya's manifest, vendored at
+// vendor/aya/Delivery/evidence.json and pinned by sha256 in vendor/aya/provenance.json.
+// There each limit is a token derived from its inputs and proven in Lean
+// (Delivery/Budgets.lean), and each input is a pinned choice that carries a blessing:
+//   * D-crit. The document head plus every render-blocking stylesheet, gzip -6, fits the
+//     first flight (D-window = N-iw x N-mss) after the response headers (M-headers),
+//     over the coding headroom (M-headroom).
+//   * D-doc. The whole document, gzip -6, fits the first three windows under slow start,
+//     over the same headroom.
+// A vendored manifest that does not match its pin, or a token with an open claim, fails
+// the check closed. To re-vendor: copy Delivery/evidence.json from aya at a commit and
+// write that commit and the file's sha256 into vendor/aya/provenance.json.
+//
+// Two rules are checked here as well:
 //   * No render-blocking <script src>. A script in <head> without async, defer or
 //     type=module stops the parser for a full fetch, which costs at least one round trip
-//     before first paint.
-//   * Render-blocking assets are fingerprinted and immutable. On a repeat visit the
-//     critical path should cost zero round trips beyond the document itself; an asset
-//     on max-age=0 costs one revalidation round trip on every navigation.
+//     before first paint (D-rtt).
+//   * Render-blocking assets are fingerprinted and immutable (D-repeat). An asset on
+//     max-age=0 costs one revalidation round trip on every navigation.
 //
 // Usage: node scripts/check-delivery-budget.mjs [dist]
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 
 const dist = process.argv[2] || "dist";
-const WINDOW = 10 * 1460;
-const HEADROOM = 1.1;
-const HEADERS = 2048;
-const CRITICAL_BYTES = Math.floor((WINDOW - HEADERS) / HEADROOM);
-const DOCUMENT_BYTES = Math.floor((3 * WINDOW) / HEADROOM);
+const aya = join(dirname(fileURLToPath(import.meta.url)), "..", "vendor", "aya");
+const provenance = JSON.parse(await readFile(join(aya, "provenance.json"), "utf8"));
+const manifestFile = "Delivery/evidence.json";
+const manifestBytes = await readFile(join(aya, manifestFile));
+const manifestSha = createHash("sha256").update(manifestBytes).digest("hex");
+if (manifestSha !== provenance.files[manifestFile]) {
+  console.error(`✗ vendor/aya/${manifestFile}: sha256 ${manifestSha} does not match the pin ${provenance.files[manifestFile]}`);
+  process.exit(1);
+}
+const manifest = JSON.parse(manifestBytes.toString("utf8"));
+function token(name) {
+  const t = manifest.tokens.find((x) => x.name === name);
+  if (!t) { console.error(`✗ aya manifest has no token ${name}`); process.exit(1); }
+  if (t.open.length) { console.error(`✗ aya token ${name} is not proven: ${t.open.join("; ")}`); process.exit(1); }
+  if (!Number.isInteger(t.value)) { console.error(`✗ aya token ${name}: value is not a whole number of bytes`); process.exit(1); }
+  return t.value;
+}
+const CRITICAL_BYTES = token("D-crit");
+const DOCUMENT_BYTES = token("D-doc");
 const FINGERPRINT = /\.[0-9a-f]{8,}\.(css|js|woff2)$/;
 
 const gz = (buf) => gzipSync(buf, { level: 6 }).length;
