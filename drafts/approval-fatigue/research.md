@@ -2,7 +2,7 @@
 
 Working title (yours to change): *Approval fatigue: when a signature stops meaning review*
 
-This packet was gathered for you to write from. It holds questions, facts and sources only. Nothing in it is meant to be pasted into the post as prose. Your draft is [draft.md](draft.md).
+This packet was gathered for you to write from. It holds questions, facts and sources only. Nothing in it is meant to be pasted into the post as prose. Your draft is [draft.md](draft.md). [reference-notes.md](reference-notes.md) holds a version an agent wrote before the brief changed. It is kept only as reference and is not your words.
 
 Why this topic first: it is the closest to the site's thesis (software that is safe to run when you can't fully trust what it will do). It comes from something that happened to you. It needs the least redaction. And it is useful to anyone who puts a person in the loop for an agent, whether or not they run a fleet.
 
@@ -36,7 +36,7 @@ These come from your private notes. They are stated here generically, with no na
 | F6 | What stays yours: widening any permission, minting credentials, spending above a cap or opening new accounts, deleting the only copy, OS switches, messages to people. Narrowing a permission and moving secrets are not on the list. | Reassessed 2026-11-10, by recovery action per item | |
 | F7 | Ask right before the risk, and review the attempt instead of waiting. | 2026-10-30 | Work had stalled all day on approvals asked up front. |
 | F8 | Batch the routine, isolate the widening: you signed a batch of five routine merges. The note left one PR out on purpose because it granted new push permissions. You said "do this more". | 2026-12-03 | |
-| F9 | Eleven requests were queued at once and you signed all eleven within about a minute. Three said not to sign: an unreviewed land, a superseded publish, and a command running the wrong model. A signed request went to its executor, which started a land within a minute. There is no withdraw. | 2026-12-20 | Rule afterwards: only final requests (reviewed, checks passed, exact command) ever reach the page. |
+| F9 | Eleven requests were queued at once and you signed all eleven within about a minute. Three said not to sign: an unreviewed land, a superseded publish, and a command running the wrong model. A signed request went to its executor, which started a land within a minute. There is no withdraw. | 2026-12-20 | **Yours to confirm before it goes public:** it is the most personal fact here and the strongest one. Rule afterwards: only final requests (reviewed, checks passed, exact command) ever reach the page. |
 | F10 | Each signed request carries the exact commit hash or artifact digest. Approving a moving target is a known failure. | 2026-12-13 | |
 | F11 | One touch in total for an admin job, not a passkey sign followed by a sudo prompt. Your words: "sequential just leads to fatigue". | 2026-12-20 | |
 | F12 | Signed is not started: after a signature, an agent started a job that was meant to be started by you. The job worked, but the record of who started it was wrong. | 2026-12-19 | |
