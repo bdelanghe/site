@@ -6,7 +6,7 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateSchema } from "./vendor/conformance-kit/lib/schema-validate.mjs";
-import { reprDigest, securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
+import { securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
 import { buildConformanceReport, renderConformanceReport } from "./vendor/conformance-kit/gates/conformance-report.mjs";
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
@@ -295,9 +295,6 @@ const OG_IMAGE = `${SITE}/brand/lockup/lockup-accent-1200.png`;
 // page already paints with: --bs-color-accent / --bs-color-paper) so they can't drift.
 const THEME_COLOR = "#943D2A";   // --bs-color-accent
 const BG_COLOR = "#FFFFFF";      // --bs-color-card (styles.css paints the body white)
-// RFC 9530 representation digest (`sha-256=:<base64>:`), per canonical doc, over the
-// bytes build.mjs itself writes (self-contained; not the later site.sha256) —
-// reprDigest is imported from the conformance kit's emitters.
 // Build provenance: the commit this artifact was built from (Cloudflare/GitHub CI env).
 // The footer SHA links to /provenance — the report of what produced + validated this build.
 const COMMIT = process.env.CF_PAGES_COMMIT_SHA || process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "";
@@ -1228,7 +1225,6 @@ ${posts.length
 await writeFile(join(dist, "blog.md"), blogMd);
 
 await mkdir(join(dist, "blog"), { recursive: true });
-const postReprs = []; // [route, Repr-Digest] for each post's canonical HTML doc
 for (const p of posts) {
   const url = SITE + postUrl(p);
   // Per-article social card (og:image) if one's been generated; else the brand default.
@@ -1284,7 +1280,6 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
 </html>
 `;
   await writeFile(join(dist, "blog", `${p.slug}.html`), ph);
-  postReprs.push([postUrl(p), reprDigest(ph)]);
   // Markdown sibling — the post's frontmatter title/description + its already-interpolated
   // body source, served as text/markdown at the sibling URL (advertised via head() mdAlt).
   const postMd = `# ${p.meta.title}
@@ -1498,8 +1493,7 @@ await writeFile(join(dist, "llms.txt"), llms);
 //      re-proven every build by a gate that BLOCKS on failure, so it can't drift from
 //      reality without turning CI red (see that file's _gates map).
 //   2. in-process build-facts — what THIS render self-checks and so asserts most
-//      directly: RFC 9530 Repr-Digest headers (written into dist/_headers below),
-//      llms.txt + the Markdown siblings, the Atom feed.
+//      directly: llms.txt + the Markdown siblings, the Atom feed.
 //   3. $CONFORMANCE_EVIDENCE / $CONFORMANCE_LONE_FINDINGS — a deploy/CI step may
 //      override any field with a live-captured value (e.g. the real lone findings).
 // HONEST: the manual + external GATING criteria (manual WCAG audit, OWASP ASVS L2,
@@ -1515,7 +1509,7 @@ const air = await evaluateAiReadability({ dist, siblingIgnore: ["404"] });
 const atomOk = /<feed[\s>]/.test(atom) && /<id>/.test(atom) && /<updated>/.test(atom) &&
   (posts.length === 0 || /<entry>/.test(atom));
 const buildFacts = {
-  contentDigests: { reprDigestHeaders: true },
+  contentDigests: { reprDigestHeaders: false },
   aiReadability: air.aiReadability,
   feeds: { atomValid: atomOk },
 };
@@ -1578,12 +1572,6 @@ const CONF_EVIDENCE_LINKS = {
   "security.no-critical-vulns": `${REPO}/actions/workflows/brand-checks.yml`,
   "semantic.jsonld-shacl": `${REPO}/actions/workflows/shacl.yml`,
   "semantic.commonmark": `${REPO}/actions/workflows/seo.yml`,
-
-  // RFC 9530 Repr-Digest per canonical doc. There is no URL that shows these: they
-  // are response headers, computed here and written to dist/_headers, which Cloudflare
-  // consumes as configuration rather than serving. So the evidence is the code that
-  // computes them over the exact bytes it just wrote.
-  "integrity.content-digests": `${REPO}/blob/main/build.mjs`,
 };
 // NO DEFAULT. Every criterion not named above gets NO evidence link, and the kit's
 // renderer already omits one when this returns undefined — the `?? "/provenance"` that
@@ -1830,7 +1818,6 @@ await writeFile(join(dist, "toolchain.md"), colophonMd);
 await writeFile(join(dist, "_redirects"), "/colophon /toolchain 301\n/colophon.md /toolchain.md 301\n/favicon.ico /brand/favicon-32.png 301\n");
 
 // ---- standalone pages (pages/*.md) at their own paths ------------------------------
-const pageReprs = []; // [route, Repr-Digest]
 for (const p of pages) {
   const up = p.meta.parent ? pageByPath[p.meta.parent] : null;
   const back = up
@@ -1864,7 +1851,6 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, descriptio
 `;
   await mkdir(dirname(join(dist, `${p.meta.path}.html`)), { recursive: true });
   await writeHtml(`${p.meta.path.slice(1)}.html`, ph);
-  pageReprs.push([p.meta.path, reprDigest(ph)]);
   const pageMd = `# ${p.meta.title}
 
 > ${p.meta.description}
@@ -2090,27 +2076,6 @@ await writeFile(join(dist, "interests.md"), interestsMd);
 // rules, which would emit a malformed double Cache-Control. Plus UTF-8 on text
 // assets (Cloudflare otherwise sends text/plain with no charset → Latin-1 mojibake).
 const htmlRoutes = ["/", "/resume", "/archive", "/blog", "/provenance", "/conformance", "/toolchain", "/interests", ...posts.map(postUrl), ...pages.map((p) => p.meta.path)];
-// RFC 9530 Repr-Digest per canonical doc, computed over the exact bytes written above
-// (self-contained — not the later site.sha256). Scoped to the canonical documents, not
-// fingerprinted assets. Every canonical document carries one; /provenance is the ONE
-// deliberate omission: gen-attestation.mjs stamps @@COMMIT@@/@@DATE@@ into
-// provenance.html AFTER this build, so a build-time digest would not match the
-// served bytes. The digest is added in the SAME rule block as Cache-Control
-// (Cloudflare _headers merges overlapping rules — one block per route avoids duplication).
-const reprByRoute = {
-  "/": reprDigest(html),
-  "/resume": reprDigest(resumeHtml),
-  "/archive": reprDigest(archiveHtml),
-  "/blog": reprDigest(blogHtml),
-  "/conformance": reprDigest(conformanceHtml),
-  "/toolchain": reprDigest(colophonHtml),
-  "/interests": reprDigest(interestsHtml),
-  ...Object.fromEntries(postReprs),
-  ...Object.fromEntries(pageReprs),
-  "/feed.xml": reprDigest(atom),
-  "/feed.json": reprDigest(jsonFeedStr),
-};
-const reprLine = (r) => (reprByRoute[r] ? `\n  Repr-Digest: ${reprByRoute[r]}` : "");
 // Explicit Markdown routes, not the kit's default `/*.md` wildcard: a wildcard
 // Content-Type rule matches by PATH PATTERN, not by whether a file actually exists —
 // requesting a nonexistent/mistyped .md path (e.g. the bare "/.md" someone might try,
@@ -2145,10 +2110,8 @@ const securityHeaders = `/*
 `;
 await writeFile(join(dist, "_headers"),
   securityHeaders +
-  htmlRoutes.map((r) => `${r}\n  Cache-Control: public, max-age=600, stale-while-revalidate=3600${reprLine(r)}`).join("\n") +
-  `\n/feed.xml\n  Repr-Digest: ${reprByRoute["/feed.xml"]}\n` +
-  `/feed.json\n  Repr-Digest: ${reprByRoute["/feed.json"]}\n` +
-  `/styles.*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
+  htmlRoutes.map((r) => `${r}\n  Cache-Control: public, max-age=600, stale-while-revalidate=3600`).join("\n") +
+  `\n/styles.*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/css/*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/tokens/*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/css/fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n` +
