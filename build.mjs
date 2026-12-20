@@ -169,7 +169,15 @@ const projects = canonical.projects ?? [];
 // positions, dates, places, links, education and keyword lists stay. The prose fields
 // stay in data/profile.json; set this to false to render them again.
 const RESUME_WITHHOLD_PROSE = true;
-const RESUME_PROSE = { basics: ["headline", "summary"], work: ["summary", "highlights"], projects: ["description"] };
+// Same marker and path syntax as bdelanghe/cv data/profile.json meta.withheld.fields (the
+// origin). When a cv publish carries the marker, it wins; until then this default applies.
+const RESUME_WITHHELD_DEFAULT = ["basics.headline", "basics.summary", "work[].summary", "work[].highlights", "projects[].description"];
+const RESUME_PROSE = { basics: [], work: [], projects: [] };
+for (const path of canonical.meta?.withheld?.fields ?? RESUME_WITHHELD_DEFAULT) {
+  const m = /^(basics|work\[\]|projects\[\])\.(\w+)$/.exec(path);
+  if (!m) throw new Error(`meta.withheld: unsupported path "${path}"`);
+  RESUME_PROSE[m[1].replace("[]", "")].push(m[2]);
+}
 const withhold = (o, keys) =>
   RESUME_WITHHOLD_PROSE ? Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k))) : o;
 const rBasics = withhold(basics, RESUME_PROSE.basics);
