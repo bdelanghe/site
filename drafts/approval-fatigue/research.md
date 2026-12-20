@@ -2,7 +2,7 @@
 
 Working title (yours to change): *Approval fatigue: when a signature stops meaning review*
 
-This packet was gathered for you to write from. It holds questions, facts and sources only. Nothing in it is meant to be pasted into the post as prose. Your draft is [draft.md](draft.md). [reference-notes.md](reference-notes.md) holds a version an agent wrote before the brief changed. It is kept only as reference and is not your words.
+This packet was gathered for you to write from. It holds questions, facts and sources only. Nothing in it is meant to be pasted into the post as prose. Your draft is [draft.md](draft.md).
 
 Why this topic first: it is the closest to the site's thesis (software that is safe to run when you can't fully trust what it will do). It comes from something that happened to you. It needs the least redaction. And it is useful to anyone who puts a person in the loop for an agent, whether or not they run a fleet.
 
