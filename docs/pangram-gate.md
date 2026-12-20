@@ -70,7 +70,11 @@ the read-only Fleet service account and writes only to stdout. The script never
 prints the key.
 
 CI runs on the phobos self-hosted runner labelled `pangram`, where the wrapper is
-on `PATH`. Fork PRs never reach that runner. Their job fails and asks for a
+on `PATH`. A hosted `scope` job runs first and lists the changed posts and drafts.
+The `pangram` scan job runs only when that list is non-empty, so a PR that
+changes no prose never waits on phobos. A skipped job counts as passed, so the
+ruleset must require **both** `scope` and `pangram`. If only `pangram` were
+required, a failed `scope` would skip the scan and let the PR through. Fork PRs never reach that runner. Their job fails and asks for a
 same-repo branch.
 
 ## Fail-closed behaviour

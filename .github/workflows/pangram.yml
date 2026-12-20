@@ -25,7 +25,33 @@ permissions:
   contents: read
 
 jobs:
+  # Decides what needs scanning, on a hosted runner, so a PR that changes no post
+  # never waits on the self-hosted runner. A skipped scan means "nothing to scan".
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.diff.outputs.files }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          if [ -n "${BASE_SHA:-}" ]; then
+            files=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- 'posts/*.md' 'drafts/*/draft.md' | tr '\n' ' ')
+          else
+            files="all"
+          fi
+          echo "files=${files% }" >> "$GITHUB_OUTPUT"
+          echo "To scan: ${files:-nothing}"
+
   pangram:
+    needs: scope
+    if: needs.scope.outputs.files != ''
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON('["self-hosted","macOS","pangram"]') }}
     steps:
       - name: Refuse fork PRs
@@ -35,28 +61,19 @@ jobs:
           exit 1
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Scan changed posts and ready drafts
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FILES: ${{ needs.scope.outputs.files }}
           PANGRAM_KEY_CMD: pangram-api-key
         run: |
           set -eu
           # Kept outside the checkout so the cache and the monthly ledger survive runs.
           export PANGRAM_CACHE="$HOME/.cache/pangram-site/results.json"
           export PANGRAM_LEDGER="$HOME/.cache/pangram-site/ledger.json"
-          if [ -n "${BASE_SHA:-}" ]; then
-            files=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- 'posts/*.md' 'drafts/*/draft.md')
-            if [ -z "$files" ]; then
-              echo "No posts or drafts changed."
-              exit 0
-            fi
-          else
-            files=""
-          fi
+          if [ "$FILES" = "all" ]; then FILES=""; fi
           # shellcheck disable=SC2086
-          node scripts/pangram-check.mjs $files
+          node scripts/pangram-check.mjs $FILES
