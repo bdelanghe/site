@@ -1,0 +1,36 @@
+name: derivation-check
+# Advisory: lists raw sizes, faces and radii that bypass a brand token group, as
+# warnings on the PR. It never fails the PR (continue-on-error, and the script exits 0).
+# Color is css-token-purity's hard gate (check-css.mjs), so it is not repeated here.
+# Rule: ~/.lobby/ops/decisions/DESIGN-nested-derivation-2026-12-20.md (a value names its
+# derivation; a flag is fixed at the lowest layer that owns the value).
+on:
+  pull_request:
+    paths:
+      - "styles.css"
+      - "*.html"
+      - "build.mjs"
+      - "scripts/derivation-check.mjs"
+      - "scripts/derivation-check.test.mjs"
+      - ".github/workflows/derivation-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  derivation:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: "22" }
+      - name: Tests for the check itself
+        run: node --test scripts/derivation-check.test.mjs
+      - run: npm ci
+      - name: Build (inline styles only exist in the rendered pages)
+        run: node build.mjs
+      - name: Raw values that bypass a brand token group (warnings only)
+        run: node scripts/derivation-check.mjs --github styles.css dist
