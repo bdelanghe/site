@@ -168,7 +168,7 @@ jobs:
   deploy:
     needs: build
     if: needs.build.outputs.oci != ''
-    uses: bounded-systems/.github/.github/workflows/site-deploy.yml@d2e102169f941ceb04ad4c33e0686e0d3a2e633b # main, carries deferred_sign (site#243), over #251's Face ID promote gate
+    uses: bounded-systems/.github/.github/workflows/site-deploy.yml@c3520a3e158fabfe383ed34fea9be0c39ad6f5ba # main, carries deferred_sign (site#243), the Face ID promote gate, the desk approval notice (.github#308) and the ceremony-issue close on every outcome (.github#430)
     with:
       oci: ${{ needs.build.outputs.oci }}
       domain: "https://robertdelanghe.dev"
