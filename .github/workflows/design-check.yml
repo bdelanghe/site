@@ -7,7 +7,7 @@ name: design-check
 # rate is recorded (facto research: decision:design-slop-detectors) and Bobby signs
 # a rule. Text-content rules are dropped: no agent rewrites copy to pass a detector.
 # The engine is downloaded from engine-v0.1.51 and checked against its pinned sha256.
-# Brand-acknowledged ignores come from bounded-systems/brand design-check.ignores.json.
+# No ignore lists: every flag is a fix; note a suspected false positive in the PR (Bobby, 2026-12-20).
 on:
   pull_request:
     paths:
@@ -29,13 +29,6 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-        with:
-          repository: bounded-systems/brand
-          path: .brand
-          sparse-checkout: design-check.ignores.json
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
@@ -45,5 +38,4 @@ jobs:
       - name: Impeccable detect (advisory)
         env:
           CI: "true"
-          BRAND_DIR: .brand
         run: bash scripts/design-check.sh --github dist

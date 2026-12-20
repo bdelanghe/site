@@ -13,10 +13,11 @@
 # ~/.lobby/ops/tools/design-check.sh puts it there) and never downloaded by the hook;
 # in CI (CI=true) it is downloaded from the engine-v<ver> release and verified.
 #
-# Ignores: rules brand has acknowledged live in brand's design-check.ignores.json,
-# each with a reason and who decided it. Text-content rules are always dropped: this
-# check reports layout, type and token findings only. Agents never rewrite public
-# copy to make a detector pass.
+# No ignore lists (Bobby, 2026-12-20: "we can trust the feedback even if it's wrong").
+# Every flag is reported and goes on a fix list; a suspected false positive is noted
+# as evidence about the detector and fixed anyway. Text-content rules are reported in
+# CI and plain runs, marked as copy for Bobby's own words, and left out of the agent
+# hook: agents never rewrite public copy to make a detector pass.
 #
 # Design: ~/.lobby/ops/decisions/DESIGN-design-tell-loop-baobab-2026-12-20.md
 # (facto research: decision:design-slop-detectors, concept:design-tell-feedback-loop).
@@ -25,8 +26,6 @@ set -uo pipefail
 # ROLE says where a fix may live. brand: values live here. structure (baobab): no
 # values; every fix goes to brand. site: a consumer; values come from brand.
 ROLE=site
-# Ignores are decided in brand; read them from a local brand checkout (CI checks it out).
-IGNORES_DEFAULT="${BRAND_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/git/repos/io.github/bounded-systems/brand}/design-check.ignores.json"
 
 ENGINE_VERSION=0.1.51
 engine_sha256() {   # a case, not an associative array: macOS ships bash 3.2
@@ -84,8 +83,6 @@ else
   [ "${#files[@]}" -gt 0 ] || { echo "usage: $0 [--github|--hook] FILE..." >&2; exit 64; }
 fi
 
-case "$IGNORES_DEFAULT" in /*) ;; *) IGNORES_DEFAULT="$root/$IGNORES_DEFAULT" ;; esac
-ignores="${DESIGN_CHECK_IGNORES:-$IGNORES_DEFAULT}"
 mkdir -p "$state/home"
 out=$(mktemp); trap 'rm -f "$out"' EXIT
 HOME="$state/home" IMPECCABLE_HOME="$state/home/.impeccable" DO_NOT_TRACK=1 \
@@ -93,14 +90,14 @@ HOME="$state/home" IMPECCABLE_HOME="$state/home/.impeccable" DO_NOT_TRACK=1 \
 rc=$?
 if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then say "detect could not scan (exit $rc); skipped"; exit 0; fi
 
-python3 -I - "$mode" "$ROLE" "$ignores" "$out" "$root" <<'PY'
+python3 -I - "$mode" "$ROLE" "$out" "$root" <<'PY'
 import json, os, re, sys
-mode, role, ignores_path, out, root = sys.argv[1:6]
+mode, role, out, root = sys.argv[1:5]
 
-# Text-content rules: never reported (no agent rewrite loop on public copy).
+# Text-content rules: copy, which stays Bobby's own words. Never sent to the agent hook.
 TEXT = {"em-dash-overuse", "marketing-buzzword", "aphoristic-cadence",
         "theater-slop-phrase", "repeated-container-text"}
-# Rules lone and the token-a11y suite own: lone wins where they overlap.
+# Rules that overlap lone and the token-a11y suite: reported, and lone is named too.
 LONE = {"low-contrast", "gray-on-color", "tiny-text", "undersized-ui-text"}
 # rule -> (token group in brand tokens/tokens.json, token-level fix)
 FIX = {
@@ -118,21 +115,11 @@ FIX = {
   "border-accent-on-rounded": ("radius.*", "drop the accent border or the radius token on that surface"),
 }
 
-ignored = {}
-try:
-    for x in json.load(open(ignores_path)).get("ignores", []):
-        ignored[x["rule"]] = x
-except Exception:
-    pass
-
 items = json.load(open(out)) or []
-rows, seen, lone = [], set(), 0
+rows, seen = [], set()
 for x in items:
     rule = x.get("antipattern") or x.get("rule") or x.get("id") or "?"
-    if rule in TEXT or rule in ignored:
-        continue
-    if rule in LONE:          # lone and token-a11y own these: counted, not listed
-        lone += 1
+    if rule in TEXT and mode == "hook":
         continue
     path, line = x.get("file") or x.get("path") or "", x.get("line")
     if (rule, path, line) in seen:
@@ -147,7 +134,9 @@ for x in items:
         except Exception:
             pass
     group, fix = FIX.get(rule, (None, None))
-    if role == "structure":
+    if rule in TEXT:
+        where = "copy: for Bobby's own words; no agent rewrite"
+    elif role == "structure":
         where = "the value comes from the brand pinning; fix it in bounded-systems/brand, never in baobab"
     elif role == "site" and group:
         where = f"fix the {group} token in bounded-systems/brand, not a value here ({fix})"
@@ -155,6 +144,8 @@ for x in items:
         where = "a layout or markup choice, not a token; raise it rather than reworking the page"
     else:
         where = f"{fix} ({group} in tokens/tokens.json)" if fix else "see the rule description; fix at the token, not per component"
+    if rule in LONE:
+        where += "; lone and token-a11y check this too"
     via = token or (group and f"brand {group}") or "no token found"
     rel = os.path.relpath(path, root) if path else ""
     rows.append((rule, x.get("severity", ""), rel, line, f"{rule} <- {via} -> {where}"))
@@ -163,8 +154,7 @@ if mode == "github":
     for rule, sev, rel, line, msg in rows:
         loc = f"file={rel}" + (f",line={line}" if line else "")
         print(f"::warning {loc},title=design-check {rule}::{msg}")
-    skipped = ", ".join(f"{r} ({v.get('reason','')})" for r, v in ignored.items())
-    print(f"design-check: {len(rows)} finding(s), advisory only; {lone} left to lone and token-a11y. Acknowledged in brand: {skipped or 'none loaded'}.")
+    print(f"design-check: {len(rows)} finding(s), advisory only. Each one is a fix; note a suspected false positive in the PR.")
 elif mode == "hook":
     if rows:
         lines = ["design-check (advisory, Impeccable detect): rule <- token -> token-level fix"]
@@ -176,8 +166,6 @@ else:
     for r in rows:
         print(f"{r[2]}{':' + str(r[3]) if r[3] else ''} {r[4]}")
     if not rows:
-        print("design-check: clean (after brand-acknowledged ignores)")
-    if lone:
-        print(f"design-check: {lone} contrast or text-size finding(s) left to lone and token-a11y")
+        print("design-check: clean")
 PY
 exit 0
