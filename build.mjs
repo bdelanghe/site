@@ -11,6 +11,7 @@ import { buildConformanceReport, renderConformanceReport } from "./vendor/confor
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
+import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
@@ -190,18 +191,7 @@ const cityLine = [basics.location?.city, basics.location?.region].filter(Boolean
 // the canonical projects[] — one source for prx/guest-room/… instead of a duplicate list.
 const proof = projects.map((p) => ({ label: p.name, href: p.url }));
 
-// JSON Resume dates are ISO (YYYY or YYYY-MM); render them the way the human page reads.
-// "2025" → "2025"; "2023-10" → "Oct 2023". fmtRange: "Oct 2023 – present" (no endDate),
-// "Sep 2009 – Dec 2012".
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const fmtDate = (iso) => {
-  if (!iso) return "";
-  const m = String(iso).match(/^(\d{4})(?:-(\d{2}))?/);
-  if (!m) return String(iso);
-  return m[2] ? `${MONTHS[+m[2] - 1]} ${m[1]}` : m[1];
-};
-const fmtRange = (start, end) =>
-  start ? `${fmtDate(start)} – ${end ? fmtDate(end) : "present"}` : (end ? fmtDate(end) : "");
+// fmtDate / fmtRange (scripts/fmt-date.mjs) render JSON Resume's ISO dates as the page reads.
 
 // Canonical token bag: brand content strings + profile slugs. Posts transclude
 // facts from this ({{thesis}}, {{proof.prx}}, {{email}}) instead of re-typing them;

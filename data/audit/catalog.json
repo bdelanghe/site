@@ -15,9 +15,61 @@
     "type": "tagline",
     "value": "Bounded authority for AI agents"
   },
+  "hero.name": {
+    "type": "label",
+    "value": "Robert DeLanghe"
+  },
+  "hero.label": {
+    "type": "label",
+    "value": "Founding Engineer"
+  },
+  "hero.location": {
+    "type": "label",
+    "value": "Brooklyn, NY"
+  },
+  "contact.email": {
+    "type": "label",
+    "value": "cv@robertdelanghe.dev"
+  },
+  "profile.github": {
+    "type": "label",
+    "value": "GitHub"
+  },
+  "profile.linkedin": {
+    "type": "label",
+    "value": "LinkedIn"
+  },
+  "profile.ipso": {
+    "type": "label",
+    "value": "ipso"
+  },
+  "link.github": {
+    "type": "label",
+    "value": "GitHub"
+  },
+  "link.linkedin": {
+    "type": "label",
+    "value": "LinkedIn"
+  },
+  "link.r-sum": {
+    "type": "label",
+    "value": "Résumé"
+  },
+  "link.writing": {
+    "type": "label",
+    "value": "Writing"
+  },
+  "link.public-record": {
+    "type": "label",
+    "value": "Public record"
+  },
   "now.role": {
     "type": "body",
     "value": "Empathic — New York"
+  },
+  "case.bounded-systems.name": {
+    "type": "label",
+    "value": "Bounded Systems"
   },
   "case.bounded-systems.kicker": {
     "type": "body",
@@ -39,6 +91,10 @@
     "type": "body",
     "value": "System model, schemas, implementation, and the operational testing."
   },
+  "case.commerce-systems.name": {
+    "type": "label",
+    "value": "Commerce systems"
+  },
   "case.commerce-systems.kicker": {
     "type": "body",
     "value": "Supply planning and inbound logistics"
@@ -58,6 +114,10 @@
   "case.commerce-systems.role": {
     "type": "body",
     "value": "Contract design, the CLI, and the cross-team consolidation."
+  },
+  "case.developer-systems.name": {
+    "type": "label",
+    "value": "Developer systems"
   },
   "case.developer-systems.kicker": {
     "type": "claim",
@@ -79,9 +139,33 @@
     "type": "body",
     "value": "Gate design, the CI implementation, and the developer-experience work that kept the gate from being routed around."
   },
+  "exp.empathic.name": {
+    "type": "label",
+    "value": "Empathic"
+  },
+  "exp.empathic.position": {
+    "type": "label",
+    "value": "Founding Engineer"
+  },
+  "exp.empathic.when": {
+    "type": "label",
+    "value": "Aug 2026 – present"
+  },
   "exp.empathic.what": {
     "type": "body",
     "value": "Infrastructure for operating software that changes behavior after it ships. Agent sandboxing enforced by the operating system, and the tooling teams need to run low-trust code with confidence."
+  },
+  "exp.aura.name": {
+    "type": "label",
+    "value": "Aura"
+  },
+  "exp.aura.position": {
+    "type": "label",
+    "value": "Senior Software Engineer · Commerce Team"
+  },
+  "exp.aura.when": {
+    "type": "label",
+    "value": "Oct 2023 – Aug 2026"
   },
   "exp.aura.what": {
     "type": "claim",
@@ -103,6 +187,18 @@
     "type": "body",
     "value": "Reconstructed how agent-authored commits slipped past review — traced each across five log sources, wrote the post-mortem, and designed the controls that informed the company's policy for shipping AI-written code."
   },
+  "exp.l2l.name": {
+    "type": "label",
+    "value": "L2L"
+  },
+  "exp.l2l.position": {
+    "type": "label",
+    "value": "Software Engineer"
+  },
+  "exp.l2l.when": {
+    "type": "label",
+    "value": "Apr 2021 – Sep 2023"
+  },
   "exp.l2l.what": {
     "type": "claim",
     "value": "Owned the quality gates and developer experience for a 20-engineer team on a Python/Django backend, deployed single-tenant per customer (EC2/ECS, RDS, S3, Lambda). Drove static-analysis CI, a design system, and frontend-performance work."
@@ -110,6 +206,18 @@
   "exp.l2l.b0": {
     "type": "claim",
     "value": "Shipped static-analysis gating into the PR pipeline. It blocks whole defect classes before merge, instead of catching them after. Critical bugs fell 20% — critical-severity tickets per quarter, four quarters before vs. after."
+  },
+  "exp.pioneer-works.name": {
+    "type": "label",
+    "value": "Pioneer Works"
+  },
+  "exp.pioneer-works.position": {
+    "type": "label",
+    "value": "Contract Software Engineer"
+  },
+  "exp.pioneer-works.when": {
+    "type": "label",
+    "value": "Nov 2018 – Feb 2021"
   },
   "exp.pioneer-works.what": {
     "type": "body",
@@ -119,6 +227,18 @@
     "type": "body",
     "value": "Replaced hand-set event-status flags with state derived from each department's POS activity, so status stayed correct across the venue's large concerts without manual updates."
   },
+  "exp.kaleida.name": {
+    "type": "label",
+    "value": "Kaleida"
+  },
+  "exp.kaleida.position": {
+    "type": "label",
+    "value": "Contract Software Engineer"
+  },
+  "exp.kaleida.when": {
+    "type": "label",
+    "value": "Jun 2019 – Mar 2020"
+  },
   "exp.kaleida.what": {
     "type": "body",
     "value": "Built the just-in-time production automation for an augmented-reality and print-making studio on Postgres, with heavy third-party API integration."
@@ -127,9 +247,33 @@
     "type": "body",
     "value": "Eliminated edition-numbering errors. A database issued serial edition IDs on request, making duplicates impossible by construction."
   },
+  "exp.recurse-center.name": {
+    "type": "label",
+    "value": "Recurse Center"
+  },
+  "exp.recurse-center.position": {
+    "type": "label",
+    "value": "Participant"
+  },
+  "exp.recurse-center.when": {
+    "type": "label",
+    "value": "Sep 2019 – Dec 2019"
+  },
   "exp.recurse-center.what": {
     "type": "body",
     "value": "Studied type theory in Haskell, using the type system to make invalid states unrepresentable. It's the root of the capability work: push correctness to the boundary, and violations can't compile."
+  },
+  "exp.scope-of-work.name": {
+    "type": "label",
+    "value": "Scope of Work"
+  },
+  "exp.scope-of-work.position": {
+    "type": "label",
+    "value": "Contract Software Engineer"
+  },
+  "exp.scope-of-work.when": {
+    "type": "label",
+    "value": "Oct 2018 – Feb 2019"
   },
   "exp.scope-of-work.what": {
     "type": "body",
@@ -138,6 +282,18 @@
   "exp.scope-of-work.b0": {
     "type": "body",
     "value": "Designed the schema that moved spreadsheet data into a relational database, so a malformed record couldn't be written."
+  },
+  "edu.bennington-college.institution": {
+    "type": "label",
+    "value": "Bennington College"
+  },
+  "edu.bennington-college.degree": {
+    "type": "label",
+    "value": "BA, Architecture & Sculpture"
+  },
+  "edu.bennington-college.when": {
+    "type": "label",
+    "value": "Sep 2009 – Dec 2012"
   },
   "proj.prx.desc": {
     "type": "body",
@@ -382,6 +538,14 @@
   "copy.colophon.lede": {
     "type": "body",
     "value": "The upstream tools that produce and validate this site — each a real build input or gate, not a credit list. See /provenance for the full signed chain."
+  },
+  "copy.colophon.pages": {
+    "type": "body",
+    "value": "Pages"
+  },
+  "copy.page.updated": {
+    "type": "body",
+    "value": "Updated"
   },
   "copy.footer.generated": {
     "type": "body",
