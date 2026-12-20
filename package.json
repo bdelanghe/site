@@ -49,6 +49,8 @@
     "digest:outside-contact": "node scripts/outside-contact-digest.mjs",
     "test:outside-contact": "node --test scripts/outside-contact-digest.test.mjs",
     "test:websub": "node --test scripts/websub-ping.test.mjs",
+    "test:locale": "node --test scripts/copy-locale.test.mjs",
+    "preview:ja": "SITE_LOCALE=ja SITE_LOCALE_PREVIEW=1 node build.mjs && node scripts/check-locale-coverage.mjs --locale ja dist dist-ja",
     "draft:check": "node scripts/draft-check.mjs",
     "crosspost": "node scripts/crosspost.mjs",
     "test:writing": "node --test scripts/writing.test.mjs",
