@@ -76,9 +76,10 @@ Nothing in this repo posts anywhere or creates an account. Everything under "by 
 
 - **Audience:** developers who follow blogs on Hashnode; similar to dev.to.
 - **Topics:** 1, 2, 4, 5.
-- **How:** a full-text cross-post with `originalArticleURL` set to the site, which Hashnode uses as the canonical URL. `npm run crosspost -- <slug>` writes `hashnode.json` (a GraphQL `createDraft`).
-- **By hand:** the account and a Hashnode publication (blog) to post into. Then review the draft there and publish. Check the mutation against Hashnode's current API docs before the first send.
-- **Could be automated:** sending `hashnode.json` to `https://gql.hashnode.com` with your personal access token and publication id. It lands as a draft.
+- **Publication:** https://robertdelanghe.hashnode.dev (free plan, no custom domain; username bdelanghe).
+- **How:** a full-text cross-post with the canonical URL set to the site (`originalArticleURL`). Primary path, by hand: `npm run crosspost -- <slug>` writes `hashnode.md` (front matter plus body); paste the body into Hashnode's editor and set the canonical URL in the post settings.
+- **By hand:** the account and the paste; publishing stays your click on Hashnode.
+- **Fallbacks, each needs Hashnode Pro:** Hashnode's MCP server (OAuth, draft tools; not declared on any seat; the seat would be personal-desktop, used only if Bobby later buys Pro) and the GraphQL API with a PAT, `op://Fleet/hashnode-api/credential`, using `hashnode.json` (needs a publication id). The Pro finding rests on Hashnode's marketing pages, not its API docs.
 
 ### Bluesky and Mastodon
 
@@ -92,7 +93,7 @@ Nothing in this repo posts anywhere or creates an account. Everything under "by 
 
 1. Merge, and the post is live on the site. Check the page.
 2. The same day: LinkedIn, Bluesky and Mastodon (your words, canonical link).
-3. Within a day or two: dev.to and Hashnode drafts. Review and publish them. Add their URLs to `syndication:`.
+3. Within a day or two: the dev.to draft, and `hashnode.md` to paste into Hashnode (the free plan has no API route). Review and publish them. Add their URLs to `syndication:`.
 4. Hacker News, and Lobsters if you choose, on a weekday morning. Once each, no reposting.
 5. NixOS Discourse or This Week in Rust only when the topic fits.
 
@@ -104,8 +105,8 @@ Each of these is a grant only you can make. None is needed to write or publish o
 
 | Ask | Why | Scope | Undo |
 |---|---|---|---|
-| dev.to API key | send `devto.json` as a dev.to draft | your dev.to account; the key can create and edit articles | revoke the key in dev.to settings |
-| Hashnode personal access token + publication id | send `hashnode.json` as a Hashnode draft | your Hashnode account | revoke the token in Hashnode settings |
+| dev.to API key (`op://Fleet/devto-api/credential`) | send `devto.json` as a dev.to draft | your dev.to account; the key can create and edit articles | revoke the key in dev.to settings |
+| Hashnode MCP sign-in (OAuth), needs Hashnode Pro | not declared now. Only if Bobby later buys Pro: create Hashnode drafts through the MCP server on personal-desktop; declaration and OAuth sign-in are one sign row | your Hashnode account, via the server's tools | revoke the app in Hashnode account settings |
 | Bluesky app password (optional) | post a note you wrote | app passwords can't change account settings | delete the app password |
 | Mastodon token, `write:statuses` (optional) | post a note you wrote | posting only | revoke the application |
 | Lobsters invite | submitting to Lobsters | — | — |

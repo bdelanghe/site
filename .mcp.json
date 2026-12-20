@@ -16,7 +16,8 @@
     "published version is 0.2.0, which predates the one-verb-per-subject shape",
     "(site-mcp#26). Until that is released, npx would install the older three-verb",
     "surface whose get_conformance returns the whole 19.7 KB report. Swap this entry",
-    "for the stdio server once a release carries the folded verbs."
+    "for the stdio server once a release carries the folded verbs.",
+    ""
   ],
   "mcpServers": {
     "robertdelanghe": {
