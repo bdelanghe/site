@@ -71,6 +71,20 @@ export const publishedCards = (cardFiles, posts) => {
   return cardFiles.filter((f) => keep.has(f));
 };
 
+// File stems (posts/<stem>.md) of published posts: frontmatter only, no token
+// interpolation or rendering. cards.yml generates cards only for these, so it never
+// opens a PR that adds a card for a draft (site#359).
+export const publishedPostStems = async (dir) => {
+  let files = [];
+  try { files = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort(); } catch { return []; }
+  const stems = [];
+  for (const f of files) {
+    const { meta } = parseFrontmatter(await readFile(join(dir, f), "utf8"));
+    if (isPublished({ meta })) stems.push(basename(f, ".md"));
+  }
+  return stems;
+};
+
 export const loadPosts = async (dir, tokens = {}) => {
   let files = [];
   try { files = (await readdir(dir)).filter((f) => f.endsWith(".md")); } catch { return []; }

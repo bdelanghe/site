@@ -7,7 +7,7 @@ name: cards
 on:
   push:
     branches: [main]
-    paths: ["posts/**", "card.mjs", "data/profile.json", ".github/workflows/cards.yml"]
+    paths: ["posts/**", "card.mjs", "posts.mjs", "scripts/published-slugs.mjs", "data/profile.json", ".github/workflows/cards.yml"]
   workflow_dispatch:
 
 permissions:
@@ -44,8 +44,9 @@ jobs:
             node card.mjs --home --strings /tmp/strings.json --out /tmp/home.html
             shot /tmp/home.html assets/cards/home.png
           fi
-          for f in posts/*.md; do
-            slug=$(basename "$f" .md)
+          # Published posts only: a draft (target != dev) gets no card, so this
+          # workflow never proposes one for a post that is not on the site (site#359).
+          for slug in $(node scripts/published-slugs.mjs); do
             png="assets/cards/$slug.png"
             if [ -f "$png" ]; then continue; fi
             node card.mjs --slug "$slug" --strings /tmp/strings.json --out "/tmp/$slug.html"
