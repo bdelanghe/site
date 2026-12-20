@@ -159,6 +159,8 @@ jobs:
         # The gate itself runs in prebuild and in deploy.yml against the real
         # data/site.json; these pin its logic with the clock supplied (site#284).
         run: node --test scripts/freshness-gate.test.mjs
+      - name: Writing-tool tests (draft-check margin notes, cross-post payloads; no network)
+        run: node --test scripts/writing.test.mjs
       - name: Outside-contact digest tests (fixtures only, no network)
         # The digest itself runs on the fleet, not here (site#56); these pin its
         # verdict and source handling with fetch injected.

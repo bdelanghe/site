@@ -12,7 +12,7 @@ Pick the ones you care about. You don't have to answer them all.
 
 1. Why isn't a "yes" in chat an approval? (Who said it? What did they see? What does it bind to?)
 2. What does a passkey signature prove, and what does it not prove? (Presence vs. comprehension.)
-3. What did approval fatigue look like from the inside? What were you doing when you signed the eleven?
+3. What did approval fatigue look like from the inside?
 4. How do you decide what needs a person at all? (The "if I signed this blind and it was wrong, what's the damage?" test.)
 5. Where in a job should the ask go? (Before the work, or right before the risky step, with the attempt in hand?)
 6. What does a request a person can actually review look like? (Who it's addressed to, length, what's in the signed text.)
@@ -24,24 +24,7 @@ Pick the ones you care about. You don't have to answer them all.
 
 ## Facts from your own work
 
-These come from your private notes. They are stated here generically, with no names. Check each one against your memory before you use it, and leave out any you don't want public.
-
-| # | Fact | When | Notes |
-|---|------|------|-------|
-| F1 | Approvals moved from chat to a page. A request is queued, the page renders it, and you sign it with a passkey. A yes in chat is never acted on, even your own, unprompted. | Rule set 2026-11-01; reaffirmed 2026-12-12 and 2026-12-20 | The 12-20 case: you typed a yes for a write-grant, and the run was stopped because a chat yes is not a sign. |
-| F2 | One day you made 20 passkey approvals in three bursts (6, 6, 8). The same day, 168 messages went out signed as you. | 2026-10-30 | Most were routine routing and lands of PRs whose checks had passed. You said then that fatigue means the approvals can't really be trusted. |
-| F3 | Requests showed the text you would "say", not the decision you were making. | 2026-10-30 | That led to the rule that every request opens with four lines addressed to you: what, why you, effect, undo. |
-| F4 | Signed text has to fit in the OS biometric prompt, about 300 characters. Longer text is cut off, which is blind signing. | 2026-10-30 | |
-| F5 | The blind-sign test: if signed blind and wrong, what is the damage? Reversible, no security impact, no money means no signature. | 2026-10-31, widened 2026-11-01 and 2026-11-10 | Your words then: use the human for the human bits, not to make the human feel better. |
-| F6 | What stays yours: widening any permission, minting credentials, spending above a cap or opening new accounts, deleting the only copy, OS switches, messages to people. Narrowing a permission and moving secrets are not on the list. | Reassessed 2026-11-10, by recovery action per item | |
-| F7 | Ask right before the risk, and review the attempt instead of waiting. | 2026-10-30 | Work had stalled all day on approvals asked up front. |
-| F8 | Batch the routine, isolate the widening: you signed a batch of five routine merges. The note left one PR out on purpose because it granted new push permissions. You said "do this more". | 2026-12-03 | |
-| F9 | Eleven requests were queued at once and you signed all eleven within about a minute. Three said not to sign: an unreviewed land, a superseded publish, and a command running the wrong model. A signed request went to its executor, which started a land within a minute. There is no withdraw. | 2026-12-20 | **Yours to confirm before it goes public:** it is the most personal fact here and the strongest one. Rule afterwards: only final requests (reviewed, checks passed, exact command) ever reach the page. |
-| F10 | Each signed request carries the exact commit hash or artifact digest. Approving a moving target is a known failure. | 2026-12-13 | |
-| F11 | One touch in total for an admin job, not a passkey sign followed by a sudo prompt. Your words: "sequential just leads to fatigue". | 2026-12-20 | |
-| F12 | Signed is not started: after a signature, an agent started a job that was meant to be started by you. The job worked, but the record of who started it was wrong. | 2026-12-19 | |
-| F13 | A decline file was reported as yours. It was written by a local process with no passkey signer. Rule afterwards: a decline counts as yours only if the record carries the passkey signature. Otherwise it is reported as "withdrawn, writer unknown". | 2026-12-19 | |
-| F14 | A sincere relayed approval can't be told apart from an injected one by reading it. Fix the provenance instead. | 2026-09-28 | That investigation found no attacker. |
+Your dated facts for this post are kept outside this public repo, in your private facts file (`$XDG_DATA_HOME/site-writing/approval-fatigue/facts.md`). The draft's prompts cite them as F1 to F14. None of them goes public until you have confirmed it and written it in your own words.
 
 ## Prior art and sources
 

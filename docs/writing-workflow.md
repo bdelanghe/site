@@ -22,11 +22,11 @@ package ────────────────────────
 Each post starts as a folder, `drafts/<slug>/`, which the build ignores. An agent or a script fills in `drafts/<slug>/research.md` with:
 
 - **the questions** the post could answer, for me to pick from;
-- **facts**, each with a date and where it came from: my notes and knowledge graph, commit history, issue threads. Each fact is stated generically, with private names left out;
+- **a pointer to my facts**: dated facts from my own work (my notes and knowledge graph, commit history, issue threads) never go in this public repo. They go in a private facts file, `$XDG_DATA_HOME/site-writing/<slug>/facts.md`, and the prompts in draft.md cite them by number. A fact reaches the post only when I have confirmed it and written it myself;
 - **prior art and sources**, with links, checked by `draft-check --links`;
 - **things to keep out.**
 
-The agent writes facts and questions, never sentences for the post. If it ever drafts prose, that prose goes in research.md marked as a sketch, never into draft.md.
+The agent writes facts and questions, never sentences for the post. If it ever drafts prose, that prose stays out of this repo entirely: it goes in the private folder next to the facts file, marked as a sketch, and never into research.md or draft.md.
 
 Example: [drafts/approval-fatigue/research.md](../drafts/approval-fatigue/research.md).
 

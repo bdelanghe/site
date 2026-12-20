@@ -27,6 +27,16 @@ test("private infrastructure shapes are flagged", () => {
   assert.deepEqual(kinds("10.0.0.1 and 100.200.1.1 are fine"), []);
 });
 
+test("Anthropic and OpenAI key shapes are flagged", () => {
+  const kinds = (s) => checkText(fm + s).map((n) => n.kind);
+  // Assembled at run time so no key-shaped literal sits in the repo for scanners to trip on.
+  const body = "x".repeat(24);
+  for (const prefix of ["ant-api03", "ant-admin01", "proj", "svcacct"]) {
+    assert.deepEqual(kinds(`key: ${["sk", prefix, body].join("-")}`), ["private"], prefix);
+  }
+  assert.deepEqual(kinds("a task-proj-plan is fine"), []);
+});
+
 test("local denylist terms are flagged, case-insensitively, comments ignored", () => {
   const n = checkText(fm + "the Secretname tool\n", ["# comment", "secretname", ""]);
   assert.deepEqual(n.map((x) => x.kind), ["denylist"]);

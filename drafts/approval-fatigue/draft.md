@@ -5,7 +5,7 @@ description: TODO(you): one line, 160 characters or fewer
 tags: [capability-security, agent-infra, provenance]
 target: dev
 ---
-TODO(you): Open with the moment. What were you doing when you signed the eleven? (research.md F9)
+TODO(you): Open with the moment. What were you doing when you stopped reviewing what you signed? (private facts, F9)
 
 ## TODO(you): heading for "a yes in chat is not an approval"
 
@@ -13,7 +13,7 @@ TODO(you): Why did you stop trusting chat approvals? What does a yes prove, and 
 
 ## TODO(you): heading for the fatigue
 
-TODO(you): What did twenty signatures in a day feel like? When did you notice you weren't reviewing anymore? (F2, F3)
+TODO(you): What did a day of signing feel like? When did you notice you weren't reviewing anymore? (F2, F3)
 
 TODO(you): What does a passkey prove, and what doesn't it prove? (WebAuthn UP vs UV in research.md)
 

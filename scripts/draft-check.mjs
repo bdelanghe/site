@@ -33,6 +33,7 @@ export const PRIVATE_PATTERNS = [
   { re: /~\/\.(?:local|config|ssh)\b/, why: "a path into a private dotfile directory" },
   { re: /\bop:\/\/[^\s)]+/, why: "a password-manager secret reference" },
   { re: /\b(?:ghp|gho|github_pat|sk-ant|sk)_[A-Za-z0-9_-]{16,}/, why: "something shaped like an API token" },
+  { re: /\bsk-(?:ant-(?:api|admin)\d{2}|proj|svcacct)-[A-Za-z0-9_-]{16,}/, why: "something shaped like an Anthropic or OpenAI API key" },
 ];
 
 const PROMPT = /TODO\(you\):/;
