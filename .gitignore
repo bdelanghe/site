@@ -14,3 +14,6 @@ copy-review.md
 
 prose-corpus.json
 doc-corpus.json
+
+# pangram-check result cache
+.cache/
