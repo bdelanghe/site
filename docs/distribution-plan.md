@@ -93,7 +93,7 @@ Nothing in this repo posts anywhere or creates an account. Everything under "by 
 
 1. Merge, and the post is live on the site. Check the page.
 2. The same day: LinkedIn, Bluesky and Mastodon (your words, canonical link).
-3. Within a day or two: dev.to and Hashnode drafts. Review and publish them. Add their URLs to `syndication:`.
+3. Within a day or two: the dev.to draft, and `hashnode.md` to paste into Hashnode (the free plan has no API route). Review and publish them. Add their URLs to `syndication:`.
 4. Hacker News, and Lobsters if you choose, on a weekday morning. Once each, no reposting.
 5. NixOS Discourse or This Week in Rust only when the topic fits.
 
