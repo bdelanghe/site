@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// draft-check — margin notes on a draft, never edits to it (docs/writing-workflow.md).
+// draft-check — margin notes on a draft, never edits to it.
 //
-//   node scripts/draft-check.mjs drafts/<slug>/draft.md            notes, exit 0
-//   node scripts/draft-check.mjs drafts/<slug>/draft.md --links    also fetch every link
-//   node scripts/draft-check.mjs drafts/<slug>/draft.md --strict   exit 1 on any blocker
-//   node scripts/draft-check.mjs drafts/<slug>/research.md --links --no-frontmatter
+//   node scripts/draft-check.mjs <draft.md>            notes, exit 0
+//   node scripts/draft-check.mjs <draft.md> --links    also fetch every link
+//   node scripts/draft-check.mjs <draft.md> --strict   exit 1 on any blocker
+//   node scripts/draft-check.mjs <notes.md> --links --no-frontmatter
 //
 // The writing is the author's. This script reads the draft and prints notes in the
 // form `file:line  [kind] note`, for the author to accept or reject. It never writes

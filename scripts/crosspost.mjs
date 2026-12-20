@@ -15,7 +15,7 @@
 //                  set to the site
 //
 // It makes no network call and needs no key. Sending is a separate, later step that
-// needs the author's own API keys (docs/distribution-plan.md); the body text is the
+// needs the author's own API keys and is not implemented here; the body text is the
 // author's post unchanged, plus one "Originally published at" line.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -81,7 +81,7 @@ async function main() {
   console.log(`canonical: ${p.canonical}`);
   console.log(`wrote ${join(out, "devto.json")} (dev.to draft, tags: ${p.devto.article.tags.join(", ") || "none"})`);
   console.log(`wrote ${join(out, "hashnode.json")} (Hashnode createDraft; fill in the publication id)`);
-  console.log("Nothing was sent. Sending needs your dev.to and Hashnode keys: docs/distribution-plan.md.");
+  console.log("Nothing was sent. Sending needs your own dev.to and Hashnode keys.");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
