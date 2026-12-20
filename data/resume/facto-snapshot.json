@@ -1,5 +1,5 @@
 {
-  "sha256": "4b16404ec9e0baccdc6a09e5f1648e6eb81c308cbfb18a5980ed7bcb71951e05",
+  "sha256": "61369b44ae277f96129a26ec320bde3ae38da81d34083a2883982917739368a0",
   "graph": "copy",
   "page": "robertdelanghe.dev/resume",
   "vertices": [
@@ -52,6 +52,57 @@
         "ord": 1,
         "url": "https://www.linkedin.com/in/rdelanghe/",
         "username": "rdelanghe"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/exp.aura.what",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/exp.aura.what",
+        "key": "exp.aura.what",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 50,
+        "page": "robertdelanghe.dev",
+        "value": "The team owns the company's website and business-operations systems on a Ruby backend, spanning fulfillment, accounting, and third-party integrations. I build the automation on AWS (ECS, RDS, S3, CloudFront) and the contract-and-validation layer behind inventory-purchasing."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/exp.empathic.what",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/exp.empathic.what",
+        "key": "exp.empathic.what",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 49,
+        "page": "robertdelanghe.dev",
+        "value": "Infrastructure for operating software that changes behavior after it ships. Agent sandboxing enforced by the operating system, and the tooling teams need to run low-trust code with confidence."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/hero.headline",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/hero.headline",
+        "key": "hero.headline",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 31,
+        "page": "robertdelanghe.dev",
+        "value": "I make software safe to run when you can't fully trust what it will do."
       }
     },
     {
@@ -952,6 +1003,11 @@
       "https://idem.is/person/robertdelanghe.dev"
     ],
     [
+      "https://idem.is/copy/robertdelanghe.dev/resume/basics.headline",
+      "derivedFrom",
+      "https://idem.is/copy/robertdelanghe.dev/hero.headline"
+    ],
+    [
       "https://idem.is/copy/robertdelanghe.dev/resume/basics.label",
       "about",
       "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08"
@@ -1007,6 +1063,11 @@
       "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08"
     ],
     [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[0].summary",
+      "derivedFrom",
+      "https://idem.is/copy/robertdelanghe.dev/exp.empathic.what"
+    ],
+    [
       "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[0]",
       "about",
       "https://idem.is/person/robertdelanghe.dev"
@@ -1060,6 +1121,11 @@
       "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
       "about",
       "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
+      "derivedFrom",
+      "https://idem.is/copy/robertdelanghe.dev/exp.aura.what"
     ],
     [
       "https://idem.is/copy/robertdelanghe.dev/resume/work[2].highlights[0]",

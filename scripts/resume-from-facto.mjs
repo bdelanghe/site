@@ -34,7 +34,7 @@ const SNAPSHOT_PROPS = [
   "ord", "jsonKeyOrder", "canonical", "version", "schemaUrl",
   "page", "kind", "field", "lang", "value", "authorKind", "signedBy", "signedAt", "sigRef", "replacesSha256",
 ];
-const EDGE_LABELS =["about", "partOf", "relatedTo", "alsoKnownAs"];
+const EDGE_LABELS = ["about", "partOf", "relatedTo", "alsoKnownAs", "derivedFrom"];
 const WORK_ORDER =["name", "position", "location", "url", "startDate", "endDate", "summary", "keywords", "highlights"];
 
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
@@ -72,6 +72,13 @@ export async function exportSnapshot(base) {
       rows.push(...q.rows.map((r) => ({ ...r, l: label })));
       if (q.rows.length < 50) break;
     }
+  }
+  // A résumé slot derivedFrom another page's CopyString (one meaning, one string, signed once)
+  // renders that string once it is signed, so the snapshot carries the source string too.
+  const copyByIri = new Map(vertices.filter((v) => v.labels.includes("CopyString")).map((v) => [v.props.iri, v]));
+  for (const r of rows) {
+    const src = copyByIri.get(r.d);
+    if (r.l === "derivedFrom" && iris.has(r.s) && src && !iris.has(r.d)) { keep.push(src); iris.add(r.d); }
   }
   const edges = rows.filter((r) => iris.has(r.s) && iris.has(r.d)).map((r) => [r.s, r.l, r.d])
     .sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
@@ -116,8 +123,11 @@ export function render(snapshot, legacy) {
     // A person-owned slot is one that is about no other owner.
     .filter((v) => !has(owner, "Person") || out(v.iri, "about").every((o) => has(o, "Person")))
     .sort((a, b) => a.props.ord - b.props.ord);
-  // One string: Bobby's signed words, else the withheld legacy text (hash-checked).
+  // One string: Bobby's signed words (on the slot, or on the string it is derivedFrom),
+  // else the withheld legacy text (hash-checked).
   const text = (slot, legacyPath, withholdAs) => {
+    const source = out(slot.iri, "derivedFrom").find((v) => v && has(v, "CopyString"));
+    if (source && signed(source.props)) return source.props.value;
     if (signed(slot.props)) return slot.props.value;
     withheld.add(withholdAs);
     const prev = at(legacy, legacyPath);

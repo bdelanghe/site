@@ -44,6 +44,27 @@ test("an added highlight does not survive generation", () => {
   assert.equal(text, committed);
 });
 
+test("a slot derivedFrom a home string renders that string once Bobby signs it", () => {
+  const signed = structuredClone(snapshot);
+  const slotIri = "https://idem.is/copy/robertdelanghe.dev/resume/basics.headline";
+  const source = signed.edges
+    .filter(([s, l]) => s === slotIri && l === "derivedFrom")
+    .map(([, , d]) => signed.vertices.find((v) => v.iri === d && v.labels.includes("CopyString")))
+    .find(Boolean);
+  assert.ok(source, "basics.headline is derivedFrom a CopyString carried in the snapshot");
+  Object.assign(source.props, { authorKind: "bobby", signedBy: "test", sigRef: "test", value: "SIGNED ONCE" });
+  const { resume, withheld, errors } = render(signed, clone());
+  assert.deepEqual(errors, []);
+  assert.equal(resume.basics.headline, "SIGNED ONCE");
+  assert.ok(!withheld.includes("basics.headline"));
+});
+
+test("an unsigned derivedFrom source keeps the slot withheld", () => {
+  const { resume, withheld } = render(snapshot, clone());
+  assert.ok(withheld.includes("basics.headline"));
+  assert.equal(resume.basics.headline, clone().basics.headline);
+});
+
 test("a snapshot slot signed by Bobby renders its value and leaves the withheld set", () => {
   const signed = structuredClone(snapshot);
   const slot = signed.vertices.find((v) => v.iri.endsWith("/resume/basics.summary"));
