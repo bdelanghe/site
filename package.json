@@ -46,6 +46,8 @@
     "check:freshness": "node scripts/freshness-gate.mjs",
     "test:freshness": "node --test scripts/freshness-gate.test.mjs",
     "test:posts": "node --test posts.test.mjs",
+    "check:derivation": "node scripts/derivation-check.mjs styles.css dist",
+    "test:derivation": "node --test scripts/derivation-check.test.mjs",
     "digest:outside-contact": "node scripts/outside-contact-digest.mjs",
     "test:outside-contact": "node --test scripts/outside-contact-digest.test.mjs",
     "test:websub": "node --test scripts/websub-ping.test.mjs",
