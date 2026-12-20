@@ -16,13 +16,13 @@
 //                  the canonical URL (originalArticleURL) in the post settings.
 //   hashnode.json  FALLBACK, needs Hashnode Pro: a GraphQL createDraft body. Send it with a
 //                  PAT, in the author's own signed-in shell only:
-//                    op read op://Personal/hashnode-api/credential
-//                  (agent service accounts cannot read the Personal vault). The same fields
+//                    op read op://Fleet/hashnode-api/credential
+//                  The same fields
 //                  (title, subtitle, contentMarkdown, originalArticleURL) are the input to
 //                  Hashnode's MCP server, also Pro; see docs/distribution-plan.md.
 //
 // It makes no network call and needs no key. Sending dev.to is a separate, later step that
-// needs op://Personal/devto-api/credential; the body text is the author's post unchanged,
+// needs op://Fleet/devto-api/credential; the body text is the author's post unchanged,
 // plus one "Originally published at" line.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";

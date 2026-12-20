@@ -76,9 +76,10 @@ Nothing in this repo posts anywhere or creates an account. Everything under "by 
 
 - **Audience:** developers who follow blogs on Hashnode; similar to dev.to.
 - **Topics:** 1, 2, 4, 5.
+- **Publication:** https://robertdelanghe.hashnode.dev (free plan, no custom domain; username bdelanghe).
 - **How:** a full-text cross-post with the canonical URL set to the site (`originalArticleURL`). Primary path, by hand: `npm run crosspost -- <slug>` writes `hashnode.md` (front matter plus body); paste the body into Hashnode's editor and set the canonical URL in the post settings.
 - **By hand:** the account and the paste; publishing stays your click on Hashnode.
-- **Fallbacks, each needs Hashnode Pro:** Hashnode's MCP server (OAuth, draft tools; declared for one seat only) and the GraphQL API with a PAT, `op://Personal/hashnode-api/credential`, using `hashnode.json` (needs a publication id). Agent service accounts cannot read the Personal vault, so the PAT only works in your own shell.
+- **Fallbacks, each needs Hashnode Pro:** Hashnode's MCP server (OAuth, draft tools; not declared on any seat; the seat would be personal-desktop, used only if Bobby later buys Pro) and the GraphQL API with a PAT, `op://Fleet/hashnode-api/credential`, using `hashnode.json` (needs a publication id). The Pro finding rests on Hashnode's marketing pages, not its API docs.
 
 ### Bluesky and Mastodon
 
@@ -104,8 +105,8 @@ Each of these is a grant only you can make. None is needed to write or publish o
 
 | Ask | Why | Scope | Undo |
 |---|---|---|---|
-| dev.to API key (`op://Personal/devto-api/credential`) | send `devto.json` as a dev.to draft | your dev.to account; the key can create and edit articles | revoke the key in dev.to settings |
-| Hashnode MCP sign-in (OAuth), needs Hashnode Pro | fallback only: create Hashnode drafts through the MCP server for one named seat. Your login and a separate WIDENS row | your Hashnode account, via the server's tools | revoke the app in Hashnode account settings |
+| dev.to API key (`op://Fleet/devto-api/credential`) | send `devto.json` as a dev.to draft | your dev.to account; the key can create and edit articles | revoke the key in dev.to settings |
+| Hashnode MCP sign-in (OAuth), needs Hashnode Pro | not declared now. Only if Bobby later buys Pro: create Hashnode drafts through the MCP server on personal-desktop; declaration and OAuth sign-in are one sign row | your Hashnode account, via the server's tools | revoke the app in Hashnode account settings |
 | Bluesky app password (optional) | post a note you wrote | app passwords can't change account settings | delete the app password |
 | Mastodon token, `write:statuses` (optional) | post a note you wrote | posting only | revoke the application |
 | Lobsters invite | submitting to Lobsters | — | — |
