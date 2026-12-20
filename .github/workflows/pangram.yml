@@ -1,23 +1,20 @@
 name: pangram
 
 # No agent-written text goes public under Bobby's name unless Pangram (the
-# AI-text detector) has scanned it and passed it. This job scans every post and
-# ready draft a PR changes. It FAILS CLOSED: no key, an API error (including no
-# credits), a timeout, a result with no score, any segment classed AI, or a
-# per-run ($1) or per-month ($5) spend-cap breach all fail the job. There is no
-# skip. See docs/pangram-gate.md.
-#
-# Sends post prose to Pangram (an outside service), with public_dashboard_link
-# false. The key is never a repo secret: the job runs on the phobos self-hosted
-# runner labelled `pangram`, and `pangram-api-key` on that runner's PATH prints
-# op://Fleet/pangram-api/credential through the read-only Fleet service account.
-# Fork PRs never reach that runner; their job fails and asks for a same-repo branch.
+# AI-text detector) has scanned it and passed it. The scan runs locally in the
+# publish flow (npm run check:pangram -- <file>), which writes the verdict to
+# data/pangram-verdicts.json, keyed by the sha256 of the normalized prose, scores
+# only. This job holds no key, calls no outside service and needs no secret: it
+# checks that every changed post and ready draft has a passing verdict for its
+# exact current prose. It FAILS CLOSED: a missing verdict, prose edited after the
+# scan, or a failing verdict all fail the job. See docs/pangram-gate.md.
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - "posts/**"
       - "drafts/**"
+      - "data/pangram-verdicts.json"
       - "scripts/pangram-check.mjs"
       - ".github/workflows/pangram.yml"
 
@@ -25,55 +22,29 @@ permissions:
   contents: read
 
 jobs:
-  # Decides what needs scanning, on a hosted runner, so a PR that changes no post
-  # never waits on the self-hosted runner. A skipped scan means "nothing to scan".
-  scope:
+  pangram:
     runs-on: ubuntu-latest
-    outputs:
-      files: ${{ steps.diff.outputs.files }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - id: diff
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Verify recorded verdicts for changed posts and ready drafts
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -eu
           if [ -n "${BASE_SHA:-}" ]; then
             files=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- 'posts/*.md' 'drafts/*/draft.md' | tr '\n' ' ')
+            if [ -z "$files" ]; then
+              echo "No post or draft prose changed."
+              exit 0
+            fi
           else
-            files="all"
+            files=""
           fi
-          echo "files=${files% }" >> "$GITHUB_OUTPUT"
-          echo "To scan: ${files:-nothing}"
-
-  pangram:
-    needs: scope
-    if: needs.scope.outputs.files != ''
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON('["self-hosted","macOS","pangram"]') }}
-    steps:
-      - name: Refuse fork PRs
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
-        run: |
-          echo "::error::Fork PRs cannot be scanned (the key stays on phobos). Push the branch to bdelanghe/site to run the Pangram gate."
-          exit 1
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: "22"
-      - name: Scan changed posts and ready drafts
-        env:
-          FILES: ${{ needs.scope.outputs.files }}
-          PANGRAM_KEY_CMD: pangram-api-key
-        run: |
-          set -eu
-          # Kept outside the checkout so the cache and the monthly ledger survive runs.
-          export PANGRAM_CACHE="$HOME/.cache/pangram-site/results.json"
-          export PANGRAM_LEDGER="$HOME/.cache/pangram-site/ledger.json"
-          if [ "$FILES" = "all" ]; then FILES=""; fi
           # shellcheck disable=SC2086
-          node scripts/pangram-check.mjs $FILES
+          node scripts/pangram-check.mjs --verify $files

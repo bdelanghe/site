@@ -34,7 +34,8 @@ export const MODEL = "pangram-4";
 export const USD_PER_100_WORDS = 0.05;
 export const DEFAULT_MAX_SPEND = 1;
 export const DEFAULT_MAX_MONTH = 5;
-export const DEFAULT_CACHE = ".cache/pangram.json";
+/** The verdict record: committed, keyed by prose hash, scores only. Local scans write it; CI --verify reads it. */
+export const DEFAULT_CACHE = "data/pangram-verdicts.json";
 export const DEFAULT_LEDGER = ".cache/pangram-ledger.json";
 
 export const wordCount = (text) => (text.match(/\S+/g) ?? []).length;
@@ -210,7 +211,7 @@ export async function createGate({
       const result = await scan(prose, { key, ...scanOpts });
       const v = verdict(result, maxAi);
       // Keep only the score fields: the cache never holds the text.
-      if (v.share !== null) cache[h] = scores(result);
+      if (v.share !== null) cache[h] = { ...scores(result), model: MODEL, checked: now().toISOString().slice(0, 10) };
       return { ...v, ...(v.share !== null ? scores(result) : {}), key: h, cached: false, cost: price };
     },
     async save() {
@@ -303,6 +304,36 @@ const readStdin = async () => {
   return s;
 };
 
+/**
+ * `--verify`: no key, no network. Every planned file's prose must already have a passing verdict
+ * in the committed verdict record (PANGRAM_CACHE, default data/pangram-verdicts.json), written by a
+ * local scan. CI runs this, so the key never leaves the machine that scans.
+ */
+async function verifyMode(root, plan, env, failed, total) {
+  let maxAi;
+  try {
+    maxAi = numberEnv(env, "PANGRAM_MAX_AI", DEFAULT_MAX_AI, 1);
+  } catch (e) {
+    console.error(`pangram-check: ${e.message}`);
+    return 2;
+  }
+  const record = await readJson(resolve(root, env.PANGRAM_CACHE ?? DEFAULT_CACHE));
+  for (const { t, src, fm } of plan) {
+    const { prose } = await proseFor(root, t, src, fm);
+    const entry = prose ? record[hashText(prose)] : null;
+    if (!entry) {
+      console.error(`FAIL ${t}: no Pangram verdict for this exact prose; scan it locally (npm run check:pangram -- ${t}) and commit ${env.PANGRAM_CACHE ?? DEFAULT_CACHE}`);
+      failed++;
+      continue;
+    }
+    const v = verdict(entry, maxAi);
+    console.log(`${v.ok ? "ok  " : "FAIL"} ${t}: ${v.reason} (recorded verdict${entry.checked ? ` of ${entry.checked}` : ""})`);
+    if (!v.ok) failed++;
+  }
+  if (failed) console.error(`pangram-check: ${failed} of ${total} failed verification`);
+  return failed ? 1 : 0;
+}
+
 export async function main(argv = process.argv.slice(2), env = process.env, opts = {}) {
   if (argv.includes("--text-file")) return textFileMode(argv, env, opts);
   const list = argv.includes("--list");
@@ -331,6 +362,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, opts
     console.log("pangram-check: no posts or ready drafts to scan");
     return failed ? 1 : 0;
   }
+  if (argv.includes("--verify")) return verifyMode(root, plan, env, failed, targets.length);
   let maxAi, maxSpend, maxMonth;
   try {
     maxAi = numberEnv(env, "PANGRAM_MAX_AI", DEFAULT_MAX_AI, 1);

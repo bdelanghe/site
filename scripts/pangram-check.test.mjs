@@ -275,3 +275,25 @@ test("importing the module starts no scan", async () => {
   const mod = await import("./pangram-check.mjs?side-effect-check");
   assert.equal(typeof mod.checkText, "function");
 });
+
+test("--verify needs no key: passes on a recorded pass, fails on missing, failing or stale verdicts", async () => {
+  const root = await fixture();
+  const e = env(root);
+  // A local scan records the verdict.
+  assert.equal(await main(["posts/a.md"], e, { root, scan: { ...stub([done(0, 0)]), sleep: noSleep } }), 0);
+  const rec = JSON.parse(await readFile(e.PANGRAM_CACHE, "utf8"));
+  const [entry] = Object.values(rec);
+  assert.equal(entry.model, "pangram-4");
+  assert.match(entry.checked, /^\d{4}-\d{2}-\d{2}$/);
+  const ci = { PANGRAM_CACHE: e.PANGRAM_CACHE, PANGRAM_KEY_CMD: "" };
+  const noNet = { resolveKey: () => assert.fail("verify must not look for a key"), scan: { fetchImpl: () => assert.fail("verify must not call Pangram") } };
+  assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 0);
+  // Never scanned: fails.
+  assert.equal(await main(["--verify", "drafts/d2/draft.md"], ci, { root, ...noNet }), 1);
+  // Prose edited after the scan: the hash no longer matches, so it fails.
+  await writeFile(join(root, "posts", "a.md"), "---\ntitle: A\n---\nBody of a, edited after the scan.\n");
+  assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1);
+  // A recorded failing verdict fails.
+  await writeFile(e.PANGRAM_CACHE, JSON.stringify({ [hashText("Body of a, edited after the scan.")]: { fraction_ai: 0.01, fraction_ai_assisted: 0, num_ai_segments: 1 } }));
+  assert.equal(await main(["--verify", "posts/a.md"], ci, { root, ...noNet }), 1);
+});

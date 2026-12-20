@@ -58,8 +58,9 @@ A text passes only when both hold:
 - **Per-month cap** `PANGRAM_MAX_MONTH`, default **$5**, from a ledger keyed
   `YYYY-MM`. Spend is booked before the call, since a failed task may still bill.
 - Either cap stops the scan before the request is sent, and the file fails.
-- CI keeps the cache and ledger in `$HOME/.cache/pangram-site/` on the runner so
-  they survive checkouts. Locally they default to `.cache/` (gitignored).
+- The cache is the committed verdict record `data/pangram-verdicts.json`
+  (`PANGRAM_CACHE`); each entry also carries `model` and `checked` (date). The
+  spend ledger stays local in `.cache/pangram-ledger.json` (gitignored).
 
 ## Key
 
@@ -69,13 +70,22 @@ like `planar-claude-token`, that reads `op://Fleet/pangram-api/credential` throu
 the read-only Fleet service account and writes only to stdout. The script never
 prints the key.
 
-CI runs on the phobos self-hosted runner labelled `pangram`, where the wrapper is
-on `PATH`. A hosted `scope` job runs first and lists the changed posts and drafts.
-The `pangram` scan job runs only when that list is non-empty, so a PR that
-changes no prose never waits on phobos. A skipped job counts as passed, so the
-ruleset must require **both** `scope` and `pangram`. If only `pangram` were
-required, a failed `scope` would skip the scan and let the PR through. Fork PRs never reach that runner. Their job fails and asks for a
-same-repo branch.
+## Local scan, CI verify
+
+This repo is public, so CI holds no key: no repo secret and no self-hosted
+runner. The scan runs locally in the publish flow:
+
+1. `npm run check:pangram -- posts/<slug>.md` scans the prose and writes its
+   verdict to `data/pangram-verdicts.json`.
+2. Commit that file with the post.
+3. CI (`pangram.yml`, hosted `ubuntu-latest`) runs `--verify` on every changed
+   post and ready draft. `--verify` needs no key and makes no network call. It
+   fails when a file has no verdict for its exact current prose (never scanned,
+   or edited after the scan) or when the recorded verdict fails the pass rule.
+
+Known limit: anyone with push access could hand-write a passing entry. Review
+diffs to `data/pangram-verdicts.json` like code; anyone with the key can re-scan
+a post (delete its entry, run step 1) to audit it.
 
 ## Fail-closed behaviour
 
@@ -134,7 +144,7 @@ surface where possible.
 
 | Outlet | Gate point | Status |
 | --- | --- | --- |
-| robertdelanghe.dev `posts/*.md` | CI job `pangram` on PRs touching `posts/**` | This PR |
+| robertdelanghe.dev `posts/*.md` | Local scan before commit; CI job `pangram` verifies the recorded verdict | This PR |
 | `drafts/<slug>/draft.md` | Same job, once `status: ready` | This PR |
 | dev.to / Hashnode copies | Crosspost step calls `checkText` on the payload before any POST or paste | Follow-up |
 | bounded-systems/site microcopy | Signing flow calls `checkText` | copy-signing-audit |
