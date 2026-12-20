@@ -164,6 +164,17 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
 const projects = canonical.projects ?? [];
+// Résumé prose is withheld until Bobby's own words exist: /resume, /resume.md,
+// /resume.json and /resume.pdf (printed from /resume) render facts only. Names, orgs,
+// positions, dates, places, links, education and keyword lists stay. The prose fields
+// stay in data/profile.json; set this to false to render them again.
+const RESUME_WITHHOLD_PROSE = true;
+const RESUME_PROSE = { basics: ["headline", "summary"], work: ["summary", "highlights"], projects: ["description"] };
+const withhold = (o, keys) =>
+  RESUME_WITHHOLD_PROSE ? Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k))) : o;
+const rBasics = withhold(basics, RESUME_PROSE.basics);
+const rWork = work.map((w) => withhold(w, RESUME_PROSE.work));
+const rProjectList = projects.map((p) => withhold(p, RESUME_PROSE.projects));
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
@@ -411,9 +422,9 @@ const socialHtml = listed.map((s) => `<a rel="me" href="${esc(s.url)}">${esc(s.n
 // Dates and role names attach through the schema.org ROLE pattern: a Role node
 // carries the dates and repeats the property that points at the real value, so
 // `worksFor` still resolves to an Organization for a consumer that ignores Role.
-const jsonLd = `<script type="application/ld+json">${JSON.stringify({
+const personLd = (description) => `<script type="application/ld+json">${JSON.stringify({
   "@context": "https://schema.org", "@type": "Person",
-  name, url: SITE, jobTitle: role, description: headline,
+  name, url: SITE, jobTitle: role, description,
   email: email ? `mailto:${email}` : undefined,
   address: basics.location
     ? {
@@ -465,6 +476,7 @@ const jsonLd = `<script type="application/ld+json">${JSON.stringify({
   })),
   sameAs: social.map((s) => s.url),
 }).replace(/</g, "\\u003c")}</script>`;
+const jsonLd = personLd(headline);
 
 // generic: link a name to its url if present (work orgs, education institutions, projects)
 const linkName = (nm, url) => (url ? `<a href="${esc(url)}">${esc(nm)}</a>` : esc(nm));
@@ -932,7 +944,7 @@ const rLinks = [...listed.map((s) => ({ label: s.network, href: s.url })), rEmai
 const rLocation = basics.location?.city
   ? [basics.location.city, basics.location.region].filter(Boolean).join(", ")
   : "";
-const rExp = work.map((w) => `
+const rExp = rWork.map((w) => `
       <section class="r-job">
         <p class="r-job__head"><span class="r-job__org">${linkName(w.name, w.url)}</span> <span class="r-job__when">${esc(fmtRange(w.startDate, w.endDate))}</span></p>
         <p class="r-job__role">${esc([w.position, w.location].filter(Boolean).join(" · "))}</p>
@@ -942,7 +954,7 @@ const rExp = work.map((w) => `
 // Projects bind into one system: render a single block per entity (the umbrella) instead
 // of repeating "Creator · Bounded Systems" on every repo. Each repo is a dated bullet.
 const projByEntity = [];
-for (const p of projects) {
+for (const p of rProjectList) {
   const k = p.entity || p.name;
   let g = projByEntity.find((x) => x.entity === k);
   if (!g) { g = { entity: k, items: [] }; projByEntity.push(g); }
@@ -992,7 +1004,9 @@ const resumeDoc = {
   // Drop the plaintext email from the published JSON — it's a stable, machine-readable
   // URL, i.e. prime scrape bait. The address still reaches humans on the rendered page
   // (a plain mailto link). email is optional in JSON Resume, so this stays valid.
-  basics: (({ email: _drop, ...rest }) => rest)(canonical.basics ?? {}),
+  basics: (({ email: _drop, ...rest }) => rest)(rBasics),
+  work: rWork,
+  projects: rProjectList,
   // Drop the internal worklog pointer — it references the private evidence base
   // (bdelanghe/worklog) and must never reach the public /resume.json. Kept in the
   // canonical doc for authoring; stripped here at the publish boundary.
@@ -1015,7 +1029,7 @@ const resumeHtml = `<!doctype html>
 <head>
 ${head({ title: `${name} — ${copy("head.resume.label")}`, description: `${copy("head.resume.label")} — ${name}, ${role}.`, path: "/resume", appCss: false, mdAlt: "/resume.md" })}
 <link rel="alternate" type="application/json" href="/resume.json" title="JSON Résumé (machine-readable)">
-${jsonLd}
+${personLd(rBasics.headline ?? role)}
 <style>
   @page { margin: 14mm; }
   * { box-sizing: border-box; }
@@ -1049,13 +1063,13 @@ ${jsonLd}
   <article class="doc">
   <header>
     <h1>${esc(name)}</h1>
-    <p class="r-title">${esc(role)}${headline ? ` · ${esc(headline)}` : ""}</p>
+    <p class="r-title">${esc(role)}${rBasics.headline ? ` · ${esc(rBasics.headline)}` : ""}</p>
     <p class="r-contact">${rLocation ? esc(rLocation) + " · " : ""}${rLinks}</p>
     <a class="r-print" href="/">&larr;&nbsp;${copy("nav.home")}</a>
     <a class="r-print" href="/resume.pdf" download="${name.split(" ").join("-")}-Resume.pdf">${copy("resume.download")}&nbsp;&darr;</a>
     ${googleDocsUrl ? `<a class="r-print" href="${esc(googleDocsUrl)}" target="_blank" rel="noopener">${copy("resume.comment")}</a>` : ""}
   </header>
-  <p class="r-summary">${esc(summary)}</p>
+  ${rBasics.summary ? `<p class="r-summary">${esc(rBasics.summary)}</p>` : ""}
   ${rSkills ? `<h2>${copy("resume.section.skills")}</h2>${rSkills}` : ""}
   <h2>${copy("resume.section.experience")}</h2>${rExp}
   ${projects.length ? `<h2>${copy("resume.section.projects")}</h2>${rProjects}` : ""}
@@ -1383,14 +1397,12 @@ const rLinksMd = listed.map((sp) => mdLink(sp.network, sp.url)).join(" · ");
 const rContactMd = [rLocation, rLinksMd, mailMd].filter(Boolean).join(" · ");
 const resumeMd = `# ${name}
 
-${role}${headline ? ` · ${headline.replace(/\.$/, "")}` : ""}
+${role}${rBasics.headline ? ` · ${rBasics.headline.replace(/\.$/, "")}` : ""}
 
 ${rContactMd}
-
-${summary}
-${skills.length ? `\n## ${copy("resume.section.skills")}\n${skills.map((g) => g.keywords?.length ? `- **${g.name}**: ${g.keywords.join(", ")}` : `- ${g.name}`).join("\n")}\n` : ""}
+${rBasics.summary ? `\n${rBasics.summary}\n` : ""}${skills.length ? `\n## ${copy("resume.section.skills")}\n${skills.map((g) => g.keywords?.length ? `- **${g.name}**: ${g.keywords.join(", ")}` : `- ${g.name}`).join("\n")}\n` : ""}
 ## ${copy("resume.section.experience")}
-${work.map((w) => `### ${w.name}${w.position ? ` — ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.location ? `\n${w.location}` : ""}${w.summary ? `\n\n${w.summary}` : ""}${(w.highlights?.length ? w.highlights : []).map((b) => `\n- ${b}`).join("")}`).join("\n\n")}
+${rWork.map((w) => `### ${w.name}${w.position ? ` — ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.location ? `\n${w.location}` : ""}${w.summary ? `\n\n${w.summary}` : ""}${(w.highlights?.length ? w.highlights : []).map((b) => `\n- ${b}`).join("")}`).join("\n\n")}
 ${projects.length ? `\n## ${copy("resume.section.projects")}\n${projByEntity.map(({ entity, items }) => {
   const roles = [...new Set(items.flatMap((p) => p.roles ?? []))].join(" · ");
   const starts = items.map((p) => p.startDate).filter(Boolean).sort();
