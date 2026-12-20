@@ -2,7 +2,29 @@
 // for an unpublished post must not ship, or it names the post in the signed site.sha256.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPublished, publishedCards } from "./posts.mjs";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { isPublished, publishedCards, publishedPostStems } from "./posts.mjs";
+
+test("publishedPostStems: lists only dev or untargeted posts, so cards.yml skips drafts", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "posts-"));
+  try {
+    const fm = (t) => `---\ntitle: T\ndate: 2026-01-01\n${t ? `target: ${t}\n` : ""}---\nbody\n`;
+    await writeFile(join(dir, "live.md"), fm("dev"));
+    await writeFile(join(dir, "plain.md"), fm());
+    await writeFile(join(dir, "gone.md"), fm("draft"));
+    await writeFile(join(dir, "other.md"), fm("bounded-tools"));
+    await writeFile(join(dir, "notes.txt"), "not a post");
+    assert.deepEqual(await publishedPostStems(dir), ["live", "plain"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("publishedPostStems: a missing directory lists nothing", async () => {
+  assert.deepEqual(await publishedPostStems(join(tmpdir(), "no-such-posts-dir-359")), []);
+});
 
 const post = (slug, target) => ({ slug, meta: target === undefined ? {} : { target } });
 
