@@ -7,7 +7,7 @@ name: pangram
 # only. This job holds no key, calls no outside service and needs no secret: it
 # checks that every changed post and ready draft has a passing verdict for its
 # exact current prose. It FAILS CLOSED: a missing verdict, prose edited after the
-# scan, or a failing verdict all fail the job. See docs/pangram-gate.md.
+# scan, or a failing verdict all fail the job.
 on:
   workflow_dispatch:
   pull_request:

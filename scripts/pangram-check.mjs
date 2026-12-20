@@ -15,7 +15,7 @@
 //
 // Fails closed. A missing key, an HTTP error, a timeout, a STAGE_FAILED task, a result
 // without the score fields, a score over the threshold, or a spend cap hit all exit non-zero.
-// Nothing here ever treats "could not scan" as "passed". See docs/pangram-gate.md.
+// Nothing here ever treats "could not scan" as "passed".
 //
 // Library use (the microcopy signing flow calls this):
 //   import { checkText, createGate } from "./pangram-check.mjs";
