@@ -10,6 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withheldKeys, withhold } from "./scripts/resume-withhold.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (f, d) => { const i = process.argv.indexOf(f); return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -22,7 +23,9 @@ const org = sval(strings.name) || "Robert DeLanghe";
 
 // Identity for the byline / home card. JSON Resume nests these under basics; fall
 // back to the flat shape so an older profile.json still renders a name, not "undefined".
-const basics = profile.basics ?? profile;
+// Withheld prose (meta.withheld.fields, else the default list) never reaches the card:
+// the home card shows name and role only until Bobby's own headline exists.
+const basics = withhold(profile.basics ?? profile, withheldKeys(profile).basics);
 const personName = basics.name || "Robert DeLanghe";
 
 // --home renders the personal site card (foregrounds the person, not the org) used
@@ -59,7 +62,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     <circle cx="80" cy="92" r="4.5" fill="${C.statusWarning}" stroke="none"/></svg>
 ${home ? `  <div class="eyebrow">robertdelanghe.dev</div>
   <div><h1>${esc(personName)}</h1>${basics.label ? `<div class="role">${esc(basics.label)}</div>` : ""}</div>
-  <div class="foot">${esc(basics.headline || "")}</div>`
+  ${basics.headline ? `<div class="foot">${esc(basics.headline)}</div>` : "<div></div>"}`
        : `  <div class="eyebrow">${esc(org)}</div>
   <h1>${esc(title)}</h1>
   <div class="foot"><b>${esc(personName)}</b> &middot; robertdelanghe.dev</div>`}
