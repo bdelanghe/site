@@ -16,6 +16,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const readJson = async (p) => JSON.parse(await readFile(join(root, p), "utf8"));
@@ -52,6 +53,16 @@ function buildCatalog(profile, site, highlightCopy, copy) {
   put("hero.summary", "body", basics.summary);
   if (profile.banner?.tagline) put("banner.tagline", "tagline", profile.banner.tagline);
 
+  // Identity runs the page shows verbatim: the name, the role (masthead, <title>, meta
+  // description), the city line, and the contact address and profile networks. Labels,
+  // not prose, so `label` keeps them out of the prose checks.
+  put("hero.name", "label", basics.name);
+  put("hero.label", "label", basics.label);
+  put("hero.location", "label", [basics.location?.city, basics.location?.region].filter(Boolean).join(", "));
+  put("contact.email", "label", basics.email);
+  for (const p of basics.profiles || []) put(`profile.${slug(p.network)}`, "label", p.network);
+  for (const l of profile.links || []) put(`link.${slug(l.label)}`, "label", l.label);
+
   // The Currently rows. (CONTACT is the canonical email, not authored copy, so it has
   // no symbol.) `seeking.*` retired with the job search — see presentation.schema.json.
   if (profile.now?.role) put("now.role", "body", profile.now.role);
@@ -61,6 +72,7 @@ function buildCatalog(profile, site, highlightCopy, copy) {
   // a figure in any of the four answers is a `claim` and must ground.
   (profile.caseStudies || []).forEach((c) => {
     const k = slug(c.name);
+    put(`case.${k}.name`, "label", c.name);
     put(`case.${k}.kicker`, claimOrBody(c.kicker || ""), c.kicker);
     for (const f of ["problem", "intervention", "evidence", "role"])
       put(`case.${k}.${f}`, claimOrBody(c[f] || ""), c[f]);
@@ -70,8 +82,19 @@ function buildCatalog(profile, site, highlightCopy, copy) {
   // `claim`s so string-audit checks them against the grounding registry.
   for (const w of profile.work || []) {
     const s = slug(w.name);
+    put(`exp.${s}.name`, "label", w.name);
+    put(`exp.${s}.position`, "label", w.position);
+    put(`exp.${s}.when`, "label", fmtRange(w.startDate, w.endDate));
     put(`exp.${s}.what`, claimOrBody(w.summary), w.summary);
     (w.highlights || []).forEach((b, i) => put(`exp.${s}.b${i}`, claimOrBody(b), b));
+  }
+
+  // Education: the institution, the degree line and the dates, as the timeline shows them.
+  for (const e of profile.education || []) {
+    const s = slug(e.institution);
+    put(`edu.${s}.institution`, "label", e.institution);
+    put(`edu.${s}.degree`, "label", [e.studyType, e.area].filter(Boolean).join(", "));
+    put(`edu.${s}.when`, "label", fmtRange(e.startDate, e.endDate));
   }
 
   // Projects: the proof copy now lives here — keep it audited too.
@@ -113,11 +136,20 @@ async function main() {
   // merge it in so every shipped string stays audited — one bar, everywhere copy ships.
   const profile = { ...canonical, ...presentation };
   const catalog = buildCatalog(profile, site, highlightCopy, copy);
+  const out = join(root, "data", "audit", "catalog.json");
+  const text = JSON.stringify(catalog, null, 2) + "\n";
+  // --check (CI): the committed catalog must be exactly what the contracts give now.
+  if (process.argv.includes("--check")) {
+    const have = await readFile(out, "utf8").catch(() => "");
+    if (have !== text) {
+      console.error("✗ audit-catalog --check: data/audit/catalog.json is stale; run `node audit-catalog.mjs` and commit it.");
+      process.exit(1);
+    }
+    console.log(`✓ audit-catalog --check: data/audit/catalog.json matches the contracts (${Object.keys(catalog).length} symbols)`);
+    return;
+  }
   await mkdir(join(root, "data", "audit"), { recursive: true });
-  await writeFile(
-    join(root, "data", "audit", "catalog.json"),
-    JSON.stringify(catalog, null, 2) + "\n",
-  );
+  await writeFile(out, text);
 
   const types = Object.values(catalog).reduce((m, s) => ((m[s.type] = (m[s.type] || 0) + 1), m), {});
   const summary = Object.entries(types).map(([t, n]) => `${n} ${t}`).join(" · ");

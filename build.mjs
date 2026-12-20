@@ -9,8 +9,9 @@ import { validateSchema } from "./vendor/conformance-kit/lib/schema-validate.mjs
 import { reprDigest, securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
 import { buildConformanceReport, renderConformanceReport } from "./vendor/conformance-kit/gates/conformance-report.mjs";
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
-import { loadPosts } from "./posts.mjs";
+import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
+import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
@@ -190,18 +191,7 @@ const cityLine = [basics.location?.city, basics.location?.region].filter(Boolean
 // the canonical projects[] — one source for prx/guest-room/… instead of a duplicate list.
 const proof = projects.map((p) => ({ label: p.name, href: p.url }));
 
-// JSON Resume dates are ISO (YYYY or YYYY-MM); render them the way the human page reads.
-// "2025" → "2025"; "2023-10" → "Oct 2023". fmtRange: "Oct 2023 – present" (no endDate),
-// "Sep 2009 – Dec 2012".
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const fmtDate = (iso) => {
-  if (!iso) return "";
-  const m = String(iso).match(/^(\d{4})(?:-(\d{2}))?/);
-  if (!m) return String(iso);
-  return m[2] ? `${MONTHS[+m[2] - 1]} ${m[1]}` : m[1];
-};
-const fmtRange = (start, end) =>
-  start ? `${fmtDate(start)} – ${end ? fmtDate(end) : "present"}` : (end ? fmtDate(end) : "");
+// fmtDate / fmtRange (scripts/fmt-date.mjs) render JSON Resume's ISO dates as the page reads.
 
 // Canonical token bag: brand content strings + profile slugs. Posts transclude
 // facts from this ({{thesis}}, {{proof.prx}}, {{email}}) instead of re-typing them;
@@ -228,8 +218,8 @@ for (const p of allPosts) {
 }
 // Route by target: this site is robertdelanghe.dev — render only 'dev' posts (or
 // untargeted). A 'bounded-tools' draft that lands here is validated but not published.
-const posts = allPosts.filter((p) => (p.meta.target ?? "dev") === "dev");
-for (const p of allPosts) if ((p.meta.target ?? "dev") !== "dev") console.log(`· skipping ${p.slug} (target=${p.meta.target})`);
+const posts = allPosts.filter(isPublished);
+for (const p of allPosts) if (!isPublished(p)) console.log(`· skipping ${p.slug} (target=${p.meta.target})`);
 
 // Standalone pages from pages/*.md: same markdown subset and token bag as posts, but each
 // at its own fixed path (contract/pages.schema.json), outside /blog and the feeds. For
@@ -1334,7 +1324,12 @@ await writeFile(join(dist, "feed.json"), jsonFeedStr);
 await writeFile(join(dist, stylesHref.slice(1)), stylesCss); // fingerprinted name (see stylesHref)
 await cp(join(root, "assets/logo.svg"), join(dist, "assets/logo.svg"));
 await cp(join(root, "assets/og.png"), join(dist, "assets/og.png"));
-if (await exists(join(root, "assets", "cards"))) await cp(join(root, "assets", "cards"), join(dist, "assets", "cards"), { recursive: true });
+if (await exists(join(root, "assets", "cards"))) {
+  await mkdir(join(dist, "assets", "cards"), { recursive: true });
+  for (const f of publishedCards(await readdir(join(root, "assets", "cards")), posts)) {
+    await cp(join(root, "assets", "cards", f), join(dist, "assets", "cards", f));
+  }
+}
 await mkdir(join(dist, "brand"), { recursive: true });
 for (const p of ["tokens/tokens.css", "css", "lockup", "mark", "favicon-32.png"]) {
   await cp(join(brand, p), join(dist, "brand", p), { recursive: true });

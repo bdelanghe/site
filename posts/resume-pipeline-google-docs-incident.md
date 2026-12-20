@@ -4,7 +4,7 @@ type: post
 date: 2026-07-04
 description: A JSON Resume source of truth renders to a site, a PDF, and a native Google Doc for review. The Google Docs leg's publish cycle looked enough like a bot to get the account behind it disabled.
 tags: [agent-infra, contracts, provenance]
-target: dev
+target: draft
 ---
 My résumé is not a document I edit. It's a build.
 
