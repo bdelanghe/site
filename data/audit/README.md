@@ -12,6 +12,7 @@ below. Bump the auditor with `npm run audit:vendor -- --ref <tag>`.
 | `catalog.json` | **generated** (`npm run audit:catalog`) | Every shipped string as a typed symbol `{ type, value }`. Derived from `data/profile.json` + `data/site.json` (+ `data/highlight-copy.json` overrides). **Do not hand-edit** — edit the contracts and regenerate. |
 | `grounding.json` | **curated** | The fact registry: the only metrics a `claim` may assert. An allowlist of attested numbers. |
 | `attested-claims.json` | **curated** | Coverage-claim allowlist as `{ symbol, check }` entries (the gate's schema): each names a catalog symbol whose `overclaim` finding is confirmed defensible (enforced-by-construction + linked in `proof[]`), demoting it out of the blocking tier. A `note` records the rationale. (Empty `symbol` would match any symbol for that check.) |
+| `signed-copy.json` | **Bobby's sign, recorded** | Catalog symbols Bobby signed as his copy, keyed by symbol. Each entry's `tools.bounded.signed` names the chitin intent and message that carry his signature, the signed list and audit it was pinned to, and the sha256 of the value he signed. If the symbol's value changes, its hash no longer matches and the sign no longer covers it. Not read by the gate. |
 
 ## The gate
 

@@ -1,0 +1,470 @@
+{
+  "case.bounded-systems.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "fd269892b03aa9b88fa1e0575ddc9e04f82f439c689633f9d28eb8b3ba878109"
+    }
+  },
+  "case.commerce-systems.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "a79661c02c0fed7e2e37df506d2dc6b120e57727c2911e563d7b66d799f5ffae"
+    }
+  },
+  "case.developer-systems.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "6958af060b48e036878864f9ab36ea26d596238640c8f6017869cd56d441bdef"
+    }
+  },
+  "contact.email": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "f0870d57ec7ae6053e55cc241de81edaff5d15f32f5d60c44ad1b3040f525f43"
+    }
+  },
+  "edu.bennington-college.degree": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "4567c19aacb5c637d3d493fceebe5c052c932cc17f48504cd78a058bb27c2717"
+    }
+  },
+  "edu.bennington-college.institution": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "bb90839c3c1c867006aba44977aa5589e7f3acdbc446f917d9af3a3fafd58117"
+    }
+  },
+  "edu.bennington-college.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "94482b0e754bb168bb36935937b4be146acafeb8d0ec3264466428750ace1065"
+    }
+  },
+  "exp.aura.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "224ea01e4a299102cf8da1698a931bad291415dcefea7493576c17cf1fa960b9"
+    }
+  },
+  "exp.aura.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "b353cc18b6369334eadf49e8c1a42bb90acbcb63ecfec703e7ae48b3c9c2254f"
+    }
+  },
+  "exp.aura.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "800a296b5c2d2d93705f497037df9bbe32129738dbb61905b9ab97306e566341"
+    }
+  },
+  "exp.empathic.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "b0fb30bbb50bb83d6b73603f2c2effdb7856c05d5afb63b3d81fe2de17c45abf"
+    }
+  },
+  "exp.empathic.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "d62622cf6e61ae88c0b7ef4954309f63ad0379f1e9ca4991f5bd70a988409d1c"
+    }
+  },
+  "exp.empathic.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "e34a496ee045b32e110d80f53a5367796443abb180ec9e087cdf75964ca3ed4d"
+    }
+  },
+  "exp.kaleida.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "ff6c35c5313f68bba25950f637030d8143c095d08762f6eae9b8242c88f7651c"
+    }
+  },
+  "exp.kaleida.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "5585ae900a1eae4ae238f10e93e27120efe172021d9151682d3996b70e36397c"
+    }
+  },
+  "exp.kaleida.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "810d61ccaa8a0cc61d0439580943509621a238253a1498d97cbc9b96acb470df"
+    }
+  },
+  "exp.l2l.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "b39aac862f980d109ca7b5b19918d480cf3115177b0e22d9c0f25a2122843d7e"
+    }
+  },
+  "exp.l2l.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "6a50d1018d769001681298f26dd590b9bf561e537cd4fb015288f24bc246b4b4"
+    }
+  },
+  "exp.l2l.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "81697fd1dad3d5fc5fd49da38f244de4c9a5ee03d386e511d494128c3fd6c048"
+    }
+  },
+  "exp.pioneer-works.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "c4549ca199f59787a62ea3eb28eeb2636f226aac4df0e37c5679b05c78bcff3d"
+    }
+  },
+  "exp.pioneer-works.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "5585ae900a1eae4ae238f10e93e27120efe172021d9151682d3996b70e36397c"
+    }
+  },
+  "exp.pioneer-works.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "acae273f7700e016f0aee46c732058089f8ece7b4f60c6132bd0bf3a456e84d0"
+    }
+  },
+  "exp.recurse-center.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "1bb8d60c1f4e14507478815a80f51d300a87db963195620638f23400fc23ea9b"
+    }
+  },
+  "exp.recurse-center.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "554f4235112e7913d82b330dd6811fe82897b453f8f3711c6a87cf5a666298fb"
+    }
+  },
+  "exp.recurse-center.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "390c905d850b5d2f2193f8866c18a8347421daf3bbea745b8bf7dac6f3fc9d77"
+    }
+  },
+  "exp.scope-of-work.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "a405305ff8349670b4112e8aa6c83a04a3cb60da9cb071181e52e8ae763d4b52"
+    }
+  },
+  "exp.scope-of-work.position": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "5585ae900a1eae4ae238f10e93e27120efe172021d9151682d3996b70e36397c"
+    }
+  },
+  "exp.scope-of-work.when": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "60c4bc5b622945eb13a6266c0cc4a543ca0b8d005b75cfc9c27d875b55a5e19e"
+    }
+  },
+  "hero.label": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "d62622cf6e61ae88c0b7ef4954309f63ad0379f1e9ca4991f5bd70a988409d1c"
+    }
+  },
+  "hero.location": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "17a81d42ad914dd803f82f0d584b4128fcf27fc53ef8e1e265544638555d85c5"
+    }
+  },
+  "hero.name": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "698dc213296ba25301481880386302c98ca464ce2ae0bfa48e6e97d8499cbd66"
+    }
+  },
+  "link.github": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "f911e414cf6bdfc595532ab166b5ba0f63d73c021452fcdacbda363dda6ad8fb"
+    }
+  },
+  "link.linkedin": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "dd84425b72da12c6c828339ce814342daceac705b50d42e377e1acebf8f2320b"
+    }
+  },
+  "link.public-record": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "7880dfe8541fec18c55040d2b4d333749c1e5c8e54ac1c9bf76d85ffaabe5dff"
+    }
+  },
+  "link.r-sum": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "9d750fae748681ca14e2c3fe0c1ed0a2b56984cf12747e281cf815833de21c9c"
+    }
+  },
+  "link.writing": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "a8bfae3eee941527f2568d7e1ae4d526cc1c764fd09ee1e62deb13e5f00c6078"
+    }
+  },
+  "profile.github": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "f911e414cf6bdfc595532ab166b5ba0f63d73c021452fcdacbda363dda6ad8fb"
+    }
+  },
+  "profile.ipso": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "4c8c7bd4c8d5b94214f10757775db837f0664c9c0b855c000478cb25f1299dde"
+    }
+  },
+  "profile.linkedin": {
+    "tools.bounded.signed": {
+      "by": "bobby",
+      "intent": "97b448e67217",
+      "message": "xi4rrrmtwd6mw6dhyljffs6lgu7fqilb",
+      "at": "2026-12-20T22:50:20Z",
+      "method": "webauthn",
+      "list": "sha256:1489d0f42dde820a5026106d536264a675336149d6c9346cee4f140aa5adc018",
+      "audit": "sha256:6990ba50a3ae919861a1fac85e1cfec9a6d42394f03662d2569b6987bb90ef35",
+      "value_sha256": "dd84425b72da12c6c828339ce814342daceac705b50d42e377e1acebf8f2320b"
+    }
+  }
+}
