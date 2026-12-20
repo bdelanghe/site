@@ -69,6 +69,9 @@ const entityRe = entities.length ? new RegExp(entities.map(reEsc).join("|"), "g"
 
 // ---- classify -------------------------------------------------------------------------
 const ROMAN = /[A-Za-zÀ-ɏ]{2,}/; // a roman word (single letters are list marks, units)
+// The locale's own script: a run counts as translated only when it has some.
+const SCRIPTS = { ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u };
+const TARGET = SCRIPTS[locale] || /[^\p{Script=Latin}\P{L}]/u;
 const norm = (s) => decode(s).replace(/[↗↘→←↓↑︎️]/g, " ").replace(/\s+/g, " ").trim();
 const scrub = (s) => s
   .replace(/https?:\/\/\S+/g, " ")
@@ -88,7 +91,10 @@ for (const page of pages) {
     counts.runs++;
     const left = scrub(entityRe ? text.replace(entityRe, " ") : text);
     let kind;
-    if (!ROMAN.test(scrub(text))) kind = "translated";
+    if (!ROMAN.test(scrub(text))) {
+      if (!TARGET.test(text)) { counts.runs--; continue; } // a lone letter or symbol: no words either way
+      kind = "translated";
+    }
     else if (!ROMAN.test(left)) kind = "entity";
     else if (enRuns.has(text)) kind = "unchanged";
     else kind = "roman";
