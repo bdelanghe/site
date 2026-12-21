@@ -79,7 +79,9 @@ export const loadPosts = async (dir, tokens = {}) => {
   for (const f of files) {
     const { meta, body } = parseFrontmatter(await readFile(join(dir, f), "utf8"));
     const slug = meta.slug || basename(f, ".md");
-    const resolved = interpolate(body, tokens, `posts/${f}`);
+    // A draft is never output, so its tokens are not resolved: an unknown token in a draft
+    // does not fail the build. The check returns when the target leaves draft.
+    const resolved = meta.target === "draft" ? body : interpolate(body, tokens, `posts/${f}`);
     posts.push({ meta, slug, html: renderMarkdown(resolved), text: resolved.trim() });
   }
   // newest first by ISO date
