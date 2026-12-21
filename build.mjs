@@ -11,7 +11,7 @@ import { buildConformanceReport, renderConformanceReport } from "./vendor/confor
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
-import { withheldKeys, withhold, withholdPresentation } from "./scripts/resume-withhold.mjs";
+import { withheldKeys, withhold, withholdPresentation, keysAt } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -129,7 +129,7 @@ const RESUME_PROSE = withheldKeys(canonical);
 // JSON Resume field aliases — keep the templates readable (basics.* / work / etc.).
 const basics = withhold(canonical.basics ?? {}, RESUME_PROSE.basics);
 const name = basics.name, role = basics.label, headline = basics.headline, summary = basics.summary, email = basics.email;
-const work = (canonical.work ?? []).map((w) => withhold(w, RESUME_PROSE.work));
+const work = (canonical.work ?? []).map((w, i) => withhold(w, keysAt(RESUME_PROSE, "work", i)));
 
 // Contact: a plain mailto link, rendered server-side (site#289). The address used to
 // ship obfuscated as `cv [at] robertdelanghe [dot] dev` and was re-formed into a link
@@ -173,7 +173,7 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 })();</script>`;
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
-const projects = (canonical.projects ?? []).map((p) => withhold(p, RESUME_PROSE.projects));
+const projects = (canonical.projects ?? []).map((p, i) => withhold(p, keysAt(RESUME_PROSE, "projects", i)));
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
@@ -186,8 +186,8 @@ const social = basics.profiles ?? [];           // [{ network, username, url }]
 // proofs (rel=me, sameAs, /.well-known/ojigi) but is not shown as a link, for an
 // address that does not serve a page yet (the ipso card at ego.ipso.is/<id>).
 const listed = social.filter((s) => s.listed !== false);
-// The homepage opens with ONE positioning statement: the headline is the statement,
-// `deck` is its single supporting line. basics.summary stays canonical résumé copy and
+// basics.headline and `deck` render only when not withheld (meta.withheld.fields; both
+// are withheld by default), so the hero may show the name alone. basics.summary stays résumé copy and
 // is deliberately NOT repeated here — four restatements of the same thesis in the first
 // screen read as generated, however reasonable each one is on its own.
 const deck = presentation.deck ?? "";
@@ -375,6 +375,9 @@ const bBase = await fpBrand("css/base.css");
 
 const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType = "website", ogImage = OG_IMAGE, mdAlt }) => {
   const url = SITE + path, t = esc(title), d = esc(description), ot = esc(ogTitle ?? title), img = ogImage.startsWith("http") ? ogImage : SITE + ogImage;
+  // The default card (OG_IMAGE) carries no text, only the mark, so its alt names the
+  // site owner instead of repeating the page title or role it does not show.
+  const imgAlt = ogImage === OG_IMAGE ? esc(name) : ot;
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${t}</title>
@@ -392,12 +395,12 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="${ot}">
+  <meta property="og:image:alt" content="${imgAlt}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${ot}">
   <meta name="twitter:description" content="${d}">
   <meta name="twitter:image" content="${img}">
-  <meta name="twitter:image:alt" content="${ot}">
+  <meta name="twitter:image:alt" content="${imgAlt}">
   <link rel="alternate" type="application/atom+xml" title="Robert DeLanghe — Writing" href="/feed.xml">
   <link rel="alternate" type="application/feed+json" title="Robert DeLanghe — Writing" href="/feed.json">${mdAlt ? `
   <link rel="alternate" type="text/markdown" href="${mdAlt}">` : ""}${social.map((s) => `
@@ -863,9 +866,9 @@ const workList = `<ul class="projects">
         ${homeFilter.emptyTopics.map(emptyItem).join("\n        ")}
       </ul>`;
 
-// Homepage social card (og:image): the personal home card if it's been generated
-// (foregrounds the person, not the org), else the text-free site card. See .github/workflows/cards.yml.
-const homeOgImage = (await exists(join(root, "assets", "cards", "home.png"))) ? "/assets/cards/home.png" : OG_IMAGE;
+// Homepage social card (og:image): always the text-free site card, even if an
+// assets/cards/home.png exists (C8 ruling on site#377: no prose in an image).
+const homeOgImage = OG_IMAGE;
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -1054,6 +1057,7 @@ ${personLd(headline ?? role)}
   .r-print:hover { border-color: var(--bs-color-accent); }
   .r-print + .r-print { margin-left: 8px; }
   .r-contact .r-fav { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; fill: var(--bs-color-ink); }
+  @media (forced-colors: active) { .r-contact .r-fav { fill: LinkText; } }
   @media print { body { margin: 0; } a { color: var(--bs-color-ink); } .r-print { display: none !important; } .r-contact .r-fav { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
@@ -1342,7 +1346,9 @@ if (await exists(join(root, "assets", "cards"))) {
   }
 }
 await mkdir(join(dist, "brand"), { recursive: true });
-for (const p of ["tokens/tokens.css", "css", "lockup", "mark", "favicon-32.png"]) {
+// Not "lockup": the brand lockup prints basics.headline (withheld prose) and no page
+// links it since og:image moved to assets/cards/site.png, so it is not published.
+for (const p of ["tokens/tokens.css", "css", "mark", "favicon-32.png"]) {
   await cp(join(brand, p), join(dist, "brand", p), { recursive: true });
 }
 // Replace the copied brand CSS and fonts with fingerprinted names (immutable-cacheable);

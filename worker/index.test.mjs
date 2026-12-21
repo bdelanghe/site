@@ -6,8 +6,8 @@
 // gen-api.mjs, so four cases failed there. A test that depends on which build
 // step happened to run is testing the ambient state, not the Worker.
 //
-// The one case that must touch a real file is the byte-identical fall-through,
-// and it reads dist/index.html — which plain `node build.mjs` does produce.
+// The byte-identical fall-through uses its own fixture body too, so the suite
+// passes on a bare source archive with no dist/ at all.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -123,10 +123,12 @@ test("resources/read serves a catalogued artifact and refuses anything else", as
 });
 
 test("everything that is not /mcp falls through to ASSETS untouched", async () => {
-  const res = await worker.fetch(new Request("https://robertdelanghe.dev/index.html"), env);
-  const served = await res.text();
-  const onDisk = await readFile(join(DIST, "index.html"), "utf8");
-  assert.equal(served, onDisk, "the Worker must not rewrite a single byte of an asset");
+  const asset = "<!doctype html><title>fixture</title>\n";
+  const seen = [];
+  const passEnv = { ...env, ASSETS: { async fetch(req) { seen.push(new URL(req.url).pathname); return new Response(asset, { status: 200 }); } } };
+  const res = await worker.fetch(new Request("https://robertdelanghe.dev/index.html"), passEnv);
+  assert.deepEqual(seen, ["/index.html"]);
+  assert.equal(await res.text(), asset, "the Worker must not rewrite a single byte of an asset");
 });
 
 test("GET /mcp is 405, since a stateless server has no stream to open", async () => {
