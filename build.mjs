@@ -1342,7 +1342,9 @@ if (await exists(join(root, "assets", "cards"))) {
   }
 }
 await mkdir(join(dist, "brand"), { recursive: true });
-for (const p of ["tokens/tokens.css", "css", "lockup", "mark", "favicon-32.png"]) {
+// Not "lockup": the brand lockup prints basics.headline (withheld prose) and no page
+// links it since og:image moved to assets/cards/site.png, so it is not published.
+for (const p of ["tokens/tokens.css", "css", "mark", "favicon-32.png"]) {
   await cp(join(brand, p), join(dist, "brand", p), { recursive: true });
 }
 // Replace the copied brand CSS and fonts with fingerprinted names (immutable-cacheable);
