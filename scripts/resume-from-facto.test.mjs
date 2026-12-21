@@ -145,3 +145,39 @@ test("meta._source is refused at the publish boundary, and the generated profile
   assert.throws(() => publicMeta({ ...clone().meta, _source: "notes" }, "t"), /internal notes \(_source\)/);
   assert.throws(() => publicMeta({ ...clone().meta, _worklog: "w" }, "t"), /_worklog/);
 });
+
+test("an Account withheld in facto never reaches profile.json (the only source of /resume.json and resume.vc.json)", async () => {
+  // build.mjs publishes /resume.json as profile.json (basics.profiles unchanged), gen-identity
+  // builds resume.vc.json from that file, and gen-api reads basics.profiles from it: the
+  // generated profile is the one place a profile can enter.
+  const snap = structuredClone(snapshot);
+  const acct = snap.vertices.find((v) => v.labels.includes("Account"));
+  acct.props.withheld = true;
+  const { resume, text } = render(snap, clone());
+  assert.ok(!resume.basics.profiles.some((p) => p.url === acct.props.url));
+  assert.ok(!text.includes(acct.props.url));
+  // And export never carries it into the committed snapshot.
+  const DOC = "https://idem.is/doc/robertdelanghe.dev/resume.json", P = "https://idem.is/person/x";
+  const v = (iri, labels, props) => ({ id: iri, labels, props: { iri, ...props } });
+  const vertices = [
+    v(DOC, ["Entity", "Document"], {}), v(P, ["Entity", "Person"], { name: "N" }),
+    v("https://idem.is/account/shown", ["Account"], { url: "https://shown.test" }),
+    v("https://idem.is/account/held", ["Account"], { url: "https://held.test", withheld: true }),
+  ];
+  const edges = { about: [[DOC, P]], alsoKnownAs: [[P, "https://idem.is/account/shown"], [P, "https://idem.is/account/held"]] };
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const ok = (body) => ({ ok: true, json: async () => body });
+    if (url.includes("/vertices")) return ok({ items: vertices, next_cursor: null });
+    const label = /\[r:(\w+)\]/.exec(init.body)[1];
+    const skip = Number(/SKIP (\d+)/.exec(init.body)[1]);
+    return ok({ rows: skip ? [] : (edges[label] ?? []).map(([s, d]) => ({ s, d })), truncated: false });
+  };
+  try {
+    const exported = JSON.stringify(await exportSnapshot("http://facto.test"));
+    assert.ok(exported.includes("https://shown.test"));
+    assert.ok(!exported.includes("held.test"));
+  } finally {
+    globalThis.fetch = real;
+  }
+});

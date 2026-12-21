@@ -1,26 +1,8 @@
 {
-  "sha256": "94ecb8d87f0e37e2120a1a0eeb7605aedcfe7e4aab1cca47e03d6b65e2aacb5e",
+  "sha256": "d15387120ce895a7aa602529307f5878302a7ae6d011925f92d05fb619e7c7da",
   "graph": "copy",
   "page": "robertdelanghe.dev/resume",
   "vertices": [
-    {
-      "iri": "https://idem.is/account/ego.ipso.is/bobby",
-      "labels": [
-        "Account",
-        "Subject"
-      ],
-      "props": {
-        "iri": "https://idem.is/account/ego.ipso.is/bobby",
-        "key": "ego.ipso.is/bobby",
-        "listed": false,
-        "name": "ipso bobby",
-        "network": "ipso",
-        "ord": 2,
-        "sigRef": "chitin:intent/97f737a231cf",
-        "url": "https://ego.ipso.is/bobby",
-        "username": "bobby"
-      }
-    },
     {
       "iri": "https://idem.is/account/github.com/bdelanghe",
       "labels": [
@@ -1266,11 +1248,6 @@
       "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09",
       "partOf",
       "https://idem.is/org/bennington.edu"
-    ],
-    [
-      "https://idem.is/person/robertdelanghe.dev",
-      "alsoKnownAs",
-      "https://idem.is/account/ego.ipso.is/bobby"
     ],
     [
       "https://idem.is/person/robertdelanghe.dev",

@@ -77,6 +77,8 @@ export async function exportSnapshot(base) {
       if (q.rows.length < 50) break;
     }
   }
+  // An Account withheld in facto (withheld=true) never enters the snapshot, so it can't
+  // reach profile.json, /resume.json or resume.vc.json.
   // Résumé-only: start from the résumé Document and the résumé page's slots, and follow
   // REACH_LABELS edges outward to entities. A Person, Account or Organization added to graph
   // `copy` for another purpose is not reachable, so it is never exported.
@@ -86,7 +88,7 @@ export async function exportSnapshot(base) {
   for (let i = 0; i < keep.length; i++) {
     for (const r of rows) {
       const d = byIri.get(r.d);
-      if (r.s === keep[i].props.iri && REACH_LABELS.includes(r.l) && d && isEntity(d) && !iris.has(r.d)) {
+      if (r.s === keep[i].props.iri && REACH_LABELS.includes(r.l) && d && isEntity(d) && !iris.has(r.d) && !withheldAccount(d)) {
         keep.push(d); iris.add(r.d);
       }
     }
@@ -133,6 +135,8 @@ function index(snapshot) {
   const all = (l) => snapshot.vertices.filter((v) => has(v, l)).sort((a, b) => (a.props.ord ?? 0) - (b.props.ord ?? 0));
   return { byIri, out, into, has, all };
 }
+
+const withheldAccount = (v) => v.labels.includes("Account") && v.props.withheld === true;
 
 const signed = (p) => p.authorKind === "bobby" && p.signedBy && p.sigRef && typeof p.value === "string" && p.value !== "";
 
@@ -198,7 +202,8 @@ export function render(snapshot, legacy) {
     url: person.props.url,
     summary: one(person, "summary", ["basics", "summary"], "basics.summary"),
     location: { city: home.city, region: home.region, countryCode: home.countryCode },
-    profiles: out(person.iri, "alsoKnownAs").filter((a) => has(a, "Account"))
+    // A withheld Account is dropped here too, should one ever reach a snapshot.
+    profiles: out(person.iri, "alsoKnownAs").filter((a) => has(a, "Account") && !withheldAccount(a))
       .sort((a, b) => a.props.ord - b.props.ord)
       .map(({ props: a }) => ({ network: a.network, username: a.username, url: a.url, ...(a.listed === false ? { listed: false } : {}) })),
   };
