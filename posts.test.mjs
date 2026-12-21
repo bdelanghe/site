@@ -13,10 +13,10 @@ test("isPublished: dev and untargeted publish; draft and bounded-tools do not", 
   assert.equal(isPublished(post("a", "bounded-tools")), false);
 });
 
-test("publishedCards: home.png plus cards of published posts only", () => {
-  const files = ["home.png", "live.png", "gone.png", "other.png", "notes.txt"];
+test("publishedCards: home.png, site.png plus cards of published posts only", () => {
+  const files = ["home.png", "site.png", "live.png", "gone.png", "other.png", "notes.txt"];
   const posts = [post("live", "dev"), post("gone", "draft"), post("other", "bounded-tools")];
-  assert.deepEqual(publishedCards(files, posts), ["home.png", "live.png"]);
+  assert.deepEqual(publishedCards(files, posts), ["home.png", "site.png", "live.png"]);
 });
 
 test("publishedCards: with no published posts only home.png ships", () => {
