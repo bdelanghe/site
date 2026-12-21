@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { render, exportSnapshot, snapshotProps, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
+import { render, exportSnapshot, snapshotProps, leakScan, SNAPSHOT, PROFILE, REGISTRY } from "./resume-from-facto.mjs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { publicMeta } from "./resume-publish-meta.mjs";
 
 const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
@@ -192,4 +196,63 @@ test("an Account withheld in facto never reaches profile.json (the only source o
   } finally {
     globalThis.fetch = real;
   }
+});
+
+const hash = (x) => createHash("sha256").update(x).digest("hex");
+
+test("the only path exempt from the withheld-URL scan is the ojigi card host", () => {
+  const held = JSON.parse(readFileSync(REGISTRY, "utf8"));
+  assert.deepEqual(held.exempt, [{ path: "data/ojigi.json", reason: "protocol endpoint: card host, not a listing" }]);
+});
+
+test("a withheld account's URL fails the scan at any path but the exempt one", async () => {
+  const held = { accounts: [{ iri: hash("https://idem.is/account/held"), url: hash("https://held.test/me") }],
+    exempt: [{ path: "data/ojigi.json", reason: "protocol endpoint: card host, not a listing" }] };
+  const dir = mkdtempSync(join(tmpdir(), "leak-scan-"));
+  mkdirSync(join(dir, "data"), { recursive: true });
+  writeFileSync(join(dir, "data", "ojigi.json"), '{"card":"https://held.test/me"}\n');
+  assert.deepEqual(await leakScan(dir, held), []);
+  writeFileSync(join(dir, "data", "copy.json"), '{"x":"see https://held.test/me/."}\n');
+  mkdirSync(join(dir, "posts"));
+  writeFileSync(join(dir, "posts", "a.md"), "[me](https://held.test/me)\n");
+  const hits = await leakScan(dir, held);
+  assert.deepEqual(hits.map((h) => h.split(":")[0]).sort(), ["data/copy.json", "posts/a.md"]);
+  assert.ok(hits.every((h) => !h.includes("held.test")), "the scan never prints the withheld URL");
+});
+
+test("deleting the withheld key does not release an Account the registry held; only an explicit false does", async () => {
+  const iri = "https://idem.is/account/held";
+  const registry = () => ({ accounts: [{ iri: hash(iri), url: hash("https://held.test") }], exempt: [] });
+  // Render: the key is gone from the snapshot, the registry still holds it.
+  {
+    const snap = structuredClone(snapshot);
+    const acct = snap.vertices.find((v) => v.labels.includes("Account"));
+    const { withheld: _gone, ...props } = acct.props;
+    acct.props = props;
+    const held = { accounts: [{ iri: hash(acct.props.iri) }], exempt: [] };
+    assert.ok(!render(snap, clone(), held).resume.basics.profiles.some((p) => p.url === acct.props.url));
+    acct.props = { ...props, withheld: false };
+    assert.ok(render(snap, clone(), held).resume.basics.profiles.some((p) => p.url === acct.props.url));
+  }
+  // Export: same rule, and an explicit false removes the registry entry.
+  const DOC = "https://idem.is/doc/robertdelanghe.dev/resume.json", P = "https://idem.is/person/x";
+  const v = (i, labels, props) => ({ id: i, labels, props: { iri: i, ...props } });
+  const run = async (acctProps, held) => {
+    const vertices = [v(DOC, ["Entity", "Document"], {}), v(P, ["Entity", "Person"], { name: "N" }), v(iri, ["Account"], { url: "https://held.test", ...acctProps })];
+    const edges = { about: [[DOC, P]], alsoKnownAs: [[P, iri]] };
+    const real = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      const ok = (body) => ({ ok: true, json: async () => body });
+      if (url.includes("/vertices")) return ok({ items: vertices, next_cursor: null });
+      const label = /\[r:(\w+)\]/.exec(init.body)[1];
+      const skip = Number(/SKIP (\d+)/.exec(init.body)[1]);
+      return ok({ rows: skip ? [] : (edges[label] ?? []).map(([s, d]) => ({ s, d })), truncated: false });
+    };
+    try { return JSON.stringify(await exportSnapshot("http://facto.test", held)); } finally { globalThis.fetch = real; }
+  };
+  { const held = registry(); assert.ok(!(await run({}, held)).includes("held.test")); assert.equal(held.accounts.length, 1); }
+  { const held = registry(); assert.ok((await run({ withheld: false }, held)).includes("held.test")); assert.equal(held.accounts.length, 0); }
+  { const held = { accounts: [], exempt: [] }; assert.ok(!(await run({ withheld: true }, held)).includes("held.test"));
+    assert.deepEqual(held.accounts, [{ iri: hash(iri), url: hash("https://held.test") }]); }
+  { const held = { accounts: [], exempt: [] }; assert.ok((await run({}, held)).includes("held.test")); assert.equal(held.accounts.length, 0); }
 });
