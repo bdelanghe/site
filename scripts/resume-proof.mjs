@@ -14,6 +14,8 @@
 //              against the two signed fields
 //   separator-diff  every dist line the ", " -> " " degree join changes is the education
 //              line, or a digest over changed bytes (listed as DIGEST); nothing else changes
+//   mutation-*  four reverted guarantees for withheld Accounts; each must fail the tests
+//   planted-hit  a held account's URL at a path that is not exempt fails --check
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
@@ -134,6 +136,30 @@ if (build.ok) {
     }
   }
   record("separator-diff", "diff dist built with the old \", \" join against this head's dist", okSep ? 0 : 1, lines.join("\n") + "\n", okSep);
+}
+
+// Withheld Accounts (site#387). Each mutation reverts one guarantee in a scratch copy; the
+// résumé tests must then fail. The planted check puts the ojigi card URL (a held account's
+// URL, allowed only in the exempt data/ojigi.json) at another path; --check must fail there.
+const MUTATIONS = [
+  ["mutation-snapshot-props", "withheld leaves SNAPSHOT_PROPS", '  "withheld",\n];', "];"],
+  ["mutation-equals-true", "the release check reverts to === true", "const releasedAccount = (v) => v.props.withheld === false;", "const releasedAccount = (v) => v.props.withheld !== true;"],
+  ["mutation-missing-key", "deleting the key releases a registry-held Account", "const heldBefore = (v, held) => (held?.accounts ?? []).some((e) => e.iri === sha256(v.props.iri));", "const heldBefore = () => false;"],
+  ["mutation-exempt-all", "the leak scan skips every path", "    if (exempt.has(rel)) continue;", "    continue;"],
+];
+for (const [name, what, from, to] of MUTATIONS) {
+  const dir = scratchCopy(name);
+  patch(dir, "scripts/resume-from-facto.mjs", from, to);
+  const r = sh("node", ["--test", "scripts/resume-from-facto.test.mjs"], dir);
+  record(name, `node --test scripts/resume-from-facto.test.mjs  # mutated: ${what}`, r.exit, r.log, r.exit !== 0);
+}
+{
+  const dir = scratchCopy("planted");
+  const card = JSON.parse(readFileSync(join(dir, "data", "ojigi.json"), "utf8")).card;
+  writeFileSync(join(dir, "data", "planted.json"), JSON.stringify({ planted: card }) + "\n");
+  const r = sh("node", ["scripts/resume-from-facto.mjs", "--check"], dir);
+  record("planted-hit", "node scripts/resume-from-facto.mjs --check  # ojigi card URL planted at data/planted.json", r.exit,
+    r.log.replaceAll(card, "<card>"), r.exit !== 0 && r.log.includes("data/planted.json: carries a withheld account's URL") && !r.log.includes(card));
 }
 
 const sums = readdirSync(out).filter((f) => f !== "SHA256SUMS").sort()
