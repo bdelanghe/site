@@ -79,6 +79,15 @@
         "den": 10
       },
       "unit": "ratio"
+    },
+    {
+      "subject": "delivery/M-coding",
+      "pin": "8af4e55be5b5ec604de1b57256ab8c38fbad44833813e98d958ce7e36ffddc34",
+      "value": {
+        "codec": "gzip",
+        "level": 6
+      },
+      "unit": "measurement coding"
     }
   ],
   "tokens": [
@@ -104,7 +113,8 @@
         "delivery/N-iw",
         "delivery/N-mss",
         "delivery/M-headers",
-        "delivery/M-headroom"
+        "delivery/M-headroom",
+        "delivery/M-coding"
       ],
       "theorems": [
         "crit_eq",
@@ -115,13 +125,15 @@
     },
     {
       "name": "D-doc",
-      "value": 39818,
+      "value": 37956,
       "unit": "B compressed, whole document",
       "inputs": [
         "delivery/N-iw",
         "delivery/N-mss",
         "delivery/N-ss",
-        "delivery/M-headroom"
+        "delivery/M-headers",
+        "delivery/M-headroom",
+        "delivery/M-coding"
       ],
       "theorems": [
         "doc_eq",

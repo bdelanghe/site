@@ -29,6 +29,8 @@ on:
       - "data/**"
       - "lighthouserc.json"
       - "scripts/check-delivery-budget.mjs"
+      - "scripts/fingerprint.mjs"
+      - "vendor/aya/**"
       - ".github/workflows/lighthouse.yml"
   workflow_dispatch:
 

@@ -12,6 +12,7 @@ import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readabi
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { fingerprint } from "./scripts/fingerprint.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
@@ -334,14 +335,14 @@ const stripCssComments = (css) => {
 // gzips to almost nothing — it is 101 near-identical rules. See docs/csp.md.
 const widthUtilities = Array.from({ length: 101 }, (_, i) => `.w-${i}{width:${i}%}`).join("");
 const stylesCss = stripCssComments(await readFile(join(root, "styles.css"), "utf8")) + widthUtilities;
-const stylesHref = `/styles.${createHash("sha256").update(stylesCss).digest("hex").slice(0, 12)}.css`;
+const stylesHref = `/styles.${fingerprint(stylesCss)}.css`;
 
 // rewrite: optional (text) => text applied before hashing, so the hash covers the
 // bytes actually served.
 const fpBrand = async (rel, rewrite) => { // rel under brand/, e.g. "css/fonts.css"
   const raw = await readFile(join(brand, rel));
   const buf = rewrite ? Buffer.from(rewrite(raw.toString("utf8"))) : raw;
-  const hash = createHash("sha256").update(buf).digest("hex").slice(0, 12);
+  const hash = fingerprint(buf);
   const i = rel.lastIndexOf(".");
   const fpRel = `${rel.slice(0, i)}.${hash}${rel.slice(i)}`;
   return { rel, fpRel, href: `/brand/${fpRel}`, buf };

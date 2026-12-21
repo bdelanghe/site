@@ -1,7 +1,8 @@
 {
   "source": "https://github.com/bounded-systems/aya",
-  "commit": "a08772b275b7b7222f0f868de0642f240635f142",
+  "reachable": "not yet: aya is not public, and this commit is on no remote. Until it is, a reviewer compares these bytes with a local aya checkout at this commit.",
+  "commit": "3a8b9f0afbbf047affe1e436b73468c516e389c0",
   "files": {
-    "Delivery/evidence.json": "34f38f4e2329a1fc970aca40a53fd84c3202f65af2e75087eeb08e1cd58ad023"
+    "Delivery/evidence.json": "121d404fc5bd7c8b0ef8fc36018e907a63f07eb83b501b61ac2b8fb0513c45c3"
   }
 }
