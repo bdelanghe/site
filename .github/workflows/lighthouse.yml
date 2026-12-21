@@ -28,6 +28,9 @@ on:
       - "posts/**"
       - "data/**"
       - "lighthouserc.json"
+      - "scripts/check-delivery-budget.mjs"
+      - "scripts/fingerprint.mjs"
+      - "vendor/aya/**"
       - ".github/workflows/lighthouse.yml"
   workflow_dispatch:
 
@@ -48,5 +51,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build static site
         run: node build.mjs
+      - name: Delivery budget (critical bytes fit one initial congestion window)
+        run: node scripts/check-delivery-budget.mjs dist
       - name: Lighthouse CI (serves dist/ via staticDistDir)
         run: npx @lhci/cli@0.14.x autorun
