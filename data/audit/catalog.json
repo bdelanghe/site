@@ -9,7 +9,7 @@
   },
   "hero.summary": {
     "type": "body",
-    "value": "I build the controls for software that acts on its own. After unreviewed agent commits reached main, I designed the checks that stop it and open-sourced them as prx: agent changes land as merged pull requests, each git write checked against the capability the agent holds."
+    "value": "Agents tend to act in their own best interests - that is to say they do what they think you wanted. I make tools that keep them and you honest. Finding words for \"that thing\" is hard. Iterating and creating in a safe environment is fun."
   },
   "banner.tagline": {
     "type": "tagline",
@@ -172,20 +172,20 @@
     "value": "The team owns the company's website and business-operations systems on a Ruby backend, spanning fulfillment, accounting, and third-party integrations. I build the automation on AWS (ECS, RDS, S3, CloudFront) and the contract-and-validation layer behind inventory-purchasing."
   },
   "exp.aura.b0": {
-    "type": "claim",
-    "value": "Wrote the CLI that replaced the company's 9-tab spreadsheet supply plan with a single source of truth — 61 schema contracts checked by 173 test scenarios — to bring down the peak cash tied up in inventory."
+    "type": "body",
+    "value": "An excel sheet ran the entire purchase plan. Then Claude was added. I made the tool safe and provable. Then I made it an MCP."
   },
   "exp.aura.b1": {
     "type": "body",
-    "value": "Aligned fulfillment, accounting, and ops on a single supply plan — the consolidation took as much cross-team coordination as it did engineering."
+    "value": "Formalized cross-team data exchange. Making it realtime and aggregated to only want could be acted on and was of high value."
   },
   "exp.aura.b2": {
     "type": "claim",
-    "value": "Automated the inbound supply chain — ocean freight into the 3PL, Amazon LTL, and the freight splits between them — retiring the manual coordination that gated most shipments."
+    "value": "Integrated various api for logistical work through a shared state model. Allowing for quick recovery after minor 3rd party outages."
   },
   "exp.aura.b3": {
     "type": "body",
-    "value": "Reconstructed how agent-authored commits slipped past review — traced each across five log sources, wrote the post-mortem, and designed the controls that informed the company's policy for shipping AI-written code."
+    "value": "Structured risk and scope models for agentic authored commits and PR reviews. Leading to less human bottlenecks and more issues caught prior to code release."
   },
   "exp.l2l.name": {
     "type": "label",

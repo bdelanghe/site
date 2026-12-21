@@ -10,8 +10,8 @@
 // committed legacy text through unchanged, but only if its sha256 equals the slot's
 // replacesSha256, so a hand edit of withheld text fails --check the same as any other edit.
 // The withheld paths are the ones build.mjs withholds (site#369, meta.withheld.fields; same
-// path syntax as bdelanghe/cv). meta.withheld is written into the doc only when it differs
-// from that default, so the first generated file is byte-identical to the hand-kept one.
+// path syntax as bdelanghe/cv). The generator never narrows those classes; a key whose slots
+// all hold signed words is released by a meta.withheld.except entry (path, sha256, sigRef).
 //
 // No network in generate or --check: CI reads the committed snapshot only.
 
@@ -179,6 +179,7 @@ const at = (obj, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), 
 export function render(snapshot, legacy, held) {
   const { out, into, has, all } = index(snapshot);
   const withheld = new Set();
+  const unsigned = new Set();
   const errors = [];
   // The prose slots of one owner (person, position, project, document), field -> [slot].
   const slots = (owner, field) => into(owner.iri, "about")
@@ -188,10 +189,19 @@ export function render(snapshot, legacy, held) {
     .sort((a, b) => a.props.ord - b.props.ord);
   // One string: Bobby's signed words (on the slot, or on the string it is derivedFrom),
   // else the withheld legacy text (hash-checked).
+  // Signed slots, by key path ("basics.summary", "work.1.highlights"), with their sigRef:
+  // each key whose every slot is signed is released from its withheld class in meta.withheld.except.
+  const signedAt = new Map();
+  const mark = (legacyPath, sigRef) => {
+    const isItem = typeof legacyPath[legacyPath.length - 1] === "number" && legacyPath.length > 3;
+    const key = (isItem ? legacyPath.slice(0, -1) : legacyPath).join(".");
+    (signedAt.get(key) ?? signedAt.set(key, []).get(key)).push(sigRef);
+  };
   const text = (slot, legacyPath, withholdAs) => {
     const source = out(slot.iri, "derivedFrom").find((v) => v && has(v, "CopyString"));
-    if (source && signed(source.props)) return source.props.value;
-    if (signed(slot.props)) return slot.props.value;
+    if (source && signed(source.props)) { mark(legacyPath, source.props.sigRef); return source.props.value; }
+    if (signed(slot.props)) { mark(legacyPath, slot.props.sigRef); return slot.props.value; }
+    unsigned.add(legacyPath.slice(0, typeof legacyPath[legacyPath.length - 1] === "number" && legacyPath.length > 3 ? -1 : undefined).join("."));
     withheld.add(withholdAs);
     const prev = at(legacy, legacyPath);
     if (prev === undefined) {
@@ -281,14 +291,24 @@ export function render(snapshot, legacy, held) {
     }).filter(([, v]) => v !== undefined));
   });
 
-  const fields = WITHHELD_DEFAULT.filter((f) => withheld.has(f));
+  // The withheld classes stay the default every renderer applies (no meta.withheld.fields);
+  // a key whose slots are all signed is released one entry at a time, bound to the sha256 of
+  // its rendered value and to its sigRef (scripts/resume-withhold.mjs, site#396).
+  const rendered = { basics, work, projects };
+  const except = [...signedAt].filter(([key]) => !unsigned.has(key)).map(([key, refs]) => {
+    const [section, a, b] = key.split(".");
+    const path = section === "basics" ? `basics.${a}` : `${section}[${a}].${b}`;
+    if (!WITHHELD_DEFAULT.includes(section === "basics" ? path : `${section}[].${b}`)) return null;
+    if (new Set(refs).size !== 1) { errors.push(`${path}: signed under more than one sigRef (${[...new Set(refs)].join(", ")}); release needs one`); return null; }
+    const value = section === "basics" ? rendered.basics[a] : rendered[section][Number(a)][b];
+    return { path, sha256: sha256(JSON.stringify(value)), sigRef: refs[0] };
+  }).filter(Boolean);
   const meta = Object.fromEntries(Object.entries({
     canonical: doc.props.canonical,
     version: doc.props.version,
     // meta._source is not rendered: it was agent-written notes with no reader value, and
     // build.mjs publishes meta in /resume.json (Coordinator ruling 2026-12-21).
-    // Written only when it differs from the default every renderer already applies.
-    withheld: fields.join() === WITHHELD_DEFAULT.join() ? undefined : { fields },
+    withheld: except.length ? { except } : undefined,
   }).filter(([, v]) => v !== undefined));
 
   const resume = { $schema: doc.props.schemaUrl, basics, work, education, projects, meta };
@@ -310,25 +330,29 @@ const decodings = (t) => {
   return [t, json, json.replace(/%([0-9a-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)))];
 };
 
-async function scanFiles(dir, rel = "") {
-  const out = [];
+// Regular files go to `out`. Anything else (a symlink, dangling or not, to a file or a
+// folder; a fifo or socket) goes to `refused`: it is never followed, and the scan fails on
+// it, so a link cannot carry exempt bytes to another path or hide a folder from the scan.
+async function scanFiles(dir, rel = "", out = [], refused = []) {
   for (const e of await readdir(join(dir, rel), { withFileTypes: true })) {
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (!rel && SCAN_SKIP_ROOT.includes(e.name)) continue;
-    if (e.isDirectory()) out.push(...await scanFiles(dir, r));
+    if (e.isDirectory()) await scanFiles(dir, r, out, refused);
     else if (e.isFile()) out.push(r);
+    else refused.push(r);
   }
-  return out;
+  return { files: out, refused };
 }
 
-// Every file under `dir` but the root skips and the registry's exempt paths, searched for a
+// Every regular file under `dir` but the root skips and the registry's exempt paths, searched for a
 // URL whose normUrl sha256 is a held account's. Returns "path: ..." lines, one per file;
 // the URL itself is never printed.
 export async function leakScan(dir, held) {
   const exempt = new Set(held.exempt.map((e) => e.path));
   const urls = new Set(held.accounts.map((e) => e.url).filter(Boolean));
-  const hits = [];
-  for (const rel of await scanFiles(dir)) {
+  const { files, refused } = await scanFiles(dir);
+  const hits = refused.map((rel) => `${rel}: is a symlink or other non-regular file; the leak scan never follows one, so it refuses it`);
+  for (const rel of files) {
     if (exempt.has(rel)) continue;
     const text = (await readFile(join(dir, rel))).toString("latin1");
     const found = new Set();

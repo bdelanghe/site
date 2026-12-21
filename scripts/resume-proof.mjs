@@ -14,10 +14,12 @@
 //              against the two signed fields
 //   separator-diff  every dist line the ", " -> " " degree join changes is the education
 //              line, or a digest over changed bytes (listed as DIGEST); nothing else changes
-//   mutation-*  six reverted guarantees for withheld Accounts; each must fail the tests
+//   mutation-*  seven reverted guarantees for withheld Accounts; each must fail the tests
 //   planted-hit  a held account's URL at a path that is not exempt fails --check
 //   planted-nested  the URL in nested proof/ and result/ folders, any extension, and written
 //                without a scheme, in upper case, with a query or percent-encoded fails --check
+//   planted-link  a symlink to the exempt card, a dangling link naming the URL, and a linked
+//                folder holding it each fail --check
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
@@ -150,6 +152,7 @@ const MUTATIONS = [
   ["mutation-exempt-all", "the leak scan skips every path", "    if (exempt.has(rel)) continue;", "    continue;"],
   ["mutation-unanchored-skip", "the leak scan skips skip-named folders at any depth", "    if (!rel && SCAN_SKIP_ROOT.includes(e.name)) continue;", "    if (SCAN_SKIP_ROOT.includes(e.name)) continue;"],
   ["mutation-extension-filter", "the leak scan reads only some extensions", "    else if (e.isFile()) out.push(r);", "    else if (e.isFile() && /\\.(json|md|mjs)$/.test(e.name)) out.push(r);"],
+  ["mutation-drop-links", "the leak scan silently drops symlinks", "    else refused.push(r);", ""],
 ];
 for (const [name, what, from, to] of MUTATIONS) {
   const dir = scratchCopy(name);
@@ -186,6 +189,25 @@ for (const [name, what, from, to] of MUTATIONS) {
   const named = Object.keys(plants).every((rel) => r.log.includes(`${rel}: carries a withheld account's URL`));
   record("planted-nested", `node scripts/resume-from-facto.mjs --check  # card planted at ${Object.keys(plants).join(", ")}`, r.exit,
     log, r.exit !== 0 && named && !r.log.includes(bare) && !r.log.toLowerCase().includes(bare.toLowerCase()));
+}
+
+// Symlinks: exempt bytes linked to a non-exempt path, the URL as a dangling link's target,
+// and a linked folder holding a plant. Each must fail --check by name, never printing the URL.
+{
+  const dir = scratchCopy("planted-link");
+  const card = JSON.parse(readFileSync(join(dir, "data", "ojigi.json"), "utf8")).card;
+  const bare = card.replace(/^https?:\/\//, "");
+  mkdirSync(join(dir, "linked-target"), { recursive: true });
+  writeFileSync(join(dir, "linked-target", "planted.json"), JSON.stringify({ planted: card }) + "\n");
+  symlinkSync("ojigi.json", join(dir, "data", "alias.json"));
+  symlinkSync(card, join(dir, "posts", "planted-dangling"));
+  symlinkSync("../linked-target", join(dir, "scripts", "planted-dir"));
+  const links = ["data/alias.json", "posts/planted-dangling", "scripts/planted-dir"];
+  const r = sh("node", ["scripts/resume-from-facto.mjs", "--check"], dir);
+  const log = r.log.replaceAll(card, "<card>").replaceAll(bare, "<bare>");
+  const named = links.every((rel) => r.log.includes(`${rel}: is a symlink or other non-regular file`));
+  record("planted-link", `node scripts/resume-from-facto.mjs --check  # symlinks at ${links.join(", ")}`, r.exit,
+    log, r.exit !== 0 && named && !r.log.toLowerCase().includes(bare.toLowerCase()));
 }
 
 const sums = readdirSync(out).filter((f) => f !== "SHA256SUMS").sort()

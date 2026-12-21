@@ -28,7 +28,7 @@ data/site.json      ← the GitHub corpus (stats + curated highlights)   [genera
 
 | Want to… | Edit | Then |
 |---|---|---|
-| Change the opening statement | `data/profile.json` → `basics.headline` (the ONE statement) and `data/presentation.json` → `deck` (its single supporting line). The homepage deliberately does NOT render `basics.summary` — that stays résumé copy. | push |
+| Change the opening statement | `data/profile.json` → `basics.headline` and `data/presentation.json` → `deck`. Both are withheld by default (`meta.withheld.fields`) and render only once not withheld. The homepage does NOT render `basics.summary` — that stays résumé copy. | push |
 | Add / edit a case study | `data/presentation.json` → `caseStudies[]` (`name`, `kicker`, `problem`, `intervention`, `evidence`, `role`, optional `links`) | push |
 | Add/edit a job (+ résumé bullets) | `data/profile.json` → `experience[]` (`bullets` show on the résumé) | push |
 | Change availability | `data/presentation.json` → `seeking` (`label` → STATUS, `focus` → FOCUS, `places` → LOCATION; CONTACT is `basics.email`) | push |
