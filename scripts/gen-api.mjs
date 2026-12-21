@@ -26,6 +26,7 @@ import { readFile, access } from "node:fs/promises";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSchema } from "../vendor/conformance-kit/lib/schema-validate.mjs";
+import { withholdPresentation } from "./resume-withhold.mjs";
 import { writeApiFile, embedSchema as embed, jsonResponse as jsonResp, validateOpenapi } from "../vendor/conformance-kit/generators/openapi.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,7 +40,7 @@ const write = (rel, obj, opts) => writeApiFile(apiDir, rel, obj, opts);
 
 // ---- inputs: the contracts + build.mjs's own dist output ----------------------
 const resume = await readJson(join(dist, "resume.json"));        // built canonical JSON Resume
-const presentation = await readJson(join(root, "data", "presentation.json"));
+const presentation = withholdPresentation(await readJson(join(root, "data", "presentation.json"))); // deck + case-study prose withheld (resume-withhold.mjs)
 const corpus = await readJson(join(root, "data", "site.json"));  // the GitHub corpus
 const feed = (await exists(join(dist, "feed.json"))) ? await readJson(join(dist, "feed.json")) : { items: [] };
 
@@ -60,7 +61,7 @@ const profile = {
   location: b.location,
   profiles: b.profiles || [],
   skills: resume.skills || [],
-  deck: presentation.deck,
+  ...(presentation.deck !== undefined && { deck: presentation.deck }),
   now: presentation.now,
   // The authored dossier — the homepage's unit of professional value, exposed to
   // agents/parsers as the same four-answer shape it renders as.
