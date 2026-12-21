@@ -27,3 +27,24 @@ export function isWithheldPath(canonical, path) {
   const m = /^\$\.(basics|work|projects)(?:\[\d+\])?\.(\w+)/.exec(path);
   return Boolean(m && keys[m[1]].includes(m[2]));
 }
+
+// data/presentation.json prose (the home page's deck and case studies) is withheld the
+// same way, on its own switch, until Bobby signs each string in copy-clax's batch. Names
+// and links stay. Paths: "<key>" (top level), "<section>.<key>" or "<section>[].<key>".
+export const PRESENTATION_WITHHOLD_PROSE = true;
+export const PRESENTATION_WITHHELD_DEFAULT = ["deck", "caseStudies[].kicker", "caseStudies[].problem", "caseStudies[].intervention", "caseStudies[].evidence", "caseStudies[].role"];
+
+export function withholdPresentation(presentation) {
+  if (!PRESENTATION_WITHHOLD_PROSE) return presentation;
+  let view = { ...presentation };
+  for (const path of presentation?.meta?.withheld?.fields ?? PRESENTATION_WITHHELD_DEFAULT) {
+    const m = /^(?:(\w+)(\[\])?\.)?(\w+)$/.exec(path);
+    if (!m) throw new Error(`meta.withheld: unsupported path "${path}"`);
+    const [, section, each, key] = m;
+    if (!section) view = withhold(view, [key]);
+    else if (view[section] !== undefined) {
+      view[section] = each ? view[section].map((e) => withhold(e, [key])) : withhold(view[section], [key]);
+    }
+  }
+  return view;
+}
