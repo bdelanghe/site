@@ -26,6 +26,7 @@ import { readFile, access } from "node:fs/promises";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSchema } from "../vendor/conformance-kit/lib/schema-validate.mjs";
+import { withholdPresentation } from "./resume-withhold.mjs";
 import { writeApiFile, embedSchema as embed, jsonResponse as jsonResp, validateOpenapi } from "../vendor/conformance-kit/generators/openapi.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,7 +40,7 @@ const write = (rel, obj, opts) => writeApiFile(apiDir, rel, obj, opts);
 
 // ---- inputs: the contracts + build.mjs's own dist output ----------------------
 const resume = await readJson(join(dist, "resume.json"));        // built canonical JSON Resume
-const presentation = await readJson(join(root, "data", "presentation.json"));
+const presentation = withholdPresentation(await readJson(join(root, "data", "presentation.json"))); // deck + case-study prose withheld (resume-withhold.mjs)
 const corpus = await readJson(join(root, "data", "site.json"));  // the GitHub corpus
 const feed = (await exists(join(dist, "feed.json"))) ? await readJson(join(dist, "feed.json")) : { items: [] };
 
@@ -53,13 +54,14 @@ const profile = {
   id: `${SITE}/#person`,
   name: b.name,
   label: b.label,
-  headline: b.headline,
-  summary: b.summary,
+  // Absent while build.mjs withholds résumé prose (RESUME_WITHHOLD_PROSE).
+  ...(b.headline !== undefined && { headline: b.headline }),
+  ...(b.summary !== undefined && { summary: b.summary }),
   url: b.url || SITE,
   location: b.location,
   profiles: b.profiles || [],
   skills: resume.skills || [],
-  deck: presentation.deck,
+  ...(presentation.deck !== undefined && { deck: presentation.deck }),
   now: presentation.now,
   // The authored dossier — the homepage's unit of professional value, exposed to
   // agents/parsers as the same four-answer shape it renders as.
@@ -74,7 +76,7 @@ const profileSchema = {
   $id: `${SITE}/api/v1/schemas/profile.schema.json`,
   title: "profile / identity card",
   type: "object",
-  required: ["id", "name", "label", "headline", "url", "proof"],
+  required: ["id", "name", "label", "url", "proof"],
   additionalProperties: false,
   properties: {
     id: { type: "string", format: "uri" },

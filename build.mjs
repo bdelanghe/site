@@ -6,11 +6,12 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateSchema } from "./vendor/conformance-kit/lib/schema-validate.mjs";
-import { reprDigest, securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
+import { securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
 import { buildConformanceReport, renderConformanceReport } from "./vendor/conformance-kit/gates/conformance-report.mjs";
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
+import { withheldKeys, withhold, withholdPresentation } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -96,7 +97,9 @@ const site = await validateContract("site");
 // (presentation last — it decorates) so the homepage templates read one `profile`
 // object; /resume + /resume.json read canonical (JSON Resume) fields only.
 const canonical = await validateContract("profile", "jsonresume");
-const presentation = await validateContract("presentation");
+// Validated as authored, then withheld: the deck and case-study prose stay in the file
+// and out of every render (scripts/resume-withhold.mjs).
+const presentation = withholdPresentation(await validateContract("presentation"));
 const profile = { ...canonical, ...presentation };
 
 // atomic-copy — the verbal token layer (counterpart to the brand design tokens; see
@@ -116,10 +119,17 @@ const copy = (id) => {
   return copyAtoms[id];
 };
 
+// Résumé prose is withheld until Bobby's own words exist, on every surface: /, /index.md,
+// /llms.txt, /api/v1/profile.json, /resume, /resume.md, /resume.json and /resume.pdf
+// (printed from /resume) render facts only. Names, orgs, positions, dates, places, links,
+// education and keyword lists stay. The withhold is applied here, where the aliases are
+// made, so no renderer below can reach a withheld field (scripts/resume-withhold.mjs).
+const RESUME_PROSE = withheldKeys(canonical);
+
 // JSON Resume field aliases — keep the templates readable (basics.* / work / etc.).
-const basics = canonical.basics ?? {};
+const basics = withhold(canonical.basics ?? {}, RESUME_PROSE.basics);
 const name = basics.name, role = basics.label, headline = basics.headline, summary = basics.summary, email = basics.email;
-const work = canonical.work ?? [];
+const work = (canonical.work ?? []).map((w) => withhold(w, RESUME_PROSE.work));
 
 // Contact: a plain mailto link, rendered server-side (site#289). The address used to
 // ship obfuscated as `cv [at] robertdelanghe [dot] dev` and was re-formed into a link
@@ -163,7 +173,7 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 })();</script>`;
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
-const projects = canonical.projects ?? [];
+const projects = (canonical.projects ?? []).map((p) => withhold(p, RESUME_PROSE.projects));
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
@@ -281,15 +291,14 @@ const machineListHtml = `<ul class="colophon__list">
 
 // ---- complete <head> meta (SEO + social + agent), one source -------------------
 const SITE = basics.url || "https://robertdelanghe.dev";
-const OG_IMAGE = `${SITE}/brand/lockup/lockup-accent-1200.png`;
+// Default og:image: the text-free site card (node card.mjs --plain). The brand
+// lockup prints basics.headline, which is withheld prose, so it is not used here.
+const OG_IMAGE = `${SITE}/assets/cards/site.png`;
 // One source for the install/chrome colors: the <head> theme-color and the web app
 // manifest read the same literals (accent fill + paper surface — the brand tokens the
 // page already paints with: --bs-color-accent / --bs-color-paper) so they can't drift.
 const THEME_COLOR = "#943D2A";   // --bs-color-accent
 const BG_COLOR = "#FFFFFF";      // --bs-color-card (styles.css paints the body white)
-// RFC 9530 representation digest (`sha-256=:<base64>:`), per canonical doc, over the
-// bytes build.mjs itself writes (self-contained; not the later site.sha256) —
-// reprDigest is imported from the conformance kit's emitters.
 // Build provenance: the commit this artifact was built from (Cloudflare/GitHub CI env).
 // The footer SHA links to /provenance — the report of what produced + validated this build.
 const COMMIT = process.env.CF_PAGES_COMMIT_SHA || process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "";
@@ -411,9 +420,9 @@ const socialHtml = listed.map((s) => `<a rel="me" href="${esc(s.url)}">${esc(s.n
 // Dates and role names attach through the schema.org ROLE pattern: a Role node
 // carries the dates and repeats the property that points at the real value, so
 // `worksFor` still resolves to an Organization for a consumer that ignores Role.
-const jsonLd = `<script type="application/ld+json">${JSON.stringify({
+const personLd = (description) => `<script type="application/ld+json">${JSON.stringify({
   "@context": "https://schema.org", "@type": "Person",
-  name, url: SITE, jobTitle: role, description: headline,
+  name, url: SITE, jobTitle: role, description,
   email: email ? `mailto:${email}` : undefined,
   address: basics.location
     ? {
@@ -465,6 +474,7 @@ const jsonLd = `<script type="application/ld+json">${JSON.stringify({
   })),
   sameAs: social.map((s) => s.url),
 }).replace(/</g, "\\u003c")}</script>`;
+const jsonLd = personLd(headline ?? role);
 
 // generic: link a name to its url if present (work orgs, education institutions, projects)
 const linkName = (nm, url) => (url ? `<a href="${esc(url)}">${esc(nm)}</a>` : esc(nm));
@@ -551,12 +561,13 @@ const caseLinks = (c) => (c.links || []).length
     c.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")
   }</ul>`
   : "";
-const caseRow = (label, value, extra = "") =>
-  `<div class="case__row"><dt class="bs-text-label case__k">${label}</dt><dd class="case__v">${esc(value)}${extra}</dd></div>`;
+const caseRow = (label, value, extra = "") => value || extra
+  ? `<div class="case__row"><dt class="bs-text-label case__k">${label}</dt><dd class="case__v">${value ? esc(value) : ""}${extra}</dd></div>`
+  : "";
 const caseEntry = (c) => `<li class="case">
           <div class="case__body">
             <h3 class="case__name">${esc(c.name)}</h3>
-            <p class="case__kicker">${esc(c.kicker)}</p>
+            ${c.kicker ? `<p class="case__kicker">${esc(c.kicker)}</p>` : ""}
             <dl class="case__rows">
               ${caseRow(copy("case.problem"), c.problem)}
               ${caseRow(copy("case.intervention"), c.intervention)}
@@ -853,12 +864,12 @@ const workList = `<ul class="projects">
       </ul>`;
 
 // Homepage social card (og:image): the personal home card if it's been generated
-// (foregrounds the person, not the org), else the brand lockup. See .github/workflows/cards.yml.
+// (foregrounds the person, not the org), else the text-free site card. See .github/workflows/cards.yml.
 const homeOgImage = (await exists(join(root, "assets", "cards", "home.png"))) ? "/assets/cards/home.png" : OG_IMAGE;
 const html = `<!doctype html>
 <html lang="en">
 <head>
-  ${head({ title: `${name} — ${role}`, description: `${role} — ${headline}`, path: "/", ogImage: homeOgImage, mdAlt: "/index.md" })}
+  ${head({ title: `${name} — ${role}`, description: headline ? `${role} — ${headline}` : role, path: "/", ogImage: homeOgImage, mdAlt: "/index.md" })}
   ${jsonLd}
 </head>
 <body>
@@ -874,7 +885,7 @@ const html = `<!doctype html>
     </header>
 
     <section class="statement">
-      <h1>${esc(headline)}</h1>
+      <h1>${esc(headline ?? name)}</h1>
       ${deck ? `<p class="deck">${esc(deck)}</p>` : ""}
       <nav class="links">
         ${linksHtml}
@@ -992,7 +1003,9 @@ const resumeDoc = {
   // Drop the plaintext email from the published JSON — it's a stable, machine-readable
   // URL, i.e. prime scrape bait. The address still reaches humans on the rendered page
   // (a plain mailto link). email is optional in JSON Resume, so this stays valid.
-  basics: (({ email: _drop, ...rest }) => rest)(canonical.basics ?? {}),
+  basics: (({ email: _drop, ...rest }) => rest)(basics),
+  work: work,
+  projects: projects,
   // Drop the internal worklog pointer — it references the private evidence base
   // (bdelanghe/worklog) and must never reach the public /resume.json. Kept in the
   // canonical doc for authoring; stripped here at the publish boundary.
@@ -1015,7 +1028,7 @@ const resumeHtml = `<!doctype html>
 <head>
 ${head({ title: `${name} — ${copy("head.resume.label")}`, description: `${copy("head.resume.label")} — ${name}, ${role}.`, path: "/resume", appCss: false, mdAlt: "/resume.md" })}
 <link rel="alternate" type="application/json" href="/resume.json" title="JSON Résumé (machine-readable)">
-${jsonLd}
+${personLd(headline ?? role)}
 <style>
   @page { margin: 14mm; }
   * { box-sizing: border-box; }
@@ -1049,13 +1062,13 @@ ${jsonLd}
   <article class="doc">
   <header>
     <h1>${esc(name)}</h1>
-    <p class="r-title">${esc(role)}${headline ? ` · ${esc(headline)}` : ""}</p>
+    <p class="r-title">${esc(role)}${basics.headline ? ` · ${esc(basics.headline)}` : ""}</p>
     <p class="r-contact">${rLocation ? esc(rLocation) + " · " : ""}${rLinks}</p>
     <a class="r-print" href="/">&larr;&nbsp;${copy("nav.home")}</a>
     <a class="r-print" href="/resume.pdf" download="${name.split(" ").join("-")}-Resume.pdf">${copy("resume.download")}&nbsp;&darr;</a>
     ${googleDocsUrl ? `<a class="r-print" href="${esc(googleDocsUrl)}" target="_blank" rel="noopener">${copy("resume.comment")}</a>` : ""}
   </header>
-  <p class="r-summary">${esc(summary)}</p>
+  ${basics.summary ? `<p class="r-summary">${esc(basics.summary)}</p>` : ""}
   ${rSkills ? `<h2>${copy("resume.section.skills")}</h2>${rSkills}` : ""}
   <h2>${copy("resume.section.experience")}</h2>${rExp}
   ${projects.length ? `<h2>${copy("resume.section.projects")}</h2>${rProjects}` : ""}
@@ -1217,7 +1230,6 @@ ${posts.length
 await writeFile(join(dist, "blog.md"), blogMd);
 
 await mkdir(join(dist, "blog"), { recursive: true });
-const postReprs = []; // [route, Repr-Digest] for each post's canonical HTML doc
 for (const p of posts) {
   const url = SITE + postUrl(p);
   // Per-article social card (og:image) if one's been generated; else the brand default.
@@ -1273,7 +1285,6 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
 </html>
 `;
   await writeFile(join(dist, "blog", `${p.slug}.html`), ph);
-  postReprs.push([postUrl(p), reprDigest(ph)]);
   // Markdown sibling — the post's frontmatter title/description + its already-interpolated
   // body source, served as text/markdown at the sibling URL (advertised via head() mdAlt).
   const postMd = `# ${p.meta.title}
@@ -1292,7 +1303,7 @@ const feedUpdated = posts[0]?.meta.date ? iso(posts[0].meta.date) : iso(site.gen
 const atom = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>${esc(name)} — Writing</title>
-  <subtitle>${esc(tokens.brandDesc || headline)}</subtitle>
+  <subtitle>${esc(tokens.brandDesc || headline || role)}</subtitle>
   <link href="${SITE}/feed.xml" rel="self"/>
   <link href="${HUB}" rel="hub"/>
   <link href="${SITE}/blog"/>
@@ -1313,7 +1324,7 @@ const jsonFeed = {
   version: "https://jsonfeed.org/version/1.1",
   title: `${name} — Writing`,
   home_page_url: `${SITE}/blog`, feed_url: `${SITE}/feed.json`,
-  description: tokens.brandDesc || headline,
+  description: tokens.brandDesc || headline || role,
   hubs: [{ type: "WebSub", url: HUB }],
   authors: [{ name: name, url: SITE }],
   items: posts.map((p) => ({ id: SITE + postUrl(p), url: SITE + postUrl(p), title: p.meta.title, summary: p.meta.description, date_published: iso(p.meta.date), tags: p.meta.tags || [] })),
@@ -1350,21 +1361,21 @@ for (const f of [bFonts, bTokens, bBase, ...bFontFiles.values()]) {
 const mdLink = (label, href) => `[${label}](${href.startsWith("/") ? SITE + href : href})`;
 const mailMd = email ? mdLink(email, `mailto:${email}`) : ""; // the twin of mailLink (site#289)
 const indexMd = `# ${name} — ${role}
-
-> ${headline}
-${deck ? `\n${deck}\n` : ""}${cityLine ? `\n${cityLine}\n` : ""}${s ? `\n## ${copy("now.eyebrow")}\n${[
+${headline ? `\n> ${headline}\n` : ""}${deck ? `\n${deck}\n` : ""}${cityLine ? `\n${cityLine}\n` : ""}${s ? `\n## ${copy("now.eyebrow")}\n${[
   s.role ? `- **${copy("now.at")}** — ${s.roleHref ? mdLink(s.role, s.roleHref) : s.role}` : "",
   email ? `- **${copy("now.contact")}** — ${mailMd}` : "",
   s.note ? `- ${s.noteHref ? mdLink(s.note, s.noteHref) : s.note}` : "",
 ].filter(Boolean).join("\n")}\n` : ""}
 ## ${copy("work.eyebrow")}
-${caseStudies.map((c, i) => `### ${String(i + 1).padStart(2, "0")} ${c.name}
-${c.kicker}
-
-- **${copy("case.problem")}** — ${c.problem}
-- **${copy("case.intervention")}** — ${c.intervention}
-- **${copy("case.evidence")}** — ${c.evidence}${(c.links || []).length ? ` (${c.links.map((l) => mdLink(l.label, l.href)).join(", ")})` : ""}
-- **${copy("case.role")}** — ${c.role}`).join("\n\n")}
+${caseStudies.map((c, i) => [
+  `### ${String(i + 1).padStart(2, "0")} ${c.name}`,
+  c.kicker ? `${c.kicker}\n` : "",
+  c.problem ? `- **${copy("case.problem")}** — ${c.problem}` : "",
+  c.intervention ? `- **${copy("case.intervention")}** — ${c.intervention}` : "",
+  c.evidence ? `- **${copy("case.evidence")}** — ${c.evidence}${(c.links || []).length ? ` (${c.links.map((l) => mdLink(l.label, l.href)).join(", ")})` : ""}`
+    : (c.links || []).length ? c.links.map((l) => `- ${mdLink(l.label, l.href)}`).join("\n") : "",
+  c.role ? `- **${copy("case.role")}** — ${c.role}` : "",
+].filter(Boolean).join("\n")).join("\n\n")}
 
 ## ${copy("background.eyebrow")}
 ${work.map((w) => `- **${w.name}**${w.position ? ` · ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.summary ? ` — ${w.summary}` : ""}`).join("\n")}
@@ -1383,12 +1394,10 @@ const rLinksMd = listed.map((sp) => mdLink(sp.network, sp.url)).join(" · ");
 const rContactMd = [rLocation, rLinksMd, mailMd].filter(Boolean).join(" · ");
 const resumeMd = `# ${name}
 
-${role}${headline ? ` · ${headline.replace(/\.$/, "")}` : ""}
+${role}${basics.headline ? ` · ${basics.headline.replace(/\.$/, "")}` : ""}
 
 ${rContactMd}
-
-${summary}
-${skills.length ? `\n## ${copy("resume.section.skills")}\n${skills.map((g) => g.keywords?.length ? `- **${g.name}**: ${g.keywords.join(", ")}` : `- ${g.name}`).join("\n")}\n` : ""}
+${basics.summary ? `\n${basics.summary}\n` : ""}${skills.length ? `\n## ${copy("resume.section.skills")}\n${skills.map((g) => g.keywords?.length ? `- **${g.name}**: ${g.keywords.join(", ")}` : `- ${g.name}`).join("\n")}\n` : ""}
 ## ${copy("resume.section.experience")}
 ${work.map((w) => `### ${w.name}${w.position ? ` — ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.location ? `\n${w.location}` : ""}${w.summary ? `\n\n${w.summary}` : ""}${(w.highlights?.length ? w.highlights : []).map((b) => `\n- ${b}`).join("")}`).join("\n\n")}
 ${projects.length ? `\n## ${copy("resume.section.projects")}\n${projByEntity.map(({ entity, items }) => {
@@ -1432,7 +1441,7 @@ if (ipsoCard) {
 const webmanifest = webManifest({
   name: `${name} — ${role}`,
   shortName: name.split(" ")[0], // ≤12-char home-screen label (PWA convention)
-  description: headline,
+  description: headline ?? role,
   themeColor: THEME_COLOR,
   backgroundColor: BG_COLOR,
   display: "standalone",
@@ -1446,17 +1455,14 @@ await writeFile(join(dist, "site.webmanifest"), JSON.stringify(webmanifest, null
 
 // ---- agent + crawler affordances, from the same contract ----------------------
 const llms = `# ${name}
-> ${headline}
-
-${summary}
-
+${headline ? `> ${headline}\n` : ""}${summary ? `\n${summary}\n` : ""}
 ${role}${cityLine ? ` · ${cityLine}` : ""}
 
 ## ${copy("llms.links")}
 ${profile.links.filter((l) => !l.href.startsWith("mailto:")).map((l) => `- [${l.label}](${l.href.startsWith("/") ? SITE + l.href : l.href})`).join("\n")}
 
 ## ${copy("llms.work")}
-${caseStudies.map((c) => `- ${c.name} — ${c.kicker}: ${c.intervention}${(c.links || []).length ? ` (${c.links.map((l) => `[${l.label}](${l.href})`).join(", ")})` : ""}`).join("\n")}
+${caseStudies.map((c) => `- ${c.name}${c.kicker ? ` — ${c.kicker}` : ""}${c.intervention ? `: ${c.intervention}` : ""}${(c.links || []).length ? ` (${c.links.map((l) => `[${l.label}](${l.href})`).join(", ")})` : ""}`).join("\n")}
 - [${copy("corpus.eyebrow")}](${SITE}/archive): ${highlights.map((h) => h.name).join(", ")}
 ${posts.length ? `\n## ${copy("nav.writing")}\n${posts.map((p) => `- [${p.meta.title}](${SITE}${postUrl(p)}): ${p.meta.description}`).join("\n")}\n` : ""}
 ## ${copy("llms.md")}
@@ -1494,8 +1500,7 @@ await writeFile(join(dist, "llms.txt"), llms);
 //      re-proven every build by a gate that BLOCKS on failure, so it can't drift from
 //      reality without turning CI red (see that file's _gates map).
 //   2. in-process build-facts — what THIS render self-checks and so asserts most
-//      directly: RFC 9530 Repr-Digest headers (written into dist/_headers below),
-//      llms.txt + the Markdown siblings, the Atom feed.
+//      directly: llms.txt + the Markdown siblings, the Atom feed.
 //   3. $CONFORMANCE_EVIDENCE / $CONFORMANCE_LONE_FINDINGS — a deploy/CI step may
 //      override any field with a live-captured value (e.g. the real lone findings).
 // HONEST: the manual + external GATING criteria (manual WCAG audit, OWASP ASVS L2,
@@ -1511,7 +1516,7 @@ const air = await evaluateAiReadability({ dist, siblingIgnore: ["404"] });
 const atomOk = /<feed[\s>]/.test(atom) && /<id>/.test(atom) && /<updated>/.test(atom) &&
   (posts.length === 0 || /<entry>/.test(atom));
 const buildFacts = {
-  contentDigests: { reprDigestHeaders: true },
+  contentDigests: { reprDigestHeaders: false },
   aiReadability: air.aiReadability,
   feeds: { atomValid: atomOk },
 };
@@ -1574,12 +1579,6 @@ const CONF_EVIDENCE_LINKS = {
   "security.no-critical-vulns": `${REPO}/actions/workflows/brand-checks.yml`,
   "semantic.jsonld-shacl": `${REPO}/actions/workflows/shacl.yml`,
   "semantic.commonmark": `${REPO}/actions/workflows/seo.yml`,
-
-  // RFC 9530 Repr-Digest per canonical doc. There is no URL that shows these: they
-  // are response headers, computed here and written to dist/_headers, which Cloudflare
-  // consumes as configuration rather than serving. So the evidence is the code that
-  // computes them over the exact bytes it just wrote.
-  "integrity.content-digests": `${REPO}/blob/main/build.mjs`,
 };
 // NO DEFAULT. Every criterion not named above gets NO evidence link, and the kit's
 // renderer already omits one when this returns undefined — the `?? "/provenance"` that
@@ -1826,7 +1825,6 @@ await writeFile(join(dist, "toolchain.md"), colophonMd);
 await writeFile(join(dist, "_redirects"), "/colophon /toolchain 301\n/colophon.md /toolchain.md 301\n/favicon.ico /brand/favicon-32.png 301\n");
 
 // ---- standalone pages (pages/*.md) at their own paths ------------------------------
-const pageReprs = []; // [route, Repr-Digest]
 for (const p of pages) {
   const up = p.meta.parent ? pageByPath[p.meta.parent] : null;
   const back = up
@@ -1860,7 +1858,6 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, descriptio
 `;
   await mkdir(dirname(join(dist, `${p.meta.path}.html`)), { recursive: true });
   await writeHtml(`${p.meta.path.slice(1)}.html`, ph);
-  pageReprs.push([p.meta.path, reprDigest(ph)]);
   const pageMd = `# ${p.meta.title}
 
 > ${p.meta.description}
@@ -2086,27 +2083,6 @@ await writeFile(join(dist, "interests.md"), interestsMd);
 // rules, which would emit a malformed double Cache-Control. Plus UTF-8 on text
 // assets (Cloudflare otherwise sends text/plain with no charset → Latin-1 mojibake).
 const htmlRoutes = ["/", "/resume", "/archive", "/blog", "/provenance", "/conformance", "/toolchain", "/interests", ...posts.map(postUrl), ...pages.map((p) => p.meta.path)];
-// RFC 9530 Repr-Digest per canonical doc, computed over the exact bytes written above
-// (self-contained — not the later site.sha256). Scoped to the canonical documents, not
-// fingerprinted assets. Every canonical document carries one; /provenance is the ONE
-// deliberate omission: gen-attestation.mjs stamps @@COMMIT@@/@@DATE@@ into
-// provenance.html AFTER this build, so a build-time digest would not match the
-// served bytes. The digest is added in the SAME rule block as Cache-Control
-// (Cloudflare _headers merges overlapping rules — one block per route avoids duplication).
-const reprByRoute = {
-  "/": reprDigest(html),
-  "/resume": reprDigest(resumeHtml),
-  "/archive": reprDigest(archiveHtml),
-  "/blog": reprDigest(blogHtml),
-  "/conformance": reprDigest(conformanceHtml),
-  "/toolchain": reprDigest(colophonHtml),
-  "/interests": reprDigest(interestsHtml),
-  ...Object.fromEntries(postReprs),
-  ...Object.fromEntries(pageReprs),
-  "/feed.xml": reprDigest(atom),
-  "/feed.json": reprDigest(jsonFeedStr),
-};
-const reprLine = (r) => (reprByRoute[r] ? `\n  Repr-Digest: ${reprByRoute[r]}` : "");
 // Explicit Markdown routes, not the kit's default `/*.md` wildcard: a wildcard
 // Content-Type rule matches by PATH PATTERN, not by whether a file actually exists —
 // requesting a nonexistent/mistyped .md path (e.g. the bare "/.md" someone might try,
@@ -2141,10 +2117,8 @@ const securityHeaders = `/*
 `;
 await writeFile(join(dist, "_headers"),
   securityHeaders +
-  htmlRoutes.map((r) => `${r}\n  Cache-Control: public, max-age=600, stale-while-revalidate=3600${reprLine(r)}`).join("\n") +
-  `\n/feed.xml\n  Repr-Digest: ${reprByRoute["/feed.xml"]}\n` +
-  `/feed.json\n  Repr-Digest: ${reprByRoute["/feed.json"]}\n` +
-  `/styles.*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
+  htmlRoutes.map((r) => `${r}\n  Cache-Control: public, max-age=600, stale-while-revalidate=3600`).join("\n") +
+  `\n/styles.*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/css/*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/tokens/*.css\n  Cache-Control: public, max-age=31536000, immutable\n` +
   `/brand/css/fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n` +
