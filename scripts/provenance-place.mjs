@@ -5,7 +5,8 @@
 //
 //   PROVENANCE_TAG=1 node build.mjs          # dist-prov/, atoms carry data-src (provenance-tag.mjs)
 //   node scripts/provenance-place.mjs --graph copy-graph.json [--evidence evidence.json]
-//        [--pages /,/resume,/blog] [--out report.json] [--overlay dir] [--check]
+//        [--pages /,/resume,/blog] [--out report.json] [--annotations annotations.jsonld] [--overlay dir] [--check]
+//   report.json holds counts; annotations.jsonld holds every placement and flag (provenance-annotations.mjs)
 //
 // Placement: for each page, a headless browser records, per atom, its node id (or none),
 // its DOM path and its bounding box. An atom is
@@ -34,6 +35,7 @@ const pages = arg("pages", "/,/resume,/blog").split(",");
 const graphPath = arg("graph");
 const evidencePath = arg("evidence");
 const outPath = arg("out", join(root, "provenance-report.json"));
+const annoPath = arg("annotations", join(dirname(outPath), "annotations.jsonld"));
 const overlayDir = arg("overlay");
 const CHECK = process.argv.includes("--check");
 const SITE = "robertdelanghe.dev";
@@ -111,8 +113,13 @@ const collect = () => {
   const atoms = [];
   // text: group visible runs by the nearest data-src element, else by parent element
   const groups = new Map();
+  // offsets count every text node under body, in tree order: that is document.body.textContent,
+  // which TextPositionSelector and TextQuoteSelector index into
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const bodyText = document.body.textContent;
+  let off = 0;
   for (let t; (t = walker.nextNode());) {
+    const start = off; off += t.nodeValue.length;
     const txt = t.nodeValue.replace(/\s+/g, " ").trim();
     if (!/[\p{L}\p{N}]/u.test(txt)) continue; // glyphs and separators carry no copy
     const p = t.parentElement;
@@ -124,13 +131,18 @@ const collect = () => {
     // nearest ancestor with data-src that wholly owns this run (an outer span of a nested mark wins only if no inner)
     const owner = p.closest("[data-src]");
     const key = owner || p;
-    const g = groups.get(key) || { el: key, src: owner ? owner.getAttribute("data-src") : null, text: [], rects: [] };
+    const g = groups.get(key) || { el: key, src: owner ? owner.getAttribute("data-src") : null, text: [], rects: [], start, end: off };
+    // first and last text node of the group, trimmed to the visible run
+    const lead = t.nodeValue.length - t.nodeValue.trimStart().length, trail = t.nodeValue.length - t.nodeValue.trimEnd().length;
+    if (!g.text.length) g.start = start + lead;
+    g.end = off - trail;
     g.text.push(txt); g.rects.push(...rects);
     groups.set(key, g);
   }
+  const quote = (s, e) => ({ exact: bodyText.slice(s, e), prefix: bodyText.slice(Math.max(0, s - 32), s), suffix: bodyText.slice(e, e + 32) });
   for (const g of groups.values()) {
     const xs = g.rects.map((r) => r.left), ys = g.rects.map((r) => r.top), xe = g.rects.map((r) => r.right), ye = g.rects.map((r) => r.bottom);
-    atoms.push({ kind: "text", src: g.src, text: g.text.join(" "), dom: path(g.el),
+    atoms.push({ kind: "text", src: g.src, text: g.text.join(" "), dom: path(g.el), pos: { start: g.start, end: g.end }, quote: quote(g.start, g.end),
       box: box({ left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xe) - Math.min(...xs), height: Math.max(...ye) - Math.min(...ys) }) });
   }
   // attr: head metadata (page-level, no box) and alt/aria-label/title on visible elements
@@ -225,7 +237,7 @@ for (const pg of pages) {
         // a claim of provenance the graph does not back
         const held = norm(String(nodes.get(a.src).props.value ?? nodes.get(a.src).props.name ?? "").replace(/<[^>]+>/g, ""));
         const shown = norm(a.text);
-        if (a.kind === "text" && !held) { a.class = "noProvenance"; a.reason = "node is an empty slot: the rendered text is not in the graph"; continue; }
+        if (a.kind === "text" && !held) { a.class = "noProvenance"; a.withheld = true; a.reason = "withheld slot (by design): the graph holds '' until Bobby signs the words, so the rendered text is not in the graph"; continue; }
         if (a.kind === "text" && held !== shown && !shown.includes(held) && jaccard(grams(held), grams(shown)) < 0.9) { a.class = "noProvenance"; a.reason = "value drift: rendered text differs from the node value"; a.held = held.slice(0, 120); continue; }
         a.class = "used"; continue;
       }
@@ -279,7 +291,7 @@ for (const pg of pages) {
       used: used.length, usedNodes: used.filter((id) => !id.startsWith("token:")).length, usedTokens: usedTokens.size,
       unused: unused.graph.length, unusedTokens: unused.tokens.length,
       duplicated: duplicated.length,
-      noProvenance: noProv.length,
+      noProvenance: noProv.length, withheld: noProv.filter((a) => a.withheld).length,
       noProvenanceByKind: Object.fromEntries(["text", "attr", "style"].map((k) => [k, noProv.filter((a) => a.kind === k).length])),
       noProvenanceByReason: noProv.reduce((m, a) => ((m[a.reason] = (m[a.reason] || 0) + 1), m), {}),
       byMethod: atoms.reduce((m, a) => (a.method && (m[a.method] = (m[a.method] || 0) + 1), m), {}),
@@ -296,7 +308,13 @@ await browser.close(); server.close();
 
 const placedAnywhere = new Set(Object.values(report.pages).flatMap((r) => r.atoms.filter((a) => a.src).map((a) => a.src)));
 report.unusedAcrossPages = graph.vertices.filter((v) => inScope(v) && !placedAnywhere.has(v.id)).map((v) => ({ id: v.id, kind: v.props.kind, empty: !v.props.value }));
-writeFileSync(outPath, JSON.stringify(report, null, 1) + "\n");
+// annotations.jsonld: every placement and flag as a W3C Web Annotation; report.json keeps the counts
+const { placementAnnotations, annotationPage, collection } = await import("./provenance-annotations.mjs");
+const collId = `https://${SITE}/provenance/annotations.jsonld`;
+const annoPages = pages.map((pg) => annotationPage(`${collId}#page${pg}`, placementAnnotations({ report, pg, origin: `https://${SITE}`, viewport: { width: 1280, height: 900 } })));
+writeFileSync(annoPath, JSON.stringify(collection({ id: collId, label: `Placements on ${SITE} at ${commit.slice(0, 12)}`, pages: annoPages }), null, 1) + "\n");
+const slim = { ...report, annotations: annoPath, pages: Object.fromEntries(Object.entries(report.pages).map(([pg, r]) => [pg, { entity: r.entity, size: r.size, counts: { ...r.counts, annotations: annoPages[pages.indexOf(pg)].items.length }, statement: r.statement, unused: r.unused, duplicated: r.duplicated.length }])) };
+writeFileSync(outPath, JSON.stringify(slim, null, 1) + "\n");
 let failed = false;
 for (const [pg, r] of Object.entries(report.pages)) {
   const c = r.counts;
