@@ -13,6 +13,7 @@ import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { withheldKeys, withhold } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { degreeOf } from "./scripts/fmt-degree.mjs";
 import { publicMeta } from "./scripts/resume-publish-meta.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -451,7 +452,7 @@ const personLd = (description) => `<script type="application/ld+json">${JSON.str
   })),
   hasCredential: education.map((e) => ({
     "@type": "EducationalOccupationalCredential",
-    name: [e.studyType, e.area].filter(Boolean).join(", "),
+    name: degreeOf(e),
     credentialCategory: e.studyType,
     about: e.area,
     recognizedBy: { "@type": "CollegeOrUniversity", name: e.institution, url: e.url },
@@ -501,7 +502,7 @@ const entry = (w, i) =>
 // summary — it can't share the work-shaped entry() mapper above (name/position/summary),
 // or those fields render as "undefined". Mirrors /resume's rEdu: institution · degree.
 const eduEntry = (e) => { // (index unused: education never carries summary prose)
-  const degree = [e.studyType, e.area].filter(Boolean).join(", ");
+  const degree = degreeOf(e);
   return `<li class="entry"><p class="entry__when">${esc(fmtRange(e.startDate, e.endDate))}</p><div class="entry__body">` +
     `<p class="entry__org">${linkName(e.institution, e.url)}${degree ? ` · <span class="entry__role">${esc(degree)}</span>` : ""}</p>` +
     `</div></li>`;
@@ -982,7 +983,7 @@ const rProjects = projByEntity.map(({ entity, items }) => {
       </section>`;
 }).join("");
 const rEdu = education.map((e) => {
-  const degree = [e.studyType, e.area].filter(Boolean).join(", ");
+  const degree = degreeOf(e);
   return `
       <section class="r-job"><p class="r-job__head"><span class="r-job__org">${linkName(e.institution, e.url)}</span> <span class="r-job__when">${esc(fmtRange(e.startDate, e.endDate))}</span></p>${degree ? `<p class="r-job__role">${esc(degree)}</p>` : ""}</section>`;
 }).join("");
@@ -1377,7 +1378,7 @@ ${c.kicker}
 
 ## ${copy("background.eyebrow")}
 ${work.map((w) => `- **${w.name}**${w.position ? ` · ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.summary ? ` — ${w.summary}` : ""}`).join("\n")}
-${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
+${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = degreeOf(e); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
 ## ${copy("llms.links")}
 ${profile.links.map((l) => l.href.startsWith("mailto:") ? `- ${mailMd}` : `- ${mdLink(l.label, l.href)}`).join("\n")}
 `;
@@ -1406,7 +1407,7 @@ ${projects.length ? `\n## ${copy("resume.section.projects")}\n${projByEntity.map
   return `### ${entity}${when ? ` (${when})` : ""}${roles ? ` · ${roles}` : ""}\n${bullets}`;
 }).join("\n\n")}\n` : ""}
 ## ${copy("resume.section.education")}
-${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `### ${e.institution}${d ? ` — ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n\n")}
+${education.map((e) => { const d = degreeOf(e); return `### ${e.institution}${d ? ` — ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n\n")}
 `;
 await writeFile(join(dist, "resume.md"), resumeMd);
 
