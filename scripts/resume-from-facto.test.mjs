@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { render, exportSnapshot, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
@@ -18,18 +19,26 @@ test("the committed profile is byte-identical to what the snapshot generates", (
 
 test("a hand edit to withheld text is refused", () => {
   const legacy = clone();
-  legacy.work[1].highlights[0] += " (edited)";
+  legacy.work[2].highlights[0] += " (edited)";
   const { errors } = render(snapshot, legacy);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /^work\.1\.highlights\.0: committed text is not the withheld text/);
+  assert.match(errors[0], /^work\.2\.highlights\.0: committed text is not the withheld text/);
 });
 
 test("deleting withheld text is refused", () => {
   const legacy = clone();
-  delete legacy.basics.summary;
+  delete legacy.basics.headline;
   const { errors } = render(snapshot, legacy);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /^basics\.summary: withheld text is missing/);
+  assert.match(errors[0], /^basics\.headline: withheld text is missing/);
+});
+
+test("a hand edit to signed text does not survive generation", () => {
+  const legacy = clone();
+  legacy.basics.summary += " (edited)";
+  const { resume, errors } = render(snapshot, legacy);
+  assert.deepEqual(errors, []);
+  assert.equal(resume.basics.summary, clone().basics.summary);
 });
 
 test("a hand edit to a fact does not survive generation", () => {
@@ -127,13 +136,38 @@ test("an unsigned derivedFrom source keeps the slot withheld", () => {
 
 test("a snapshot slot signed by Bobby renders its value and leaves the withheld set", () => {
   const signed = structuredClone(snapshot);
-  const slot = signed.vertices.find((v) => v.iri.endsWith("/resume/basics.summary"));
+  const slot = signed.vertices.find((v) => v.iri.endsWith("/resume/basics.headline"));
   Object.assign(slot.props, { authorKind: "bobby", signedBy: "test", sigRef: "test", value: "SIGNED" });
   const { resume, withheld, errors } = render(signed, clone());
   assert.deepEqual(errors, []);
-  assert.equal(resume.basics.summary, "SIGNED");
-  assert.ok(!withheld.includes("basics.summary"));
-  assert.deepEqual(resume.meta.withheld.fields, ["basics.headline", "work[].summary", "work[].highlights", "projects[].description"]);
+  assert.equal(resume.basics.headline, "SIGNED");
+  assert.ok(!withheld.includes("basics.headline"));
+  const entry = resume.meta.withheld.except.find((e) => e.path === "basics.headline");
+  assert.deepEqual(entry, { path: "basics.headline", sha256: createHash("sha256").update(JSON.stringify("SIGNED")).digest("hex"), sigRef: "test" });
+  assert.equal(resume.meta.withheld.fields, undefined);
+});
+
+test("the snapshot's signed slots release their keys through except entries", () => {
+  const { resume } = render(snapshot, clone());
+  assert.deepEqual(resume.meta.withheld.except.map((e) => e.path), ["basics.summary", "work[1].highlights"]);
+  for (const e of resume.meta.withheld.except) assert.equal(e.sigRef, "chitin:intent/8cb5d4f859b8");
+});
+
+test("a key is not released while any of its slots is unsigned", () => {
+  const partial = structuredClone(snapshot);
+  const slot = partial.vertices.find((v) => v.iri.endsWith("/resume/work[1].highlights[0]"));
+  assert.ok(slot, "fixture slot exists");
+  Object.assign(slot.props, { authorKind: "agent", signedBy: undefined, sigRef: undefined, signedAt: undefined });
+  const { resume } = render(partial, clone());
+  assert.ok(!resume.meta.withheld.except.some((e) => e.path === "work[1].highlights"));
+});
+
+test("a key signed under two sigRefs is refused", () => {
+  const mixed = structuredClone(snapshot);
+  const slot = mixed.vertices.find((v) => v.iri.endsWith("/resume/work[1].highlights[0]"));
+  slot.props.sigRef = "other";
+  const { errors } = render(mixed, clone());
+  assert.ok(errors.some((e) => /^work\[1\]\.highlights: signed under more than one sigRef/.test(e)), errors.join("\n"));
 });
 
 test("meta._source is refused at the publish boundary, and the generated profile carries none", () => {
