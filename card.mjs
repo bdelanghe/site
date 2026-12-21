@@ -31,6 +31,9 @@ const personName = basics.name || "Robert DeLanghe";
 // --home renders the personal site card (foregrounds the person, not the org) used
 // as the homepage og:image; without it, this is a per-post card (org eyebrow + title).
 const home = process.argv.includes("--home");
+// --plain renders the text-free site card (bar and door mark only): the default
+// og:image for every page without its own card, so no prose ships inside an image.
+const plain = process.argv.includes("--plain");
 
 let title = arg("--title");
 const slug = arg("--slug");
@@ -60,7 +63,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   <svg class="door" viewBox="0 0 132 140" fill="none" stroke="${C.accentInkSoft}" stroke-width="3">
     <rect x="1" y="1" width="130" height="138" rx="10"/><rect x="41" y="44" width="50" height="95" rx="6"/>
     <circle cx="80" cy="92" r="4.5" fill="${C.statusWarning}" stroke="none"/></svg>
-${home ? `  <div class="eyebrow">robertdelanghe.dev</div>
+${plain ? "" : home ? `  <div class="eyebrow">robertdelanghe.dev</div>
   <div><h1>${esc(personName)}</h1>${basics.label ? `<div class="role">${esc(basics.label)}</div>` : ""}</div>
   ${basics.headline ? `<div class="foot">${esc(basics.headline)}</div>` : "<div></div>"}`
        : `  <div class="eyebrow">${esc(org)}</div>
@@ -70,4 +73,4 @@ ${home ? `  <div class="eyebrow">robertdelanghe.dev</div>
 
 const out = arg("--out", join(here, "card.html"));
 await writeFile(out, html);
-console.log(`✓ card html → ${out}  | ${home ? `home: ${personName}` : `title: ${title}`}`);
+console.log(`✓ card html → ${out}  | ${plain ? "plain: no text" : home ? `home: ${personName}` : `title: ${title}`}`);

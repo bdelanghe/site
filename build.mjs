@@ -289,7 +289,9 @@ const machineListHtml = `<ul class="colophon__list">
 
 // ---- complete <head> meta (SEO + social + agent), one source -------------------
 const SITE = basics.url || "https://robertdelanghe.dev";
-const OG_IMAGE = `${SITE}/brand/lockup/lockup-accent-1200.png`;
+// Default og:image: the text-free site card (node card.mjs --plain). The brand
+// lockup prints basics.headline, which is withheld prose, so it is not used here.
+const OG_IMAGE = `${SITE}/assets/cards/site.png`;
 // One source for the install/chrome colors: the <head> theme-color and the web app
 // manifest read the same literals (accent fill + paper surface — the brand tokens the
 // page already paints with: --bs-color-accent / --bs-color-paper) so they can't drift.
@@ -862,7 +864,7 @@ const workList = `<ul class="projects">
       </ul>`;
 
 // Homepage social card (og:image): the personal home card if it's been generated
-// (foregrounds the person, not the org), else the brand lockup. See .github/workflows/cards.yml.
+// (foregrounds the person, not the org), else the text-free site card. See .github/workflows/cards.yml.
 const homeOgImage = (await exists(join(root, "assets", "cards", "home.png"))) ? "/assets/cards/home.png" : OG_IMAGE;
 const html = `<!doctype html>
 <html lang="en">
