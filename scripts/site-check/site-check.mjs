@@ -5,8 +5,9 @@
 //   SITE_CHECK_PAGES=/,/resume node site-check.mjs http://127.0.0.1:8080   (explicit pages, local only)
 //
 // Fails closed: an empty sitemap, a colour outside sRGB, a missing or mismatched pin, or (when
-// CI is set) a missing Impeccable engine or any narrowing override (SITE_CHECK_PAGES,
-// SITE_CHECK_SKIP) stops the run with exit 2. Pins live in code (lib.mjs), not in env.
+// CI is set) a missing Impeccable engine or any local-only override (SITE_CHECK_PAGES,
+// SITE_CHECK_SKIP, SITE_CHECK_MODULES, SITE_CHECK_CHANNEL) stops the run with exit 2. Text over a
+// background image cannot be scored by APCA; it is listed as unscored, never passed silently. Pins live in code (lib.mjs), not in env.
 //
 // Pages come from the site's sitemap.xml (sitemap indexes followed), so every page is
 // scanned, not just the home page. Each page gets these checks; every finding is a flag
@@ -158,6 +159,7 @@ function focusState() {
   return { d, key: [s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 ? s.outlineStyle + s.outlineWidth + s.outlineColor : "none", s.boxShadow, s.color, s.backgroundColor, s.textDecorationLine, s.borderColor].join("|") };
 }
 
+const unscoredBy = new Map(); // url -> runs APCA could not score (text over a background image)
 async function checkPage(browser, url) {
   const flags = [];
   const add = (check, msg) => flags.push({ check, msg });
@@ -184,7 +186,9 @@ async function checkPage(browser, url) {
   if (!skip.has("apca")) {
     const seen = new Set();
     for (const r of m.apcaRuns) {
-      if (r.bg === "image") continue;
+      if (r.bg === "image") { // APCA needs a flat background: list the run as unscored, never pass it silently
+        const u = unscoredBy.get(url) || []; if (!u.some((x) => x.color === r.color)) u.push({ check: "apca", color: r.color, el: r.el, why: "text over a background image" }); unscoredBy.set(url, u); continue;
+      }
       let fg, bg;
       try { bg = compositeBg(r.bg); fg = parseSrgb(r.color); }
       catch (e) { const k = e.message; if (!seen.has(k)) { seen.add(k); add("apca", `cannot score, ${e.message}, e.g. ${r.el}`); } continue; }
@@ -279,22 +283,23 @@ const cdpPort = 9300 + Math.floor(Math.random() * 500);
 const browser = await chromium.launch({ channel: process.env.SITE_CHECK_CHANNEL || "chrome", args: [`--remote-debugging-port=${cdpPort}`] });
 browser.__cdp = `http://127.0.0.1:${cdpPort}`;
 const report = { at: new Date().toISOString(), lockSha256: LOCK_SHA256, apcaSha256: APCA_SHA256, impeccableSha256: IMPECCABLE.bin ? IMPECCABLE.sha256 : null, sites: [] };
-let total = 0;
+let total = 0, unscoredTotal = 0;
 for (const target of args) {
   const pages = await pagesOf(target);
   const site = { target, pages: [] };
   for (const url of pages) {
     let flags;
     try { flags = await checkPage(browser, url); } catch (e) { flags = [{ check: "error", msg: String(e.message || e).split("\n")[0] }]; }
-    total += flags.length; site.pages.push({ url, flags });
+    const unscored = unscoredBy.get(url) || [];
+    total += flags.length; unscoredTotal += unscored.length; site.pages.push({ url, flags, unscored });
     console.error(`site-check: ${url} ${flags.length ? flags.length + " flag(s)" : "clean"}`);
   }
   report.sites.push(site);
 }
 await browser.close();
-report.flags = total;
+report.flags = total; report.unscored = unscoredTotal;
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(report, null, 1));
-const md = [`# Site check ${report.at}`, "", `Flags: ${total}. Pins: lockfile ${LOCK_SHA256}, apca ${APCA_SHA256}${report.impeccableSha256 ? `, impeccable ${report.impeccableSha256}` : ""}.`, ""];
-for (const s of report.sites) { md.push(`## ${s.target}`, ""); for (const p of s.pages) { md.push(`### ${p.url}`); if (!p.flags.length) md.push("- clean"); for (const f of p.flags) md.push(`- \`${f.check}\` ${f.msg}`); md.push(""); } }
+const md = [`# Site check ${report.at}`, "", `Flags: ${total}. Unscored: ${unscoredTotal} (text over a background image; APCA cannot score it). Pins: lockfile ${LOCK_SHA256}, apca ${APCA_SHA256}${report.impeccableSha256 ? `, impeccable ${report.impeccableSha256}` : ""}.`, ""];
+for (const s of report.sites) { md.push(`## ${s.target}`, ""); for (const p of s.pages) { md.push(`### ${p.url}`); if (!p.flags.length) md.push("- clean"); for (const f of p.flags) md.push(`- \`${f.check}\` ${f.msg}`); for (const u of p.unscored) md.push(`- unscored \`${u.check}\` ${u.color} ${u.why}, e.g. ${u.el}`); md.push(""); } }
 if (mdOut) writeFileSync(mdOut, md.join("\n")); else console.log(md.join("\n"));
 process.exit(total ? 1 : 0); // exit also closes the --serve server

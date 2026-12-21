@@ -44,6 +44,8 @@ test("translucent layers composite down to the first opaque one", () => {
 test("CI refuses overrides that narrow the scan", () => {
   assert.throws(() => assertNoCiOverrides({ CI: "true", SITE_CHECK_SKIP: "apca" }), /SITE_CHECK_SKIP/);
   assert.throws(() => assertNoCiOverrides({ CI: "true", SITE_CHECK_PAGES: "/" }), /SITE_CHECK_PAGES/);
+  assert.throws(() => assertNoCiOverrides({ CI: "true", SITE_CHECK_MODULES: "/tmp/m" }), /SITE_CHECK_MODULES/);
+  assert.throws(() => assertNoCiOverrides({ CI: "true", SITE_CHECK_CHANNEL: "chromium" }), /SITE_CHECK_CHANNEL/);
   assert.doesNotThrow(() => assertNoCiOverrides({ SITE_CHECK_SKIP: "apca" }));
   assert.doesNotThrow(() => assertNoCiOverrides({ CI: "true" }));
 });

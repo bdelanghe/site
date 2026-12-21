@@ -21,7 +21,7 @@ export const IMPECCABLE_SHA256 = {
 };
 
 // Env that would narrow what a CI run checks. Each is for local runs only.
-export const LOCAL_ONLY_ENV = ["SITE_CHECK_PAGES", "SITE_CHECK_SKIP"];
+export const LOCAL_ONLY_ENV = ["SITE_CHECK_PAGES", "SITE_CHECK_SKIP", "SITE_CHECK_MODULES", "SITE_CHECK_CHANNEL"];
 
 /** Throw when CI is set and any local-only override is set too. */
 export function assertNoCiOverrides(env) {

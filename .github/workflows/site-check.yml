@@ -33,6 +33,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The live scan below runs only for the site-promote environment, a name set in the pinned
+  # bounded-systems/.github site-deploy.yml (preview job: site-preview, promote job: site-promote).
+  # If that name changes, the filter would silently stop scanning production; this job fails
+  # loudly on any deployment environment it does not know.
+  deploy-env-guard:
+    if: github.event_name == 'deployment_status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Deployment environment is one site-check knows
+        env:
+          DEPLOY_ENV: ${{ github.event.deployment.environment }}
+        run: |
+          case "$DEPLOY_ENV" in
+            site-promote|site-preview) echo "deployment environment: $DEPLOY_ENV" ;;
+            *) echo "::error::unknown deployment environment '$DEPLOY_ENV': site-check.yml scans only site-promote, so a renamed production environment would go unscanned. Update the filter."; exit 1 ;;
+          esac
   site-check:
     if: >-
       github.event_name != 'deployment_status' ||
