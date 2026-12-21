@@ -11,8 +11,10 @@ import { buildConformanceReport, renderConformanceReport } from "./vendor/confor
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
-import { withheldKeys, withhold, withholdPresentation } from "./scripts/resume-withhold.mjs";
+import { withheldKeys, withhold, withholdPresentation, keysAt } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { degreeOf } from "./scripts/fmt-degree.mjs";
+import { publicMeta } from "./scripts/resume-publish-meta.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
@@ -129,7 +131,7 @@ const RESUME_PROSE = withheldKeys(canonical);
 // JSON Resume field aliases — keep the templates readable (basics.* / work / etc.).
 const basics = withhold(canonical.basics ?? {}, RESUME_PROSE.basics);
 const name = basics.name, role = basics.label, headline = basics.headline, summary = basics.summary, email = basics.email;
-const work = (canonical.work ?? []).map((w) => withhold(w, RESUME_PROSE.work));
+const work = (canonical.work ?? []).map((w, i) => withhold(w, keysAt(RESUME_PROSE, "work", i)));
 
 // Contact: a plain mailto link, rendered server-side (site#289). The address used to
 // ship obfuscated as `cv [at] robertdelanghe [dot] dev` and was re-formed into a link
@@ -173,7 +175,7 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 })();</script>`;
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
-const projects = (canonical.projects ?? []).map((p) => withhold(p, RESUME_PROSE.projects));
+const projects = (canonical.projects ?? []).map((p, i) => withhold(p, keysAt(RESUME_PROSE, "projects", i)));
 
 // The homepage templates' one `profile` object, merged from the withheld résumé view, so
 // a template that reads profile.basics/work/projects can't reach withheld prose.
@@ -190,8 +192,8 @@ const social = basics.profiles ?? [];           // [{ network, username, url }]
 // proofs (rel=me, sameAs, /.well-known/ojigi) but is not shown as a link, for an
 // address that does not serve a page yet (the ipso card at ego.ipso.is/<id>).
 const listed = social.filter((s) => s.listed !== false);
-// The homepage opens with ONE positioning statement: the headline is the statement,
-// `deck` is its single supporting line. basics.summary stays canonical résumé copy and
+// basics.headline and `deck` render only when not withheld (meta.withheld.fields; both
+// are withheld by default), so the hero may show the name alone. basics.summary stays résumé copy and
 // is deliberately NOT repeated here — four restatements of the same thesis in the first
 // screen read as generated, however reasonable each one is on its own.
 const deck = presentation.deck ?? "";
@@ -379,6 +381,9 @@ const bBase = await fpBrand("css/base.css");
 
 const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType = "website", ogImage = OG_IMAGE, mdAlt }) => {
   const url = SITE + path, t = esc(title), d = esc(description), ot = esc(ogTitle ?? title), img = ogImage.startsWith("http") ? ogImage : SITE + ogImage;
+  // The default card (OG_IMAGE) carries no text, only the mark, so its alt names the
+  // site owner instead of repeating the page title or role it does not show.
+  const imgAlt = ogImage === OG_IMAGE ? esc(name) : ot;
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${t}</title>
@@ -396,12 +401,12 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="${ot}">
+  <meta property="og:image:alt" content="${imgAlt}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${ot}">
   <meta name="twitter:description" content="${d}">
   <meta name="twitter:image" content="${img}">
-  <meta name="twitter:image:alt" content="${ot}">
+  <meta name="twitter:image:alt" content="${imgAlt}">
   <link rel="alternate" type="application/atom+xml" title="Robert DeLanghe — Writing" href="/feed.xml">
   <link rel="alternate" type="application/feed+json" title="Robert DeLanghe — Writing" href="/feed.json">${mdAlt ? `
   <link rel="alternate" type="text/markdown" href="${mdAlt}">` : ""}${social.map((s) => `
@@ -455,7 +460,7 @@ const personLd = (description) => `<script type="application/ld+json">${JSON.str
   })),
   hasCredential: education.map((e) => ({
     "@type": "EducationalOccupationalCredential",
-    name: [e.studyType, e.area].filter(Boolean).join(", "),
+    name: degreeOf(e),
     credentialCategory: e.studyType,
     about: e.area,
     recognizedBy: { "@type": "CollegeOrUniversity", name: e.institution, url: e.url },
@@ -505,7 +510,7 @@ const entry = (w, i) =>
 // summary — it can't share the work-shaped entry() mapper above (name/position/summary),
 // or those fields render as "undefined". Mirrors /resume's rEdu: institution · degree.
 const eduEntry = (e) => { // (index unused: education never carries summary prose)
-  const degree = [e.studyType, e.area].filter(Boolean).join(", ");
+  const degree = degreeOf(e);
   return `<li class="entry"><p class="entry__when">${esc(fmtRange(e.startDate, e.endDate))}</p><div class="entry__body">` +
     `<p class="entry__org">${linkName(e.institution, e.url)}${degree ? ` · <span class="entry__role">${esc(degree)}</span>` : ""}</p>` +
     `</div></li>`;
@@ -867,9 +872,9 @@ const workList = `<ul class="projects">
         ${homeFilter.emptyTopics.map(emptyItem).join("\n        ")}
       </ul>`;
 
-// Homepage social card (og:image): the personal home card if it's been generated
-// (foregrounds the person, not the org), else the text-free site card. See .github/workflows/cards.yml.
-const homeOgImage = (await exists(join(root, "assets", "cards", "home.png"))) ? "/assets/cards/home.png" : OG_IMAGE;
+// Homepage social card (og:image): always the text-free site card, even if an
+// assets/cards/home.png exists (C8 ruling on site#377: no prose in an image).
+const homeOgImage = OG_IMAGE;
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -987,7 +992,7 @@ const rProjects = projByEntity.map(({ entity, items }) => {
       </section>`;
 }).join("");
 const rEdu = education.map((e) => {
-  const degree = [e.studyType, e.area].filter(Boolean).join(", ");
+  const degree = degreeOf(e);
   return `
       <section class="r-job"><p class="r-job__head"><span class="r-job__org">${linkName(e.institution, e.url)}</span> <span class="r-job__when">${esc(fmtRange(e.startDate, e.endDate))}</span></p>${degree ? `<p class="r-job__role">${esc(degree)}</p>` : ""}</section>`;
 }).join("");
@@ -1010,10 +1015,9 @@ const resumeDoc = {
   basics: (({ email: _drop, ...rest }) => rest)(basics),
   work: work,
   projects: projects,
-  // Drop the internal worklog pointer — it references the private evidence base
-  // (bdelanghe/worklog) and must never reach the public /resume.json. Kept in the
-  // canonical doc for authoring; stripped here at the publish boundary.
-  meta: (({ _worklog: _wl, ...m }) => ({ ...m, lastModified: new Date(site.generatedAt).toISOString() }))(canonical.meta ?? {}),
+  // The publish boundary refuses `_`-prefixed meta notes (`_source`, `_worklog`): see
+  // scripts/resume-publish-meta.mjs.
+  meta: publicMeta(canonical.meta, new Date(site.generatedAt).toISOString()),
 };
 const jsonResumeSchema = await loadJson(join(root, "contract", "jsonresume.schema.json"));
 const jrErrors = validateSchema(jsonResumeSchema, resumeDoc);
@@ -1058,6 +1062,7 @@ ${personLd(headline ?? role)}
   .r-print:hover { border-color: var(--bs-color-accent); }
   .r-print + .r-print { margin-left: 8px; }
   .r-contact .r-fav { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; fill: var(--bs-color-ink); }
+  @media (forced-colors: active) { .r-contact .r-fav { fill: LinkText; } }
   @media print { body { margin: 0; } a { color: var(--bs-color-ink); } .r-print { display: none !important; } .r-contact .r-fav { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
@@ -1346,7 +1351,9 @@ if (await exists(join(root, "assets", "cards"))) {
   }
 }
 await mkdir(join(dist, "brand"), { recursive: true });
-for (const p of ["tokens/tokens.css", "css", "lockup", "mark", "favicon-32.png"]) {
+// Not "lockup": the brand lockup prints basics.headline (withheld prose) and no page
+// links it since og:image moved to assets/cards/site.png, so it is not published.
+for (const p of ["tokens/tokens.css", "css", "mark", "favicon-32.png"]) {
   await cp(join(brand, p), join(dist, "brand", p), { recursive: true });
 }
 // Replace the copied brand CSS and fonts with fingerprinted names (immutable-cacheable);
@@ -1383,7 +1390,7 @@ ${caseStudies.map((c, i) => [
 
 ## ${copy("background.eyebrow")}
 ${work.map((w) => `- **${w.name}**${w.position ? ` · ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.summary ? ` — ${w.summary}` : ""}`).join("\n")}
-${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
+${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = degreeOf(e); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
 ## ${copy("llms.links")}
 ${profile.links.map((l) => l.href.startsWith("mailto:") ? `- ${mailMd}` : `- ${mdLink(l.label, l.href)}`).join("\n")}
 `;
@@ -1412,7 +1419,7 @@ ${projects.length ? `\n## ${copy("resume.section.projects")}\n${projByEntity.map
   return `### ${entity}${when ? ` (${when})` : ""}${roles ? ` · ${roles}` : ""}\n${bullets}`;
 }).join("\n\n")}\n` : ""}
 ## ${copy("resume.section.education")}
-${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `### ${e.institution}${d ? ` — ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n\n")}
+${education.map((e) => { const d = degreeOf(e); return `### ${e.institution}${d ? ` — ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n\n")}
 `;
 await writeFile(join(dist, "resume.md"), resumeMd);
 

@@ -99,10 +99,12 @@ Copy is authored as data, not embedded in templates:
 
 - `data/profile.json` — canonical JSON Resume doc; validated against
   `contract/jsonresume.schema.json` (`build.mjs:58`). Holds `basics.headline`,
-  `basics.summary`, `work[].summary`, `work[].highlights[]`, `projects[].description`.
+  `basics.summary`, `work[].summary`, `work[].highlights[]`, `projects[].description`
+  (all withheld by default via `meta.withheld.fields`: kept in source, not published).
 - `data/presentation.json` — render-context "slugs for copy"; validated against
   `contract/presentation.schema.json` (`build.mjs:59`). Holds `deck`, `origin`,
-  `banner.tagline`, `seeking.{label,focus,places}`, `caseStudies[]`, nav `links`. Its
+  `banner.tagline`, `seeking.{label,focus,places}`, `caseStudies[]`, nav `links` (`deck`
+  and the case-study prose are withheld by default, as above). Its
   schema already states the layer's
   intent: *"Held to the same string-audit lens as the canonical copy."*
 
