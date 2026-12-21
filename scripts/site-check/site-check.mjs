@@ -37,7 +37,8 @@ import { readFileSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -239,8 +240,9 @@ async function checkPage(browser, url) {
   if (IMPECCABLE.bin && !skip.has("impeccable")) {
     const home = mkdtempSync(join(tmpdir(), "impeccable-"));
     let raw = "[]";
-    try { raw = execFileSync(IMPECCABLE.bin, ["detect", "--json", url], { env: { ...process.env, HOME: home, IMPECCABLE_HOME: join(home, ".impeccable"), DO_NOT_TRACK: "1" }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); }
-    catch (e) { if (e.status === 2) raw = e.stdout; else add("impeccable", `detect failed (exit ${e.status})`); }
+    // Async on purpose: --serve answers from this process, so a sync child would block the server it fetches.
+    try { raw = (await promisify(execFile)(IMPECCABLE.bin, ["detect", "--json", url], { env: { ...process.env, HOME: home, IMPECCABLE_HOME: join(home, ".impeccable"), DO_NOT_TRACK: "1" }, encoding: "utf8", maxBuffer: 64 << 20 })).stdout; }
+    catch (e) { if (e.code === 2) raw = e.stdout; else add("impeccable", `detect failed (exit ${e.code}): ${String(e.stderr || "").trim().slice(0, 200)}`); }
     for (const x of JSON.parse(raw || "[]")) add("impeccable", `${x.antipattern || x.rule || x.id} ${x.severity || ""}: ${String(x.snippet || x.description || "").replace(/\n/g, " ").slice(0, 140)}`);
   }
   return flags;
