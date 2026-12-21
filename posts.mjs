@@ -63,12 +63,12 @@ export const interpolate = (md, tokens, where = "post") =>
 // 'bounded-tools' and 'draft' posts are validated but never built.
 export const isPublished = (p) => (p.meta.target ?? "dev") === "dev";
 
-// The social cards that ship: home.png, the text-free site.png (the default
-// og:image) and one card per published post. A card for
+// The social cards that ship: the text-free site.png (the default og:image, the
+// homepage's included) and one card per published post. home.png never ships. A card for
 // an unpublished post stays in the repo (cards.yml regenerates missing ones) but must
 // not reach dist/, where it would name the post in the signed site.sha256.
 export const publishedCards = (cardFiles, posts) => {
-  const keep = new Set(["home.png", "site.png", ...posts.filter(isPublished).map((p) => `${p.slug}.png`)]);
+  const keep = new Set(["site.png", ...posts.filter(isPublished).map((p) => `${p.slug}.png`)]);
   return cardFiles.filter((f) => keep.has(f));
 };
 

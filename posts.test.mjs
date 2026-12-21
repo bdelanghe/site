@@ -13,18 +13,18 @@ test("isPublished: dev and untargeted publish; draft and bounded-tools do not", 
   assert.equal(isPublished(post("a", "bounded-tools")), false);
 });
 
-test("publishedCards: home.png, site.png plus cards of published posts only", () => {
+test("publishedCards: site.png plus cards of published posts only; never home.png", () => {
   const files = ["home.png", "site.png", "live.png", "gone.png", "other.png", "notes.txt"];
   const posts = [post("live", "dev"), post("gone", "draft"), post("other", "bounded-tools")];
-  assert.deepEqual(publishedCards(files, posts), ["home.png", "site.png", "live.png"]);
+  assert.deepEqual(publishedCards(files, posts), ["site.png", "live.png"]);
 });
 
-test("publishedCards: with no published posts only home.png ships", () => {
-  const files = ["agent-authored-code-drift.png", "home.png", "resume-pipeline-google-docs-incident.png"];
+test("publishedCards: with no published posts only site.png ships", () => {
+  const files = ["agent-authored-code-drift.png", "home.png", "site.png", "resume-pipeline-google-docs-incident.png"];
   const posts = [post("agent-authored-code-drift", "draft"), post("resume-pipeline-google-docs-incident", "draft")];
-  assert.deepEqual(publishedCards(files, posts), ["home.png"]);
+  assert.deepEqual(publishedCards(files, posts), ["site.png"]);
 });
 
 test("publishedCards: a published post with no card adds nothing", () => {
-  assert.deepEqual(publishedCards(["home.png"], [post("new", "dev")]), ["home.png"]);
+  assert.deepEqual(publishedCards(["site.png"], [post("new", "dev")]), ["site.png"]);
 });

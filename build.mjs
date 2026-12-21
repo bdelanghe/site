@@ -863,9 +863,9 @@ const workList = `<ul class="projects">
         ${homeFilter.emptyTopics.map(emptyItem).join("\n        ")}
       </ul>`;
 
-// Homepage social card (og:image): the personal home card if it's been generated
-// (foregrounds the person, not the org), else the text-free site card. See .github/workflows/cards.yml.
-const homeOgImage = (await exists(join(root, "assets", "cards", "home.png"))) ? "/assets/cards/home.png" : OG_IMAGE;
+// Homepage social card (og:image): always the text-free site card, even if an
+// assets/cards/home.png exists (C8 ruling on site#377: no prose in an image).
+const homeOgImage = OG_IMAGE;
 const html = `<!doctype html>
 <html lang="en">
 <head>
