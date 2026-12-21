@@ -17,3 +17,6 @@ copy-review.md
 
 prose-corpus.json
 doc-corpus.json
+/annotations.jsonld
+/colors-*.json
+/colors-*.jsonld
