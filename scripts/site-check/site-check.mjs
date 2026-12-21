@@ -19,7 +19,7 @@
 //                landmarks, alt text, heading order, lang, names.
 //   lighthouse   Lighthouse accessibility category; any score below 1 flags its failing audits.
 //   apca         APCA Lc of each text run against its painted background; |Lc| below the
-//                bar flags. Bar 60 is aya's choice; apca.mjs is aya's file, pinned (lib.mjs).
+//                bar flags. Bar 60 is aya's choice; apca.mjs is pinned (lib.mjs).
 //   focus        Tab through the page; a focused control whose outline, box-shadow, colour,
 //                background and underline all match its unfocused state flags (2.4.7/2.4.11).
 //   motion       Under prefers-reduced-motion: reduce, any running animation or smooth

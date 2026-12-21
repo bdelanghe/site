@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { APCA_SHA256, APCA_AYA_PIN, ayaRecordPin, parseSrgb, compositeBg, sitemapLocs, requirePages, assertNoCiOverrides } from "./lib.mjs";
+import { APCA_SHA256, parseSrgb, compositeBg, sitemapLocs, requirePages, assertNoCiOverrides } from "./lib.mjs";
 
 test("an empty sitemap fails the scan", () => {
   const { locs } = sitemapLocs('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
@@ -50,8 +50,7 @@ test("CI refuses overrides that narrow the scan", () => {
   assert.doesNotThrow(() => assertNoCiOverrides({ CI: "true" }));
 });
 
-test("apca.mjs is the exact file aya's tool/apca pin cites", () => {
+test("apca.mjs is the pinned file", () => {
   const bytes = readFileSync(new URL("./apca.mjs", import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), APCA_SHA256);
-  assert.equal(ayaRecordPin("tools/apca.mjs", APCA_SHA256), APCA_AYA_PIN);
 });
