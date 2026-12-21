@@ -16,6 +16,7 @@
     "check:css": "node scripts/check-css.mjs",
     "check:sbom": "node scripts/check-sbom.mjs",
     "check:vulns": "node vendor/conformance-kit/gates/vuln-gate.mjs",
+    "check:site": "node scripts/site-check/site-check.mjs --serve dist",
     "check:axe": "AXE_RUNNER=playwright node vendor/conformance-kit/gates/axe-gate.mjs dist",
     "check:html": "node vendor/conformance-kit/gates/html-validator-gate.mjs dist",
     "check:baseline": "node vendor/conformance-kit/gates/baseline-gate.mjs",

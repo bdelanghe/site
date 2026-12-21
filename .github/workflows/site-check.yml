@@ -1,0 +1,72 @@
+name: site-check
+
+# Accessibility + design check over EVERY page in the sitemap, in a real Chrome.
+# scripts/site-check/site-check.mjs runs, per page: axe-core (WCAG 2.2 A/AA + best-practice,
+# every impact), Lighthouse accessibility, APCA contrast (aya's pinned tools/apca.mjs, bar 60),
+# focus-visible, reduced motion, reflow at 320px, type scale and spacing against the brand
+# tokens, line length, one-word last lines, layout shift, and Impeccable `detect`.
+# Every finding fails the job: fix every flag, no ignore lists, no loosened rules
+# (Bobby, 2026-12-20).
+#
+# Pins: npm tools by scripts/site-check/package-lock.json (sha512 per tarball), whose sha256
+# the script checks before it runs; aya's APCA file and the Impeccable engine by sha256.
+#
+#   pull_request        scans the built dist/ (the PR gate).
+#   deployment_status   scans the live site after a successful production deploy. A red run on
+#                       main is what the desk status route lists, so a failure there is the
+#                       desk status row.
+#   schedule            the same live scan daily, so drift outside deploys shows too.
+on:
+  pull_request:
+  deployment_status:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMPECCABLE_VERSION: "0.1.51"
+  IMPECCABLE_SHA256: "0354725e3ddf16801514decb27d0a21d41c2451b524608065f07689cfa57c3d8"
+
+jobs:
+  site-check:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Install the pinned check tools (lockfile only, no install scripts)
+        run: npm ci --prefix scripts/site-check --ignore-scripts --no-audit --no-fund
+      - name: Fetch the Impeccable engine and check its sha256
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/impeccable"
+          curl -fsSL -o "$bin" "https://github.com/pbakaus/impeccable/releases/download/engine-v${IMPECCABLE_VERSION}/impeccable-linux-x64"
+          echo "${IMPECCABLE_SHA256}  $bin" | sha256sum -c -
+          chmod +x "$bin"
+          echo "IMPECCABLE_BIN=$bin" >> "$GITHUB_ENV"
+      - name: Build dist/
+        if: github.event_name == 'pull_request'
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Check the built site (every sitemap page)
+        if: github.event_name == 'pull_request'
+        run: node scripts/site-check/site-check.mjs --serve dist --md "$RUNNER_TEMP/site-check.md" --json "$RUNNER_TEMP/site-check.json"
+      - name: Check the live site (every sitemap page)
+        if: github.event_name != 'pull_request'
+        run: node scripts/site-check/site-check.mjs https://robertdelanghe.dev --md "$RUNNER_TEMP/site-check.md" --json "$RUNNER_TEMP/site-check.json"
+      - name: Report
+        if: always()
+        run: test -f "$RUNNER_TEMP/site-check.md" && cat "$RUNNER_TEMP/site-check.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: site-check
+          path: ${{ runner.temp }}/site-check.*
+          if-no-files-found: ignore
