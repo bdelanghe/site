@@ -186,8 +186,8 @@ const social = basics.profiles ?? [];           // [{ network, username, url }]
 // proofs (rel=me, sameAs, /.well-known/ojigi) but is not shown as a link, for an
 // address that does not serve a page yet (the ipso card at ego.ipso.is/<id>).
 const listed = social.filter((s) => s.listed !== false);
-// The homepage opens with ONE positioning statement: the headline is the statement,
-// `deck` is its single supporting line. basics.summary stays canonical résumé copy and
+// basics.headline and `deck` render only when not withheld (meta.withheld.fields; both
+// are withheld by default), so the hero may show the name alone. basics.summary stays résumé copy and
 // is deliberately NOT repeated here — four restatements of the same thesis in the first
 // screen read as generated, however reasonable each one is on its own.
 const deck = presentation.deck ?? "";
