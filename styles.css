@@ -260,7 +260,7 @@ a[href^="mailto:"]:not(.no-link-icon)::before {
    the markup so Reader keeps it (see build.mjs's entry()). The grid places them exactly
    as it placed the spans; `.entry__what` no longer needs `display: block` because a <p>
    already is one. */
-.entry__when { margin: 0; font-family: var(--bs-font-mono); font-size: 12px; color: var(--bs-color-ink-mono); padding-top: 4px; }
+.entry__when { margin: 0; font-family: var(--bs-font-mono); font-size: 12px; color: var(--bs-color-ink-mono); padding-top: 4px; white-space: nowrap; }
 .entry__org { margin: 0; font-weight: 600; color: var(--bs-color-ink); }
 .entry__role { font-weight: 400; color: var(--bs-color-ink-soft); }
 .entry__what { font-family: var(--bs-font-text); font-size: 15px; line-height: 1.6; color: var(--bs-color-ink-soft); margin: 4px 0 0; max-width: 58ch; }
@@ -507,7 +507,7 @@ a.tag:hover, a.tag:focus-visible { border-color: var(--bs-color-accent); }
 .prov-materials li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--bs-color-line); }
 .prov-materials li:last-child { border-bottom: 0; }
 .prov-materials code { font-family: var(--bs-font-mono); font-size: 12px; color: var(--bs-color-ink); background: none; padding: 0; }
-.prov-dg { font-family: var(--bs-font-mono); font-size: 12px; color: var(--bs-color-ink-mono); white-space: nowrap; }
+.prov-dg { font-family: var(--bs-font-mono); font-size: 12px; color: var(--bs-color-ink-mono); overflow-wrap: anywhere; }
 .prov-materials__note { display: block; font-size: 13px; color: var(--bs-color-ink-mono); margin: 8px 0 0; line-height: 1.5; }
 
 /* ---- conformance: the computed conformance projection (kit renderer) -------- */
@@ -566,3 +566,17 @@ a.tag:hover, a.tag:focus-visible { border-color: var(--bs-color-accent); }
 .ck-criterion__detail { font-size: 13.5px; color: var(--bs-color-ink-soft); line-height: 1.65; max-width: 60ch; margin-bottom: 2px; }
 .ck-criterion__evidence { font-family: var(--bs-font-mono); font-size: 11px; color: var(--bs-color-accent); text-decoration: underline; text-decoration-color: var(--bs-color-accent-soft); text-underline-offset: 2px; }
 .ck-criterion__evidence:hover { text-decoration-color: var(--bs-color-accent); }
+
+/* site-check fixes (2026-12-21). Every flag is fixed, no ignore list.
+   Stragglers: no paragraph or heading ends on a one-word line. */
+p, li, dd, figcaption, blockquote { text-wrap: pretty; }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+/* Measure: prose stays under WCAG 1.4.8's 80 characters a line, at the 60ch the site's
+   other prose blocks (.prov-link__body, .prov-materials, .ck-criterion__detail) already use. */
+.doc p, .doc li, .doc dd, .proj__desc, .prov-seal__note { max-width: 60ch; }
+/* Reflow at 320px (WCAG 1.4.10): criterion text may break inside long tokens rather than
+   push the page sideways. */
+.ck-criterion > *, .doc code { min-width: 0; overflow-wrap: anywhere; }
+/* A section heading set in the 116px label column wraps to a one-word last line
+   ("Machine / surfaces" on /toolchain); it spans the section instead. */
+.colophon > h2 { grid-column: 1 / -1; }
