@@ -17,6 +17,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fmtRange } from "./scripts/fmt-date.mjs";
+import { degreeOf } from "./scripts/fmt-degree.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const readJson = async (p) => JSON.parse(await readFile(join(root, p), "utf8"));
@@ -93,7 +94,7 @@ function buildCatalog(profile, site, highlightCopy, copy) {
   for (const e of profile.education || []) {
     const s = slug(e.institution);
     put(`edu.${s}.institution`, "label", e.institution);
-    put(`edu.${s}.degree`, "label", [e.studyType, e.area].filter(Boolean).join(", "));
+    put(`edu.${s}.degree`, "label", degreeOf(e));
     put(`edu.${s}.when`, "label", fmtRange(e.startDate, e.endDate));
   }
 

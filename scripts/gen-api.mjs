@@ -53,8 +53,9 @@ const profile = {
   id: `${SITE}/#person`,
   name: b.name,
   label: b.label,
-  headline: b.headline,
-  summary: b.summary,
+  // Absent while build.mjs withholds résumé prose (RESUME_WITHHOLD_PROSE).
+  ...(b.headline !== undefined && { headline: b.headline }),
+  ...(b.summary !== undefined && { summary: b.summary }),
   url: b.url || SITE,
   location: b.location,
   profiles: b.profiles || [],
@@ -74,7 +75,7 @@ const profileSchema = {
   $id: `${SITE}/api/v1/schemas/profile.schema.json`,
   title: "profile / identity card",
   type: "object",
-  required: ["id", "name", "label", "headline", "url", "proof"],
+  required: ["id", "name", "label", "url", "proof"],
   additionalProperties: false,
   properties: {
     id: { type: "string", format: "uri" },
