@@ -134,3 +134,9 @@ test("a snapshot slot signed by Bobby renders its value and leaves the withheld 
   assert.ok(!withheld.includes("basics.summary"));
   assert.deepEqual(resume.meta.withheld.fields, ["basics.headline", "work[].summary", "work[].highlights", "projects[].description"]);
 });
+
+test("the generated profile carries no `_`-prefixed meta notes (meta._source is not published)", () => {
+  const { resume } = render(snapshot, clone());
+  assert.deepEqual(Object.keys(resume.meta).filter((k) => k.startsWith("_")), []);
+  assert.ok(!("_source" in JSON.parse(committed).meta));
+});

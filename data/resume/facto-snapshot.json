@@ -1,5 +1,5 @@
 {
-  "sha256": "83ae6f60ff659a2ea67d1860703f22f3b204319c2e0d17a4ea061f87a7d4c6fb",
+  "sha256": "f6b8cd71e2359f36072906890ae38bbcbe8c4e8be623e279c5adf5ef8e0900cc",
   "graph": "copy",
   "page": "robertdelanghe.dev/resume",
   "vertices": [
@@ -16,6 +16,7 @@
         "name": "ipso bobby",
         "network": "ipso",
         "ord": 2,
+        "sigRef": "chitin:intent/97f737a231cf",
         "url": "https://ego.ipso.is/bobby",
         "username": "bobby"
       }
@@ -126,13 +127,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.label",
         "key": "robertdelanghe.dev/resume/basics.label",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Founding Engineer"
       }
     },
     {
@@ -159,13 +164,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "area",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/education[0].area",
         "key": "robertdelanghe.dev/resume/education[0].area",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Architecture & Sculpture"
       }
     },
     {
@@ -226,13 +235,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[0].position",
         "key": "robertdelanghe.dev/resume/work[0].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Founding Engineer"
       }
     },
     {
@@ -327,13 +340,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].position",
         "key": "robertdelanghe.dev/resume/work[1].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Senior Software Engineer · Commerce Team"
       }
     },
     {
@@ -377,13 +394,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].position",
         "key": "robertdelanghe.dev/resume/work[2].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Software Engineer"
       }
     },
     {
@@ -427,13 +448,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].position",
         "key": "robertdelanghe.dev/resume/work[3].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Contract Software Engineer"
       }
     },
     {
@@ -477,13 +502,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].position",
         "key": "robertdelanghe.dev/resume/work[4].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Contract Software Engineer"
       }
     },
     {
@@ -510,13 +539,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[5].position",
         "key": "robertdelanghe.dev/resume/work[5].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Participant"
       }
     },
     {
@@ -560,13 +593,17 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "agent",
+        "authorKind": "bobby",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].position",
         "key": "robertdelanghe.dev/resume/work[6].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume"
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Contract Software Engineer"
       }
     },
     {
@@ -613,6 +650,7 @@
         "iri": "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09",
         "key": "robertdelanghe.dev/bennington.edu/2009-09",
         "name": "BA Architecture & Sculpture, Bennington College",
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2009-09",
         "studyType": "BA"
       }
@@ -732,6 +770,7 @@
         "iri": "https://idem.is/person/robertdelanghe.dev",
         "key": "robertdelanghe.dev",
         "name": "Robert DeLanghe",
+        "sigRef": "chitin:intent/97f737a231cf",
         "url": "https://robertdelanghe.dev"
       }
     },
@@ -796,6 +835,7 @@
         ],
         "name": "Senior Software Engineer · Commerce Team at Aura",
         "ord": 1,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2023-10",
         "title": "Senior Software Engineer · Commerce Team",
         "workMode": "Hybrid"
@@ -819,6 +859,7 @@
         ],
         "name": "Founding Engineer at Empathic",
         "ord": 0,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2026-08",
         "title": "Founding Engineer",
         "workMode": "In person"
@@ -836,6 +877,7 @@
         "key": "robertdelanghe.dev/kaleida.studio/2019-06",
         "name": "Contract Software Engineer at Kaleida",
         "ord": 4,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2019-06",
         "title": "Contract Software Engineer"
       }
@@ -858,6 +900,7 @@
         ],
         "name": "Software Engineer at L2L",
         "ord": 2,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2021-04",
         "title": "Software Engineer",
         "workMode": "Remote"
@@ -875,6 +918,7 @@
         "key": "robertdelanghe.dev/pioneerworks.org/2018-11",
         "name": "Contract Software Engineer at Pioneer Works",
         "ord": 3,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2018-11",
         "title": "Contract Software Engineer"
       }
@@ -891,6 +935,7 @@
         "key": "robertdelanghe.dev/recurse.com/2019-09",
         "name": "Participant at Recurse Center",
         "ord": 5,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2019-09",
         "title": "Participant"
       }
@@ -907,6 +952,7 @@
         "key": "robertdelanghe.dev/scopeofwork.net/2018-10",
         "name": "Contract Software Engineer at Scope of Work",
         "ord": 6,
+        "sigRef": "chitin:intent/97f737a231cf",
         "startDate": "2018-10",
         "title": "Contract Software Engineer"
       }
