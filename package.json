@@ -47,6 +47,8 @@
     "test:worker": "node --test worker/index.test.mjs",
     "check:freshness": "node scripts/freshness-gate.mjs",
     "test:freshness": "node --test scripts/freshness-gate.test.mjs",
+    "check:pangram": "node scripts/pangram-check.mjs",
+    "test:pangram": "node --test scripts/pangram-check.test.mjs",
     "test:posts": "node --test posts.test.mjs",
     "digest:outside-contact": "node scripts/outside-contact-digest.mjs",
     "test:outside-contact": "node --test scripts/outside-contact-digest.test.mjs",
