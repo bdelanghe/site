@@ -1098,7 +1098,7 @@ ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.pro
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -1274,7 +1274,7 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></nav>
   <main>
     <article class="post h-entry">
       <header class="post__head">
@@ -1697,7 +1697,7 @@ ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.con
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -1784,7 +1784,7 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -1849,7 +1849,7 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, descriptio
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label">${back}</nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb">${back}</nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -2051,7 +2051,7 @@ ${interestsStyle}
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
