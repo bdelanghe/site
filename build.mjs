@@ -375,6 +375,9 @@ const bBase = await fpBrand("css/base.css");
 
 const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType = "website", ogImage = OG_IMAGE, mdAlt }) => {
   const url = SITE + path, t = esc(title), d = esc(description), ot = esc(ogTitle ?? title), img = ogImage.startsWith("http") ? ogImage : SITE + ogImage;
+  // The default card (OG_IMAGE) carries no text, only the mark, so its alt names the
+  // site owner instead of repeating the page title or role it does not show.
+  const imgAlt = ogImage === OG_IMAGE ? esc(name) : ot;
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${t}</title>
@@ -392,12 +395,12 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="${ot}">
+  <meta property="og:image:alt" content="${imgAlt}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${ot}">
   <meta name="twitter:description" content="${d}">
   <meta name="twitter:image" content="${img}">
-  <meta name="twitter:image:alt" content="${ot}">
+  <meta name="twitter:image:alt" content="${imgAlt}">
   <link rel="alternate" type="application/atom+xml" title="Robert DeLanghe — Writing" href="/feed.xml">
   <link rel="alternate" type="application/feed+json" title="Robert DeLanghe — Writing" href="/feed.json">${mdAlt ? `
   <link rel="alternate" type="text/markdown" href="${mdAlt}">` : ""}${social.map((s) => `
