@@ -185,7 +185,7 @@ const knowsAbout = [...new Set([
 ])];
 const social = basics.profiles ?? [];           // [{ network, username, url }]
 // What a visitor can click: a profile marked `"listed": false` still backs the
-// proofs (rel=me, sameAs, /.well-known/ojigi) but is not shown as a link, for an
+// proofs (rel=me, sameAs) but is not shown as a link, for an
 // address that does not serve a page yet (the ipso card at ego.ipso.is/<id>).
 const listed = social.filter((s) => s.listed !== false);
 // basics.headline and `deck` render only when not withheld (meta.withheld.fields; both
@@ -1438,10 +1438,11 @@ await writeFile(join(dist, ".well-known", "security.txt"), securityTxtDoc);
 // ---- /.well-known/ojigi (the ojigi card exchange, bdelanghe/ojigi SPEC §2) --------
 // Serving a file at this domain's apex over HTTPS is proof of controlling the domain, so
 // the exchange proves this card's URL, its name, and any address @ this domain from it.
-// Derived from the same identity source as rel=me (the `ipso` profile); no profile = no file.
-const ipsoCard = social.find((s) => s.network === "ipso")?.url;
-if (ipsoCard) {
-  await writeFile(join(dist, ".well-known", "ojigi"), JSON.stringify({ card: ipsoCard, fn: name }) + "\n");
+// Its own config (data/ojigi.json), not the résumé's profiles: unlisting or withholding a
+// profile never takes this endpoint dark. No `card` = no file.
+const ojigi = await validateContract("ojigi");
+if (ojigi.card) {
+  await writeFile(join(dist, ".well-known", "ojigi"), JSON.stringify({ card: ojigi.card, fn: name }) + "\n");
 }
 
 // ---- Web App Manifest (from brand tokens; no service worker) ---------------------

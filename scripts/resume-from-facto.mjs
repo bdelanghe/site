@@ -16,13 +16,17 @@
 // No network in generate or --check: CI reads the committed snapshot only.
 
 import { createHash } from "node:crypto";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SNAPSHOT = join(root, "data", "resume", "facto-snapshot.json");
 export const PROFILE = join(root, "data", "profile.json");
+// The held-account registry: which Accounts have ever been withheld (as sha256 of the iri
+// and of the url, so the withheld strings are not in the repo), and the paths exempt from the
+// leak scan, each with its reason. Export maintains `accounts`; `exempt` is hand-kept.
+export const REGISTRY = join(root, "data", "resume", "withheld.json");
 const GRAPH = "copy";
 const PAGE = "robertdelanghe.dev/resume";
 const DOC_IRI = "https://idem.is/doc/robertdelanghe.dev/resume.json";
@@ -37,11 +41,20 @@ const SNAPSHOT_PROPS = [
   "city", "region", "countryCode", "shortName", "workMode", "network", "username", "listed", "studyType", "area",
   "ord", "jsonKeyOrder", "canonical", "version", "schemaUrl",
   "page", "kind", "field", "lang", "value", "authorKind", "signedBy", "signedAt", "sigRef", "replacesSha256",
+  "withheld",
 ];
 const EDGE_LABELS = ["about", "partOf", "relatedTo", "alsoKnownAs", "derivedFrom"];
 const WORK_ORDER =["name", "position", "location", "url", "startDate", "endDate", "summary", "keywords", "highlights"];
 
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
+// A URL as the registry stores it and the leak scan compares it: percent-decoded, no scheme,
+// lower case, no query or fragment, no trailing slash or punctuation. So the same URL written
+// with or without https://, in upper case, percent-encoded or with ?utm=… hashes the same.
+export const normUrl = (u) => {
+  let s = u.replace(/%([0-9a-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)));
+  s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^\/\//, "").toLowerCase();
+  return s.split(/[?#]/)[0].replace(/[.,;:!]+$/, "").replace(/\/+$/, "");
+};
 const sortKeys = (v) =>
   Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object"
     ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v;
@@ -54,7 +67,10 @@ async function factoJson(base, path, init) {
   return res.json();
 }
 
-export async function exportSnapshot(base) {
+// `held` is the registry (see REGISTRY). Export updates its `accounts` in place: an Account
+// held now is added; one released by an explicit withheld:false is removed. Nothing else
+// removes an entry, so deleting the key in facto does not release an Account.
+export async function exportSnapshot(base, held = { accounts: [], exempt: [] }) {
   const vertices = [];
   for (let cursor = null; ;) {
     const page = await factoJson(base, `/v1/graphs/${GRAPH}/vertices?limit=200${cursor ? `&cursor=${cursor}` : ""}`);
@@ -77,6 +93,16 @@ export async function exportSnapshot(base) {
       if (q.rows.length < 50) break;
     }
   }
+  // An Account withheld in facto (withheld=true), or held before and not explicitly released,
+  // never enters the snapshot, so it can't reach profile.json, /resume.json or resume.vc.json.
+  const before = { accounts: [...held.accounts] };
+  for (const v of vertices.filter((x) => x.labels.includes("Account"))) {
+    const entry = { iri: sha256(v.props.iri), ...(v.props.url ? { url: sha256(normUrl(v.props.url)) } : {}) };
+    const isHeld = withheldAccount(v, before);
+    held.accounts = held.accounts.filter((e) => e.iri !== entry.iri);
+    if (isHeld) held.accounts.push(entry);
+  }
+  held.accounts.sort((a, b) => a.iri.localeCompare(b.iri));
   // Résumé-only: start from the résumé Document and the résumé page's slots, and follow
   // REACH_LABELS edges outward to entities. A Person, Account or Organization added to graph
   // `copy` for another purpose is not reachable, so it is never exported.
@@ -86,7 +112,7 @@ export async function exportSnapshot(base) {
   for (let i = 0; i < keep.length; i++) {
     for (const r of rows) {
       const d = byIri.get(r.d);
-      if (r.s === keep[i].props.iri && REACH_LABELS.includes(r.l) && d && isEntity(d) && !iris.has(r.d)) {
+      if (r.s === keep[i].props.iri && REACH_LABELS.includes(r.l) && d && isEntity(d) && !iris.has(r.d) && !withheldAccount(d, held)) {
         keep.push(d); iris.add(r.d);
       }
     }
@@ -100,11 +126,7 @@ export async function exportSnapshot(base) {
   // Only signed words go public. A CopyString's value enters the committed snapshot only when it
   // carries Bobby's sign; an unsigned draft (agent-written or not) is withheld from the export.
   // Email is a Person fact only. NOTE: the sign is self-asserted props until render can verify
-  // sigRef against hanko (cake#444); see site#374.
-  const exportProps = (v) => Object.fromEntries(Object.entries(v.props).filter(([k]) =>
-    SNAPSHOT_PROPS.includes(k) &&
-    !(k === "value" && v.labels.includes("CopyString") && !signed(v.props)) &&
-    !(k === "email" && !v.labels.includes("Person"))));
+  // sigRef against hanko (cake#444); see site#374. The filter is snapshotProps, below.
   const edges = rows.filter((r) => iris.has(r.s) && iris.has(r.d)).map((r) => [r.s, r.l, r.d])
     .sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
   const body = {
@@ -115,7 +137,7 @@ export async function exportSnapshot(base) {
     vertices: keep.map((v) => ({
       iri: v.props.iri,
       labels: [...v.labels].sort(),
-      props: sortKeys(exportProps(v)),
+      props: sortKeys(snapshotProps(v)),
     }))
       .sort((a, b) => a.iri.localeCompare(b.iri)),
     edges,
@@ -134,11 +156,27 @@ function index(snapshot) {
   return { byIri, out, into, has, all };
 }
 
+// Fails closed: once an Account carries `withheld`, only an explicit false releases it
+// (true, "true", 1, null and any unknown value all hold it back). An Account the registry
+// held before stays held when the key is missing: deleting the key does not release it.
+const releasedAccount = (v) => v.props.withheld === false;
+const heldBefore = (v, held) => (held?.accounts ?? []).some((e) => e.iri === sha256(v.props.iri));
+const withheldAccount = (v, held) => v.labels.includes("Account") && !releasedAccount(v) &&
+  ("withheld" in v.props || heldBefore(v, held));
+
 const signed = (p) => p.authorKind === "bobby" && p.signedBy && p.sigRef && typeof p.value === "string" && p.value !== "";
+
+// The props a vertex carries into the committed snapshot (see the export notes in exportSnapshot).
+// `withheld` is kept, so a held Account that ever reaches a snapshot still carries its flag
+// and render drops it.
+export const snapshotProps = (v) => Object.fromEntries(Object.entries(v.props).filter(([k]) =>
+  SNAPSHOT_PROPS.includes(k) &&
+  !(k === "value" && v.labels.includes("CopyString") && !signed(v.props)) &&
+  !(k === "email" && !v.labels.includes("Person"))));
 
 const at = (obj, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
-export function render(snapshot, legacy) {
+export function render(snapshot, legacy, held) {
   const { out, into, has, all } = index(snapshot);
   const withheld = new Set();
   const unsigned = new Set();
@@ -208,7 +246,8 @@ export function render(snapshot, legacy) {
     url: person.props.url,
     summary: one(person, "summary", ["basics", "summary"], "basics.summary"),
     location: { city: home.city, region: home.region, countryCode: home.countryCode },
-    profiles: out(person.iri, "alsoKnownAs").filter((a) => has(a, "Account"))
+    // A withheld Account is dropped here too, should one ever reach a snapshot.
+    profiles: out(person.iri, "alsoKnownAs").filter((a) => has(a, "Account") && !withheldAccount(a, held))
       .sort((a, b) => a.props.ord - b.props.ord)
       .map(({ props: a }) => ({ network: a.network, username: a.username, url: a.url, ...(a.listed === false ? { listed: false } : {}) })),
   };
@@ -276,6 +315,56 @@ export function render(snapshot, legacy) {
   return { resume, text: JSON.stringify(resume, null, 2) + "\n", withheld: [...withheld].sort(), errors };
 }
 
+// ---- leak scan: no withheld account URL anywhere in the repo but an exempt path ----------
+
+// The only paths not scanned, anchored at the repo root (a nested proof/ or result/ is
+// scanned): VCS metadata, installed deps, and build or proof output that is regenerated.
+// Every other file is read, whatever its extension; pinned in resume-from-facto.test.mjs.
+export const SCAN_SKIP_ROOT = [".git", ".direnv", "dist", "node_modules", "proof", "result"];
+// A URL with or without a scheme: optional scheme or //, a dotted host, then an optional
+// path, query or fragment. Percent-encoded and JSON-escaped (\/) text is also decoded and
+// searched, so each file is matched as written and as decoded.
+const URL_RE = /(?:[a-z][a-z0-9+.-]*:\/\/|\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s"'<>()`\\]*)?/gi;
+const decodings = (t) => {
+  const json = t.replaceAll("\\/", "/");
+  return [t, json, json.replace(/%([0-9a-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)))];
+};
+
+// Regular files go to `out`. Anything else (a symlink, dangling or not, to a file or a
+// folder; a fifo or socket) goes to `refused`: it is never followed, and the scan fails on
+// it, so a link cannot carry exempt bytes to another path or hide a folder from the scan.
+async function scanFiles(dir, rel = "", out = [], refused = []) {
+  for (const e of await readdir(join(dir, rel), { withFileTypes: true })) {
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (!rel && SCAN_SKIP_ROOT.includes(e.name)) continue;
+    if (e.isDirectory()) await scanFiles(dir, r, out, refused);
+    else if (e.isFile()) out.push(r);
+    else refused.push(r);
+  }
+  return { files: out, refused };
+}
+
+// Every regular file under `dir` but the root skips and the registry's exempt paths, searched for a
+// URL whose normUrl sha256 is a held account's. Returns "path: ..." lines, one per file;
+// the URL itself is never printed.
+export async function leakScan(dir, held) {
+  const exempt = new Set(held.exempt.map((e) => e.path));
+  const urls = new Set(held.accounts.map((e) => e.url).filter(Boolean));
+  const { files, refused } = await scanFiles(dir);
+  const hits = refused.map((rel) => `${rel}: is a symlink or other non-regular file; the leak scan never follows one, so it refuses it`);
+  for (const rel of files) {
+    if (exempt.has(rel)) continue;
+    const text = (await readFile(join(dir, rel))).toString("latin1");
+    const found = new Set();
+    for (const t of decodings(text)) for (const [u] of t.matchAll(URL_RE)) {
+      const h = sha256(normUrl(u));
+      if (urls.has(h)) found.add(h);
+    }
+    for (const h of found) hits.push(`${rel}: carries a withheld account's URL (sha256 ${h.slice(0, 12)}…)`);
+  }
+  return hits;
+}
+
 // ---- cli -----------------------------------------------------------------------------
 
 async function main(argv) {
@@ -293,9 +382,11 @@ async function main(argv) {
       console.error("✗ export needs the facto base URL: --facto URL or FACTO_URL.");
       return 2;
     }
-    const snap = await exportSnapshot(facto);
+    const held = JSON.parse(await readFile(REGISTRY, "utf8"));
+    const snap = await exportSnapshot(facto, held);
     await mkdir(dirname(SNAPSHOT), { recursive: true });
     await writeFile(SNAPSHOT, JSON.stringify(snap, null, 2) + "\n");
+    await writeFile(REGISTRY, JSON.stringify(held, null, 2) + "\n");
     console.log(`✓ ${SNAPSHOT}: ${snap.vertices.length} vertices, ${snap.edges.length} edges, sha256 ${snap.sha256.slice(0, 16)}…`);
     return 0;
   }
@@ -306,7 +397,11 @@ async function main(argv) {
     return 1;
   }
   const committed = await readFile(PROFILE, "utf8");
-  const { text, withheld, errors } = render(snap, JSON.parse(committed));
+  const held = JSON.parse(await readFile(REGISTRY, "utf8"));
+  const { text, withheld, errors } = render(snap, JSON.parse(committed), held);
+  if (argv.includes("--check")) {
+    for (const hit of await leakScan(root, held)) errors.push(`${hit}; exempt paths are declared in data/resume/withheld.json`);
+  }
   for (const e of errors) console.error(`✗ ${e}`);
   if (errors.length) return 1;
   if (argv.includes("--check")) {

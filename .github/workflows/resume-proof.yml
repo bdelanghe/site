@@ -8,6 +8,7 @@ on:
     paths:
       - "data/profile.json"
       - "data/resume/**"
+      - "data/ojigi.json"
       - "build.mjs"
       - "scripts/resume-*.mjs"
       - "scripts/resume-*.test.mjs"
