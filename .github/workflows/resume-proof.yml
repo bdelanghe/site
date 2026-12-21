@@ -1,0 +1,39 @@
+name: resume-proof
+
+# The résumé publish boundary, proven at the PR head. Each check writes its command,
+# exit code and output to proof/, and the job uploads proof/ with a sha256 manifest,
+# so a reviewer reads a CI artifact instead of the author's local numbers (site#374).
+on:
+  pull_request:
+    paths:
+      - "data/profile.json"
+      - "data/resume/**"
+      - "build.mjs"
+      - "scripts/resume-*.mjs"
+      - "scripts/resume-*.test.mjs"
+      - ".github/workflows/resume-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          # The PR head itself, not the merge with its base: the proof is pinned to the head sha.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Run the checks
+        run: node scripts/resume-proof.mjs proof
+      - name: Upload proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: resume-proof-${{ github.event.pull_request.head.sha || github.sha }}
+          path: proof/
