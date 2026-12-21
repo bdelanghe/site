@@ -27,6 +27,8 @@
     "check:action-pins": "node scripts/check-action-pins.mjs",
     "check:cards": "node scripts/check-card-budget.mjs",
     "check:brand-pin": "node scripts/check-brand-pin.mjs",
+    "check:svg-report": "node scripts/svg-report.mjs dist",
+    "test:svg-report": "node --test scripts/svg-report.test.mjs",
     "check:shacl": "node vendor/conformance-kit/gates/shacl-runner.mjs contract/jsonld.shapes.ttl dist",
     "check:seo": "SEO_DEPLOY_SIDECARS=/rekor,/provenance.json,/site.sha256,/resume.pdf,/attestation.intoto.json,/sbom.spdx.json,/mcp node vendor/conformance-kit/gates/seo-gate.mjs dist",
     "check:commonmark": "node vendor/conformance-kit/gates/commonmark-runner.mjs posts.mjs contract/commonmark-fixtures.json",
