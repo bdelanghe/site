@@ -2,17 +2,18 @@ name: site-check
 
 # Accessibility + design check over EVERY page in the sitemap, in a real Chrome.
 # scripts/site-check/site-check.mjs runs, per page: axe-core (WCAG 2.2 A/AA + best-practice,
-# every impact), Lighthouse accessibility, APCA contrast (aya's pinned tools/apca.mjs, bar 60),
+# every impact), Lighthouse accessibility, APCA contrast (apca.mjs, sha256-pinned; bar 60),
 # focus-visible, reduced motion, reflow at 320px, type scale and spacing against the brand
 # tokens, line length, one-word last lines, layout shift, and Impeccable `detect`.
 # Every finding fails the job: fix every flag, no ignore lists, no loosened rules
 # (Bobby, 2026-12-20).
 #
 # Pins: npm tools by scripts/site-check/package-lock.json (sha512 per tarball), whose sha256
-# the script checks before it runs; aya's APCA file and the Impeccable engine by sha256.
+# the script checks before it runs; apca.mjs and the Impeccable engine by sha256 (lib.mjs, site-check.mjs).
 #
 #   pull_request        scans the built dist/ (the PR gate).
-#   deployment_status   scans the live site after a successful production deploy. A red run on
+#   deployment_status   scans the live site after a successful production deploy: the
+#                       site-promote environment only (deploy.yml); site-preview is skipped. A red run on
 #                       main is what the desk status route lists, so a failure there is the
 #                       desk status row.
 #   schedule            the same live scan daily, so drift outside deploys shows too.
@@ -26,13 +27,16 @@ on:
 permissions:
   contents: read
 
-env:
-  IMPECCABLE_VERSION: "0.1.51"
-  IMPECCABLE_SHA256: "0354725e3ddf16801514decb27d0a21d41c2451b524608065f07689cfa57c3d8"
+# One run per PR, or one live scan at a time; a newer PR push cancels the older run.
+concurrency:
+  group: site-check-${{ github.event.pull_request.number || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   site-check:
-    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'site-promote')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -44,12 +48,16 @@ jobs:
           node-version: "22"
       - name: Install the pinned check tools (lockfile only, no install scripts)
         run: npm ci --prefix scripts/site-check --ignore-scripts --no-audit --no-fund
-      - name: Fetch the Impeccable engine and check its sha256
+      - name: Test the fail-closed helpers
+        run: node --test scripts/site-check/*.test.mjs
+      - name: Fetch the Impeccable engine and check its sha256 (pins in scripts/site-check/lib.mjs)
         run: |
           set -euo pipefail
           bin="$RUNNER_TEMP/impeccable"
-          curl -fsSL -o "$bin" "https://github.com/pbakaus/impeccable/releases/download/engine-v${IMPECCABLE_VERSION}/impeccable-linux-x64"
-          echo "${IMPECCABLE_SHA256}  $bin" | sha256sum -c -
+          ver=$(node -e 'import("./scripts/site-check/lib.mjs").then((m) => console.log(m.IMPECCABLE_VERSION))')
+          sha=$(node -e 'import("./scripts/site-check/lib.mjs").then((m) => console.log(m.IMPECCABLE_SHA256["linux-x64"]))')
+          curl -fsSL -o "$bin" "https://github.com/pbakaus/impeccable/releases/download/engine-v${ver}/impeccable-linux-x64"
+          echo "${sha}  $bin" | sha256sum -c -
           chmod +x "$bin"
           echo "IMPECCABLE_BIN=$bin" >> "$GITHUB_ENV"
       - name: Build dist/

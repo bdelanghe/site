@@ -2,7 +2,11 @@
 // site-check: accessibility + design check over every page of a site, in a real Chrome.
 //
 //   node site-check.mjs <site-origin-or-sitemap-url> [...] [--json out.json] [--md out.md]
-//   SITE_CHECK_PAGES=/,/resume node site-check.mjs http://127.0.0.1:8080   (explicit pages)
+//   SITE_CHECK_PAGES=/,/resume node site-check.mjs http://127.0.0.1:8080   (explicit pages, local only)
+//
+// Fails closed: an empty sitemap, a colour outside sRGB, a missing or mismatched pin, or (when
+// CI is set) a missing Impeccable engine or any narrowing override (SITE_CHECK_PAGES,
+// SITE_CHECK_SKIP) stops the run with exit 2. Pins live in code (lib.mjs), not in env.
 //
 // Pages come from the site's sitemap.xml (sitemap indexes followed), so every page is
 // scanned, not just the home page. Each page gets these checks; every finding is a flag
@@ -14,7 +18,7 @@
 //                landmarks, alt text, heading order, lang, names.
 //   lighthouse   Lighthouse accessibility category; any score below 1 flags its failing audits.
 //   apca         APCA Lc of each text run against its painted background; |Lc| below the
-//                bar flags. The bar and the APCA code are aya's (tools/apca.mjs, sha256-pinned).
+//                bar flags. Bar 60 is aya's choice; apca.mjs is sha256-pinned here, not blessed.
 //   focus        Tab through the page; a focused control whose outline, box-shadow, colour,
 //                background and underline all match its unfocused state flags (2.4.7/2.4.11).
 //   motion       Under prefers-reduced-motion: reduce, any running animation or smooth
@@ -27,11 +31,12 @@
 //   measure      A multi-line paragraph averaging more than 80 characters a line flags (1.4.8).
 //   straggler    A multi-line paragraph or heading whose last line is one word flags.
 //   cls          Cumulative layout shift during load above 0.1 flags.
-//   impeccable   Impeccable `detect` (sha256-pinned engine) on the page, when IMPECCABLE_BIN set.
+//   impeccable   Impeccable `detect` (sha256-pinned engine) on the page, IMPECCABLE_BIN names the binary;
+//                its sha256 must match lib.mjs for this platform. Required when CI is set.
 //
 // Pinning: the npm tools come from this directory's package-lock.json (sha512 per tarball);
-// that lockfile's own sha256 is pinned below and checked before anything runs. aya's APCA
-// file and the Impeccable engine are pinned by sha256 too. Chrome is the installed one.
+// that lockfile's own sha256 is pinned below and checked before anything runs. apca.mjs
+// and the Impeccable engine are pinned by sha256 too. Chrome is the installed one.
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -40,15 +45,18 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
+import { IMPECCABLE_SHA256, assertNoCiOverrides, sitemapLocs, requirePages, parseSrgb, compositeBg } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const LOCK_SHA256 = process.env.SITE_CHECK_LOCK_SHA256 || "55ef1859e6afd5b1474340ad265d5242b99277663fba6dc328f059e75e9414fe";
-const APCA_SHA256 = "a9f6b3b3a8fec0d0a52b23090072d0d443e6ef7b2e4615fd146a250f3e5df964";
+const LOCK_SHA256 = "55ef1859e6afd5b1474340ad265d5242b99277663fba6dc328f059e75e9414fe";
+const APCA_SHA256 = "fd75d6cf8683465cd999cdbd629068a553aeebe97731a5206cc37fff2289b2d2";
 const APCA_BAR = 60; // aya choice "apca (bar 60)"
 const MEASURE_MAX = 80; // WCAG 1.4.8: no more than 80 characters a line
 const CLS_MAX = 0.1; // Web Vitals "good" ceiling
-const IMPECCABLE = { bin: process.env.IMPECCABLE_BIN, sha256: process.env.IMPECCABLE_SHA256 };
+const IMPECCABLE = { bin: process.env.IMPECCABLE_BIN, sha256: IMPECCABLE_SHA256[`${process.platform}-${process.arch}`] };
 
+try { assertNoCiOverrides(process.env); } catch (e) { console.error(`site-check: ${e.message}`); process.exit(2); }
+if (process.env.CI && !IMPECCABLE.bin) { console.error("site-check: IMPECCABLE_BIN is required when CI is set"); process.exit(2); }
 const sha256 = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const die = (m) => { console.error(`site-check: ${m}`); process.exit(2); };
 
@@ -58,7 +66,7 @@ if (!existsSync(lock)) die(`no lockfile at ${lock}`);
 if (sha256(lock) !== LOCK_SHA256) die(`lockfile sha256 ${sha256(lock)} is not the pinned ${LOCK_SHA256}`);
 const apcaPath = join(HERE, "apca.mjs");
 if (sha256(apcaPath) !== APCA_SHA256) die(`apca.mjs sha256 does not match the pinned ${APCA_SHA256}`);
-if (IMPECCABLE.bin && sha256(IMPECCABLE.bin) !== IMPECCABLE.sha256) die("impeccable engine sha256 mismatch; refusing to run");
+if (IMPECCABLE.bin && (!IMPECCABLE.sha256 || sha256(IMPECCABLE.bin) !== IMPECCABLE.sha256)) die(`impeccable engine sha256 is not the pinned ${IMPECCABLE.sha256 || "(no pin for this platform)"}; refusing to run`);
 const require = createRequire(join(MODULES, "package.json"));
 const { chromium } = require("playwright-core");
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -67,7 +75,7 @@ const { apcaLc } = await import(pathToFileURL(apcaPath).href);
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; };
 const jsonOut = opt("--json"), mdOut = opt("--md"), serveDir = opt("--serve");
-const skip = new Set((process.env.SITE_CHECK_SKIP || "").split(",").filter(Boolean)); // only for split CI jobs
+const skip = new Set((process.env.SITE_CHECK_SKIP || "").split(",").filter(Boolean)); // local runs only; refused when CI is set
 if (!args.length && !serveDir) die("usage: site-check.mjs <origin-or-sitemap> [...] | --serve <dist> [--json f] [--md f]");
 
 async function pagesOf(target) {
@@ -77,11 +85,11 @@ async function pagesOf(target) {
   const visit = async (u) => {
     if (seen.has(u)) return; seen.add(u);
     const r = await fetch(u); if (!r.ok) die(`sitemap ${u}: HTTP ${r.status}`);
-    const xml = await r.text();
-    const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-    if (/<sitemapindex/.test(xml)) for (const l of locs) await visit(l); else out.push(...locs);
+    const { index, locs } = sitemapLocs(await r.text());
+    if (index) for (const l of locs) await visit(l); else out.push(...locs);
   };
   await visit(start);
+  try { requirePages(out, start); } catch (e) { die(e.message); }
   // A sitemap names the public origin; when scanning a local build, keep the path, use our origin.
   const origin = new URL(target).origin;
   return [...new Set(out.map((l) => { const u = new URL(l); return origin + u.pathname + u.search; }))];
@@ -112,12 +120,10 @@ function measure({ measureMax }) {
     if (ownText) {
       const fs = px(s.fontSize);
       if (sizeSet.length && !onScale(fs, sizeSet)) { const k = fs.toFixed(2); if (!seenSize.has(k)) seenSize.set(k, desc(el)); }
-      out.apcaRuns.push({ el: desc(el), color: s.color, bg: (() => { // composite translucent layers down to the first opaque one (white canvas below all)
-        const parse = (c) => { const m = c.match(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/); if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : +m[4]]; const n = (c.match(/[\d.]+/g) || []).map(Number); return n.length < 3 ? null : [n[0], n[1], n[2], n.length > 3 ? n[3] : 1]; };
+      out.apcaRuns.push({ el: desc(el), color: s.color, bg: (() => { // background layers, element outward; composited in Node (lib.mjs compositeBg)
         const layers = [];
-        for (let e = el; e; e = e.parentElement) { const st = getComputedStyle(e); if (st.backgroundImage !== "none") return "image"; const c = parse(st.backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } }
-        let rgb = [255, 255, 255]; for (const l of layers.reverse()) rgb = rgb.map((v, i) => l[i] * l[3] + v * (1 - l[3]));
-        return `rgb(${rgb.map((v) => Math.round(v)).join(", ")})`;
+        for (let e = el; e; e = e.parentElement) { const st = getComputedStyle(e); if (st.backgroundImage !== "none") return "image"; layers.push(st.backgroundColor); }
+        return layers;
       })(), size: fs, weight: s.fontWeight });
     }
     if (spaceSet.length) for (const p of ["marginTop", "marginRight", "marginBottom", "marginLeft", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "rowGap", "columnGap"]) {
@@ -177,13 +183,16 @@ async function checkPage(browser, url) {
   if (!skip.has("measure")) for (const x of m.measure) add("measure", x);
   if (!skip.has("straggler")) for (const x of m.straggler) add("straggler", x);
   if (!skip.has("apca")) {
-    const rgb = (c) => { const n = (c.match(/[\d.]+/g) || []).map(Number); return c.startsWith("color(srgb") ? [n[0] * 255, n[1] * 255, n[2] * 255, n.length > 3 ? n[3] : 1] : n; };
     const seen = new Set();
     for (const r of m.apcaRuns) {
-      if (r.bg === "image") continue; const fg = rgb(r.color), bg = rgb(r.bg);
-      if (fg.length > 3 && fg[3] < 1) { for (let i = 0; i < 3; i++) fg[i] = fg[i] * fg[3] + bg[i] * (1 - fg[3]); }
-      const lc = Math.abs(apcaLc(fg.slice(0, 3), bg.slice(0, 3)));
-      const k = `${r.color}|${r.bg}`; if (lc < APCA_BAR && !seen.has(k)) { seen.add(k); add("apca", `Lc ${lc.toFixed(1)} < ${APCA_BAR}: ${r.color} on ${r.bg}, e.g. ${r.el}`); }
+      if (r.bg === "image") continue;
+      let fg, bg;
+      try { bg = compositeBg(r.bg); fg = parseSrgb(r.color); }
+      catch (e) { const k = e.message; if (!seen.has(k)) { seen.add(k); add("apca", `cannot score, ${e.message}, e.g. ${r.el}`); } continue; }
+      if (fg[3] < 1) { for (let i = 0; i < 3; i++) fg[i] = fg[i] * fg[3] + bg[i] * (1 - fg[3]); }
+      const lc = Math.abs(apcaLc(fg.slice(0, 3), bg));
+      const bgName = `rgb(${bg.map((v) => Math.round(v)).join(", ")})`;
+      const k = `${r.color}|${bgName}`; if (lc < APCA_BAR && !seen.has(k)) { seen.add(k); add("apca", `Lc ${lc.toFixed(1)} < ${APCA_BAR}: ${r.color} on ${bgName}, e.g. ${r.el}`); }
     }
   }
 
