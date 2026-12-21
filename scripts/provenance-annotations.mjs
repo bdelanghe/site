@@ -2,8 +2,10 @@
 // https://www.w3.org/TR/annotation-model/  ·  Kata/Placement.lean (bounded-systems/kata)
 //
 //   Annotation   one placement: "node N is used here" (identifying), or a flag (assessing)
-//   body         the graph node IRI (idem.is/<kind>/<id>); a flag has a TextualBody instead,
-//                and no node body, which Kata reads as body = none (no_provenance_fails_trace)
+//   body         the graph node IRI (idem.is/<kind>/<id>); a flag has a TextualBody instead.
+//                Only identifying annotations are Kata Placements. An assessing flag is not a
+//                Placement: it reports Kata's no-provenance case (an atom with no identifying
+//                annotation, or one whose body names no traced value), but is not that case.
 //   target       SpecificResource: source = the page URL; selector = every alternative that
 //                finds the same segment: CssSelector, TextQuote + TextPosition (text atoms,
 //                over document.body.textContent), FragmentSelector xywh (atoms with a box)

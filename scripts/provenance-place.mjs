@@ -261,7 +261,8 @@ for (const pg of pages) {
   const scopeNodes = graph.vertices.filter((v) => inScope(v) && pageOf(v) === pg).map((v) => v.id);
   const usedTokens = new Set(atoms.filter((a) => a.kind === "style" && a.src).map((a) => a.src));
   const unused = {
-    graph: scopeNodes.filter((id) => !placedAny.has(id)).map((id) => ({ id, value: nodes.get(id).props.value || "", kind: nodes.get(id).props.kind })),
+    // an empty slot is withheld text (by design: '' until Bobby signs the words), expected to be unplaced
+    graph: scopeNodes.filter((id) => !placedAny.has(id)).map((id) => ({ id, value: nodes.get(id).props.value || "", kind: nodes.get(id).props.kind, ...(nodes.get(id).props.value ? {} : { expected: "withheld slot" }) })),
     tokens: declared.filter((t) => !usedTokens.has(t.id)).map((t) => t.id),
   };
   const duplicated = [];
@@ -289,7 +290,7 @@ for (const pg of pages) {
     counts: {
       atoms: atoms.length,
       used: used.length, usedNodes: used.filter((id) => !id.startsWith("token:")).length, usedTokens: usedTokens.size,
-      unused: unused.graph.length, unusedTokens: unused.tokens.length,
+      unused: unused.graph.filter((u) => !u.expected).length, unusedWithheld: unused.graph.filter((u) => u.expected).length, unusedTokens: unused.tokens.length,
       duplicated: duplicated.length,
       noProvenance: noProv.length, withheld: noProv.filter((a) => a.withheld).length,
       noProvenanceByKind: Object.fromEntries(["text", "attr", "style"].map((k) => [k, noProv.filter((a) => a.kind === k).length])),
@@ -318,7 +319,7 @@ writeFileSync(outPath, JSON.stringify(slim, null, 1) + "\n");
 let failed = false;
 for (const [pg, r] of Object.entries(report.pages)) {
   const c = r.counts;
-  console.log(`${pg.padEnd(8)} used ${c.used} (${c.usedNodes} nodes, ${c.usedTokens} tokens) · unused ${c.unused} (+${c.unusedTokens} tokens) · duplicated ${c.duplicated} · no provenance ${c.noProvenance} (text ${c.noProvenanceByKind.text}, attr ${c.noProvenanceByKind.attr}, style ${c.noProvenanceByKind.style})`);
+  console.log(`${pg.padEnd(8)} used ${c.used} (${c.usedNodes} nodes, ${c.usedTokens} tokens) · unused ${c.unused} (+${c.unusedWithheld} withheld slots, expected; +${c.unusedTokens} tokens) · duplicated ${c.duplicated} · no provenance ${c.noProvenance} (text ${c.noProvenanceByKind.text}, attr ${c.noProvenanceByKind.attr}, style ${c.noProvenanceByKind.style})`);
   if (c.noProvenance) failed = true;
 }
 console.log(`unused across ${pages.join(" ")}: ${report.unusedAcrossPages.length} of ${graph.vertices.filter(inScope).length} in-scope graph nodes (${report.unusedAcrossPages.filter((u) => u.empty).length} are empty slots)`);
