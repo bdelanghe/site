@@ -97,12 +97,12 @@ const site = await validateContract("site");
 // intro, seeking, nav links, the decorative place line) and never redefines a
 // canonical field. profile is validated against the JSON Resume schema. Shallow-merge
 // (presentation last — it decorates) so the homepage templates read one `profile`
-// object; /resume + /resume.json read canonical (JSON Resume) fields only.
+// object (merged below from the withheld aliases); /resume + /resume.json read
+// canonical (JSON Resume) fields only.
 const canonical = await validateContract("profile", "jsonresume");
 // Validated as authored, then withheld: the deck and case-study prose stay in the file
 // and out of every render (scripts/resume-withhold.mjs).
 const presentation = withholdPresentation(await validateContract("presentation"));
-const profile = { ...canonical, ...presentation };
 
 // atomic-copy — the verbal token layer (counterpart to the brand design tokens; see
 // docs/atomic-copy.md). data/copy.json holds the site's static UI chrome (eyebrows,
@@ -176,6 +176,10 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
 const projects = (canonical.projects ?? []).map((p, i) => withhold(p, keysAt(RESUME_PROSE, "projects", i)));
+
+// The homepage templates' one `profile` object, merged from the withheld résumé view, so
+// a template that reads profile.basics/work/projects can't reach withheld prose.
+const profile = { ...canonical, basics, work, projects, ...presentation };
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
