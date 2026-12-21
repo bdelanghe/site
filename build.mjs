@@ -1,21 +1,25 @@
 #!/usr/bin/env node
 // Render the site from data/site.json (the contract) into dist/. Pure: no network,
 // no GitHub — a deterministic function of site.json + the brand. Safe in `nix build`.
-import { rm, mkdir, cp, access, readFile, readdir, writeFile } from "node:fs/promises";
+import { rm, mkdir, cp, access, readFile, readdir, writeFile as fsWriteFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateSchema } from "./vendor/conformance-kit/lib/schema-validate.mjs";
-import { reprDigest, securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
+import { reprDigest as rawReprDigest, securityTxt, securityTxtExpires, webManifest } from "./vendor/conformance-kit/emitters/index.mjs";
 import { buildConformanceReport, renderConformanceReport } from "./vendor/conformance-kit/gates/conformance-report.mjs";
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { withheldKeys, withhold } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { ON as PROV_ON, mark, deepMark, resumeId, presentationId, stripMarks, tagOutput } from "./scripts/provenance-tag.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dist = join(root, "dist");
+// PROVENANCE_TAG=1|strip renders a placement build into dist-prov/ (scripts/provenance-tag.mjs).
+const dist = join(root, PROV_ON ? "dist-prov" : "dist");
+const writeFile = (file, content, ...rest) => fsWriteFile(file, tagOutput(file, content), ...rest);
+const reprDigest = (b) => rawReprDigest(typeof b === "string" ? stripMarks(b) : b); // digest of the shipped (unmarked) bytes
 const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
 // `nix build` materializes the flake-pinned brand source directly at brand/
 // (see flake.nix); everywhere else (npm run build, npm run dev, CI) it's the
@@ -96,8 +100,8 @@ const site = await validateContract("site");
 // canonical field. profile is validated against the JSON Resume schema. Shallow-merge
 // (presentation last — it decorates) so the homepage templates read one `profile`
 // object; /resume + /resume.json read canonical (JSON Resume) fields only.
-const canonical = await validateContract("profile", "jsonresume");
-const presentation = await validateContract("presentation");
+const canonical = deepMark(await validateContract("profile", "jsonresume"), resumeId);
+const presentation = deepMark(await validateContract("presentation"), presentationId);
 const profile = { ...canonical, ...presentation };
 
 // atomic-copy — the verbal token layer (counterpart to the brand design tokens; see
@@ -114,7 +118,7 @@ const copy = (id) => {
   if (!Object.prototype.hasOwnProperty.call(copyAtoms, id) || id === "_source") {
     throw new Error(`copy: unknown atom id "${id}" — every user-facing string must be a copy atom in data/copy.json`);
   }
-  return copyAtoms[id];
+  return mark(`copy:robertdelanghe.dev/copy.${id}`, copyAtoms[id]);
 };
 
 // Résumé prose is withheld until Bobby's own words exist, on every surface: /, /index.md,
@@ -211,7 +215,7 @@ const tokens = {
   name, role, headline,
   email, // posts transclude {{email}} into prose: the same address the pages show
 
-  proof: Object.fromEntries(proof.map((p) => [p.label, p.href])),
+  proof: Object.fromEntries(proof.map((p) => [stripMarks(p.label), p.href])), // a key, not a shown atom
   repo: Object.fromEntries((site.highlights || []).map((h) => [h.name, h.url])),
 };
 const postSchema = await loadJson(join(root, "contract", "posts.schema.json"));
