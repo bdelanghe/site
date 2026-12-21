@@ -1,5 +1,17 @@
 // Pure helpers for site-check.mjs, kept apart so they can be tested without a browser.
 // Each one fails closed: input it cannot judge is an error, never a pass.
+import { createHash } from "node:crypto";
+
+// apca.mjs is aya's tools/apca.mjs byte for byte. aya's evidence.json (choice tool/apca) pins it
+// as sha256 over the canonical JSON record {file, sha256}; ayaRecordPin recomputes that, so a
+// test ties the vendored bytes to the pin aya cites. aya's blessings.json has no tool/apca entry
+// yet, so the file is pinned, not blessed.
+export const APCA_SHA256 = "a9f6b3b3a8fec0d0a52b23090072d0d443e6ef7b2e4615fd146a250f3e5df964";
+export const APCA_AYA_PIN = "0ec9cc42b0f9876c122e64a51c0facd2a8a4e08a135fa89b1d53b94047eac077";
+const canon = (v) => Array.isArray(v) ? `[${v.map(canon).join(",")}]`
+  : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}`
+  : JSON.stringify(v);
+export const ayaRecordPin = (file, sha256) => createHash("sha256").update(canon({ file, sha256 })).digest("hex");
 
 // Impeccable engine pins, by platform. The binary is checked against these before it runs.
 export const IMPECCABLE_VERSION = "0.1.51";

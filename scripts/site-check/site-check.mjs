@@ -18,7 +18,7 @@
 //                landmarks, alt text, heading order, lang, names.
 //   lighthouse   Lighthouse accessibility category; any score below 1 flags its failing audits.
 //   apca         APCA Lc of each text run against its painted background; |Lc| below the
-//                bar flags. Bar 60 is aya's choice; apca.mjs is sha256-pinned here, not blessed.
+//                bar flags. Bar 60 is aya's choice; apca.mjs is aya's file, pinned (lib.mjs).
 //   focus        Tab through the page; a focused control whose outline, box-shadow, colour,
 //                background and underline all match its unfocused state flags (2.4.7/2.4.11).
 //   motion       Under prefers-reduced-motion: reduce, any running animation or smooth
@@ -45,11 +45,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { IMPECCABLE_SHA256, assertNoCiOverrides, sitemapLocs, requirePages, parseSrgb, compositeBg } from "./lib.mjs";
+import { APCA_SHA256, IMPECCABLE_SHA256, assertNoCiOverrides, sitemapLocs, requirePages, parseSrgb, compositeBg } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOCK_SHA256 = "55ef1859e6afd5b1474340ad265d5242b99277663fba6dc328f059e75e9414fe";
-const APCA_SHA256 = "fd75d6cf8683465cd999cdbd629068a553aeebe97731a5206cc37fff2289b2d2";
 const APCA_BAR = 60; // aya choice "apca (bar 60)"
 const MEASURE_MAX = 80; // WCAG 1.4.8: no more than 80 characters a line
 const CLS_MAX = 0.1; // Web Vitals "good" ceiling
