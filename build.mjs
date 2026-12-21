@@ -12,6 +12,7 @@ import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readabi
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { publicMeta } from "./scripts/resume-publish-meta.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
@@ -993,14 +994,9 @@ const resumeDoc = {
   // URL, i.e. prime scrape bait. The address still reaches humans on the rendered page
   // (a plain mailto link). email is optional in JSON Resume, so this stays valid.
   basics: (({ email: _drop, ...rest }) => rest)(canonical.basics ?? {}),
-  // Drop every `_`-prefixed meta key at the publish boundary: internal notes such as the
-  // worklog pointer (it references the private evidence base, bdelanghe/worklog) and
-  // `_source` (agent-written authoring notes) must never reach the public /resume.json, nor
-  // resume.vc.json, which gen-identity builds from it.
-  meta: ((m) => ({
-    ...Object.fromEntries(Object.entries(m).filter(([k]) => !k.startsWith("_"))),
-    lastModified: new Date(site.generatedAt).toISOString(),
-  }))(canonical.meta ?? {}),
+  // The publish boundary refuses `_`-prefixed meta notes (`_source`, `_worklog`): see
+  // scripts/resume-publish-meta.mjs.
+  meta: publicMeta(canonical.meta, new Date(site.generatedAt).toISOString()),
 };
 const jsonResumeSchema = await loadJson(join(root, "contract", "jsonresume.schema.json"));
 const jrErrors = validateSchema(jsonResumeSchema, resumeDoc);

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { render, exportSnapshot, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
+import { publicMeta } from "./resume-publish-meta.mjs";
 
 const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
 const committed = readFileSync(PROFILE, "utf8");
@@ -135,8 +136,12 @@ test("a snapshot slot signed by Bobby renders its value and leaves the withheld 
   assert.deepEqual(resume.meta.withheld.fields, ["basics.headline", "work[].summary", "work[].highlights", "projects[].description"]);
 });
 
-test("the generated profile carries no `_`-prefixed meta notes (meta._source is not published)", () => {
+test("meta._source is refused at the publish boundary, and the generated profile carries none", () => {
   const { resume } = render(snapshot, clone());
-  assert.deepEqual(Object.keys(resume.meta).filter((k) => k.startsWith("_")), []);
-  assert.ok(!("_source" in JSON.parse(committed).meta));
+  // The committed, generated profile publishes cleanly.
+  assert.deepEqual(Object.keys(publicMeta(resume.meta, "t")).filter((k) => k.startsWith("_")), []);
+  assert.doesNotThrow(() => publicMeta(clone().meta, "t"));
+  // Re-adding it, by hand or by a generator regression, fails the build.
+  assert.throws(() => publicMeta({ ...clone().meta, _source: "notes" }, "t"), /internal notes \(_source\)/);
+  assert.throws(() => publicMeta({ ...clone().meta, _worklog: "w" }, "t"), /_worklog/);
 });

@@ -1,5 +1,5 @@
 {
-  "sha256": "f6b8cd71e2359f36072906890ae38bbcbe8c4e8be623e279c5adf5ef8e0900cc",
+  "sha256": "94ecb8d87f0e37e2120a1a0eeb7605aedcfe7e4aab1cca47e03d6b65e2aacb5e",
   "graph": "copy",
   "page": "robertdelanghe.dev/resume",
   "vertices": [
@@ -593,17 +593,13 @@
         "Entity"
       ],
       "props": {
-        "authorKind": "bobby",
+        "authorKind": "agent",
         "field": "title",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].position",
         "key": "robertdelanghe.dev/resume/work[6].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "sigRef": "chitin:intent/97f737a231cf",
-        "signedAt": "2026-12-21T00:00:38Z",
-        "signedBy": "person:robertdelanghe.dev",
-        "value": "Contract Software Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
