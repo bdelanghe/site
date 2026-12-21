@@ -11,7 +11,7 @@ import { buildConformanceReport, renderConformanceReport } from "./vendor/confor
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
-import { withheldKeys, withhold } from "./scripts/resume-withhold.mjs";
+import { withheldKeys, withhold, withholdPresentation } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -97,7 +97,9 @@ const site = await validateContract("site");
 // (presentation last — it decorates) so the homepage templates read one `profile`
 // object; /resume + /resume.json read canonical (JSON Resume) fields only.
 const canonical = await validateContract("profile", "jsonresume");
-const presentation = await validateContract("presentation");
+// Validated as authored, then withheld: the deck and case-study prose stay in the file
+// and out of every render (scripts/resume-withhold.mjs).
+const presentation = withholdPresentation(await validateContract("presentation"));
 const profile = { ...canonical, ...presentation };
 
 // atomic-copy — the verbal token layer (counterpart to the brand design tokens; see
@@ -560,12 +562,13 @@ const caseLinks = (c) => (c.links || []).length
     c.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")
   }</ul>`
   : "";
-const caseRow = (label, value, extra = "") =>
-  `<div class="case__row"><dt class="bs-text-label case__k">${label}</dt><dd class="case__v">${esc(value)}${extra}</dd></div>`;
+const caseRow = (label, value, extra = "") => value || extra
+  ? `<div class="case__row"><dt class="bs-text-label case__k">${label}</dt><dd class="case__v">${value ? esc(value) : ""}${extra}</dd></div>`
+  : "";
 const caseEntry = (c) => `<li class="case">
           <div class="case__body">
             <h3 class="case__name">${esc(c.name)}</h3>
-            <p class="case__kicker">${esc(c.kicker)}</p>
+            ${c.kicker ? `<p class="case__kicker">${esc(c.kicker)}</p>` : ""}
             <dl class="case__rows">
               ${caseRow(copy("case.problem"), c.problem)}
               ${caseRow(copy("case.intervention"), c.intervention)}
@@ -1367,13 +1370,15 @@ ${headline ? `\n> ${headline}\n` : ""}${deck ? `\n${deck}\n` : ""}${cityLine ? `
   s.note ? `- ${s.noteHref ? mdLink(s.note, s.noteHref) : s.note}` : "",
 ].filter(Boolean).join("\n")}\n` : ""}
 ## ${copy("work.eyebrow")}
-${caseStudies.map((c, i) => `### ${String(i + 1).padStart(2, "0")} ${c.name}
-${c.kicker}
-
-- **${copy("case.problem")}** — ${c.problem}
-- **${copy("case.intervention")}** — ${c.intervention}
-- **${copy("case.evidence")}** — ${c.evidence}${(c.links || []).length ? ` (${c.links.map((l) => mdLink(l.label, l.href)).join(", ")})` : ""}
-- **${copy("case.role")}** — ${c.role}`).join("\n\n")}
+${caseStudies.map((c, i) => [
+  `### ${String(i + 1).padStart(2, "0")} ${c.name}`,
+  c.kicker ? `${c.kicker}\n` : "",
+  c.problem ? `- **${copy("case.problem")}** — ${c.problem}` : "",
+  c.intervention ? `- **${copy("case.intervention")}** — ${c.intervention}` : "",
+  c.evidence ? `- **${copy("case.evidence")}** — ${c.evidence}${(c.links || []).length ? ` (${c.links.map((l) => mdLink(l.label, l.href)).join(", ")})` : ""}`
+    : (c.links || []).length ? c.links.map((l) => `- ${mdLink(l.label, l.href)}`).join("\n") : "",
+  c.role ? `- **${copy("case.role")}** — ${c.role}` : "",
+].filter(Boolean).join("\n")).join("\n\n")}
 
 ## ${copy("background.eyebrow")}
 ${work.map((w) => `- **${w.name}**${w.position ? ` · ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.summary ? ` — ${w.summary}` : ""}`).join("\n")}
@@ -1460,7 +1465,7 @@ ${role}${cityLine ? ` · ${cityLine}` : ""}
 ${profile.links.filter((l) => !l.href.startsWith("mailto:")).map((l) => `- [${l.label}](${l.href.startsWith("/") ? SITE + l.href : l.href})`).join("\n")}
 
 ## ${copy("llms.work")}
-${caseStudies.map((c) => `- ${c.name} — ${c.kicker}: ${c.intervention}${(c.links || []).length ? ` (${c.links.map((l) => `[${l.label}](${l.href})`).join(", ")})` : ""}`).join("\n")}
+${caseStudies.map((c) => `- ${c.name}${c.kicker ? ` — ${c.kicker}` : ""}${c.intervention ? `: ${c.intervention}` : ""}${(c.links || []).length ? ` (${c.links.map((l) => `[${l.label}](${l.href})`).join(", ")})` : ""}`).join("\n")}
 - [${copy("corpus.eyebrow")}](${SITE}/archive): ${highlights.map((h) => h.name).join(", ")}
 ${posts.length ? `\n## ${copy("nav.writing")}\n${posts.map((p) => `- [${p.meta.title}](${SITE}${postUrl(p)}): ${p.meta.description}`).join("\n")}\n` : ""}
 ## ${copy("llms.md")}
