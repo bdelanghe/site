@@ -3,7 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { withheldKeys, keysAt, isWithheldPath } from "./resume-withhold.mjs";
+import {
+  RESUME_WITHHELD_DEFAULT, PRESENTATION_WITHHELD_DEFAULT, withheldKeys, withholdPresentation, keysAt, isWithheldPath,
+} from "./resume-withhold.mjs";
 
 const h = (v) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 const doc = (except) => ({
@@ -60,4 +62,30 @@ test("an entry without a sigRef throws", () => {
 
 test("a malformed path throws", () => {
   assert.throws(() => withheldKeys(doc([{ path: "work[].highlights", sha256: h("x"), sigRef: sig }])), /unsupported entry/);
+});
+
+test("no marker: the default lists apply", () => {
+  assert.deepEqual(withheldKeys({}).basics, ["headline", "summary"]);
+  assert.equal(withholdPresentation({ deck: "D" }).deck, undefined);
+});
+
+test("an explicit empty list withholds nothing", () => {
+  const { basics, work, projects } = withheldKeys({ meta: { withheld: { fields: [] } } });
+  assert.deepEqual({ basics, work, projects }, { basics: [], work: [], projects: [] });
+});
+
+test("fields present but not an array is refused", () => {
+  for (const fields of ["", "basics.summary", { a: 1 }, 0]) {
+    assert.throws(() => withheldKeys({ meta: { withheld: { fields } } }), /must be an array/);
+    assert.throws(() => withholdPresentation({ meta: { withheld: { fields } } }), /must be an array/);
+  }
+});
+
+test("a list path without [] is refused", () => {
+  assert.throws(() => withheldKeys({ meta: { withheld: { fields: ["work.summary"] } } }), /unsupported path/);
+});
+
+test("the default lists are frozen", () => {
+  assert.ok(Object.isFrozen(RESUME_WITHHELD_DEFAULT));
+  assert.ok(Object.isFrozen(PRESENTATION_WITHHELD_DEFAULT));
 });
