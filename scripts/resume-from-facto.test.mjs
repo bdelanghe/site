@@ -18,18 +18,18 @@ test("the committed profile is byte-identical to what the snapshot generates", (
 
 test("a hand edit to withheld text is refused", () => {
   const legacy = clone();
-  legacy.work[1].highlights[0] += " (edited)";
+  legacy.work[2].highlights[0] += " (edited)";
   const { errors } = render(snapshot, legacy);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /^work\.1\.highlights\.0: committed text is not the withheld text/);
+  assert.match(errors[0], /^work\.2\.highlights\.0: committed text is not the withheld text/);
 });
 
 test("deleting withheld text is refused", () => {
   const legacy = clone();
-  delete legacy.basics.summary;
+  delete legacy.basics.headline;
   const { errors } = render(snapshot, legacy);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /^basics\.summary: withheld text is missing/);
+  assert.match(errors[0], /^basics\.headline: withheld text is missing/);
 });
 
 test("a hand edit to a fact does not survive generation", () => {

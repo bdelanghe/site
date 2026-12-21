@@ -6,7 +6,7 @@
     "headline": "I make software safe to run when you can't fully trust what it will do.",
     "email": "cv@robertdelanghe.dev",
     "url": "https://robertdelanghe.dev",
-    "summary": "I build the controls for software that acts on its own. After unreviewed agent commits reached main, I designed the checks that stop it and open-sourced them as prx: agent changes land as merged pull requests, each git write checked against the capability the agent holds.",
+    "summary": "Agents tend to act in their own best interests - that is to say they do what they think you wanted. I make tools that keep them and you honest. Finding words for \"that thing\" is hard. Iterating and creating in a safe environment is fun.",
     "location": {
       "city": "Brooklyn",
       "region": "NY",
@@ -55,10 +55,10 @@
         "Agent infrastructure"
       ],
       "highlights": [
-        "Wrote the CLI that replaced the company's 9-tab spreadsheet supply plan with a single source of truth — 61 schema contracts checked by 173 test scenarios — to bring down the peak cash tied up in inventory.",
-        "Aligned fulfillment, accounting, and ops on a single supply plan — the consolidation took as much cross-team coordination as it did engineering.",
-        "Automated the inbound supply chain — ocean freight into the 3PL, Amazon LTL, and the freight splits between them — retiring the manual coordination that gated most shipments.",
-        "Reconstructed how agent-authored commits slipped past review — traced each across five log sources, wrote the post-mortem, and designed the controls that informed the company's policy for shipping AI-written code."
+        "An excel sheet ran the entire purchase plan. Then Claude was added. I made the tool safe and provable. Then I made it an MCP.",
+        "Formalized cross-team data exchange. Making it realtime and aggregated to only want could be acted on and was of high value.",
+        "Integrated various api for logistical work through a shared state model. Allowing for quick recovery after minor 3rd party outages.",
+        "Structured risk and scope models for agentic authored commits and PR reviews. Leading to less human bottlenecks and more issues caught prior to code release."
       ],
       "endDate": "2026-08"
     },
@@ -173,6 +173,14 @@
   ],
   "meta": {
     "canonical": "https://robertdelanghe.dev/resume.json",
-    "version": "019cb46a1dec05c312e03f1cf37a4526eaf3bae5a70e721ec6efd118e89e7d05"
+    "version": "019cb46a1dec05c312e03f1cf37a4526eaf3bae5a70e721ec6efd118e89e7d05",
+    "withheld": {
+      "fields": [
+        "basics.headline",
+        "work[].summary",
+        "work[].highlights",
+        "projects[].description"
+      ]
+    }
   }
 }

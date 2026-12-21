@@ -1,5 +1,5 @@
 {
-  "sha256": "d15387120ce895a7aa602529307f5878302a7ae6d011925f92d05fb619e7c7da",
+  "sha256": "f54bca1fc40cca4ac0c569fdd17789b13a80cfb6ce826395073b9137b3842fa3",
   "graph": "copy",
   "page": "robertdelanghe.dev/resume",
   "vertices": [
@@ -129,6 +129,7 @@
         "Entity"
       ],
       "props": {
+        "authorKind": "bobby",
         "field": "summary",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.summary",
         "key": "robertdelanghe.dev/resume/basics.summary",
@@ -136,7 +137,11 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "f8bd8ff4f082e40b90221747101b90d88374c6f19bda988210180101e65d2a99"
+        "replacesSha256": "f8bd8ff4f082e40b90221747101b90d88374c6f19bda988210180101e65d2a99",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Agents tend to act in their own best interests - that is to say they do what they think you wanted. I make tools that keep them and you honest. Finding words for \"that thing\" is hard. Iterating and creating in a safe environment is fun."
       }
     },
     {
@@ -254,6 +259,7 @@
         "Entity"
       ],
       "props": {
+        "authorKind": "bobby",
         "field": "highlights",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[0]",
         "key": "robertdelanghe.dev/resume/work[1].highlights[0]",
@@ -261,7 +267,11 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "2f05e3827166395ccd5de230ec38e56a03034c4d7f6624c61db633f125cc8b61"
+        "replacesSha256": "2f05e3827166395ccd5de230ec38e56a03034c4d7f6624c61db633f125cc8b61",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "An excel sheet ran the entire purchase plan. Then Claude was added. I made the tool safe and provable. Then I made it an MCP."
       }
     },
     {
@@ -271,6 +281,7 @@
         "Entity"
       ],
       "props": {
+        "authorKind": "bobby",
         "field": "highlights",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[1]",
         "key": "robertdelanghe.dev/resume/work[1].highlights[1]",
@@ -278,7 +289,11 @@
         "lang": "en",
         "ord": 1,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "db5228407c77aa708623ab5cb879b4f78b60d515bce29b4a4da5e155568ff8ef"
+        "replacesSha256": "db5228407c77aa708623ab5cb879b4f78b60d515bce29b4a4da5e155568ff8ef",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Formalized cross-team data exchange. Making it realtime and aggregated to only want could be acted on and was of high value."
       }
     },
     {
@@ -288,6 +303,7 @@
         "Entity"
       ],
       "props": {
+        "authorKind": "bobby",
         "field": "highlights",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[2]",
         "key": "robertdelanghe.dev/resume/work[1].highlights[2]",
@@ -295,7 +311,11 @@
         "lang": "en",
         "ord": 2,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "530b6f23984cd2e1ce5ab82b40c2df5ee69076f71985305fabb7eb5096174f8f"
+        "replacesSha256": "530b6f23984cd2e1ce5ab82b40c2df5ee69076f71985305fabb7eb5096174f8f",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Integrated various api for logistical work through a shared state model. Allowing for quick recovery after minor 3rd party outages."
       }
     },
     {
@@ -305,6 +325,7 @@
         "Entity"
       ],
       "props": {
+        "authorKind": "bobby",
         "field": "highlights",
         "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[3]",
         "key": "robertdelanghe.dev/resume/work[1].highlights[3]",
@@ -312,7 +333,11 @@
         "lang": "en",
         "ord": 3,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "b48ddc98e08d8b9659247d170612dba0c481675984ca0eaeb24620852ba18fd4"
+        "replacesSha256": "b48ddc98e08d8b9659247d170612dba0c481675984ca0eaeb24620852ba18fd4",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Structured risk and scope models for agentic authored commits and PR reviews. Leading to less human bottlenecks and more issues caught prior to code release."
       }
     },
     {
