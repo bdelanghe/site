@@ -168,6 +168,8 @@ jobs:
       - name: Published-post and social-card filter tests (site#359)
         # Only published posts' cards reach dist/ and the signed site.sha256.
         run: node --test posts.test.mjs
+      - name: Résumé withhold tests (signed strings released per entry, by sha256 and sigRef)
+        run: node --test scripts/resume-withhold.test.mjs
       - name: Writing-tool tests (draft-check margin notes, cross-post payloads; no network)
         run: node --test scripts/writing.test.mjs
       - name: Outside-contact digest tests (fixtures only, no network)

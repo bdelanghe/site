@@ -11,7 +11,7 @@ import { buildConformanceReport, renderConformanceReport } from "./vendor/confor
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
-import { withheldKeys, withhold, withholdPresentation } from "./scripts/resume-withhold.mjs";
+import { withheldKeys, withhold, withholdPresentation, keysAt } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -129,7 +129,7 @@ const RESUME_PROSE = withheldKeys(canonical);
 // JSON Resume field aliases — keep the templates readable (basics.* / work / etc.).
 const basics = withhold(canonical.basics ?? {}, RESUME_PROSE.basics);
 const name = basics.name, role = basics.label, headline = basics.headline, summary = basics.summary, email = basics.email;
-const work = (canonical.work ?? []).map((w) => withhold(w, RESUME_PROSE.work));
+const work = (canonical.work ?? []).map((w, i) => withhold(w, keysAt(RESUME_PROSE, "work", i)));
 
 // Contact: a plain mailto link, rendered server-side (site#289). The address used to
 // ship obfuscated as `cv [at] robertdelanghe [dot] dev` and was re-formed into a link
@@ -173,7 +173,7 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 })();</script>`;
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
-const projects = (canonical.projects ?? []).map((p) => withhold(p, RESUME_PROSE.projects));
+const projects = (canonical.projects ?? []).map((p, i) => withhold(p, keysAt(RESUME_PROSE, "projects", i)));
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
