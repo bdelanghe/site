@@ -39,10 +39,6 @@
     "type": "label",
     "value": "LinkedIn"
   },
-  "profile.ipso": {
-    "type": "label",
-    "value": "ipso"
-  },
   "link.github": {
     "type": "label",
     "value": "GitHub"
