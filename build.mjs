@@ -1094,10 +1094,10 @@ ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.pro
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("prov.title")}</h1>
       <p class="lead">${copy("prov.lede")}</p>
     </header>
@@ -1270,10 +1270,10 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></nav>
   <main>
     <article class="post h-entry">
       <header class="post__head">
-        <p class="bs-text-label eyebrow"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></p>
         <h1 class="p-name">${esc(p.meta.title)}</h1>
         <p class="post__meta"><time class="dt-published" datetime="${esc(p.meta.date)}">${esc(p.meta.date)}</time> <a class="p-author h-card" href="${SITE}">${esc(name)}</a></p>
         ${tagsHtml}
@@ -1692,10 +1692,10 @@ ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.con
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("conf.title")}</h1>
       <p class="lead">${copy("conf.lede")}</p>
       <p class="conf-machine"><a href="/api/v1/conformance.json">${copy("conf.machine")}</a> &middot; <a href="/provenance">${copy("conf.provenance")}</a></p>
@@ -1779,10 +1779,10 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("colophon.title")}</h1>
       <p class="lead">${copy("colophon.lede")}</p>
     </header>
@@ -1844,10 +1844,10 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, descriptio
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label">${back}</nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow">${back}</p>
       <h1>${esc(p.meta.title)}</h1>
       <p class="lead">${esc(p.meta.description)}</p>
       <p class="post__meta">${copy("page.updated")} <time datetime="${esc(p.meta.updated)}">${esc(p.meta.updated)}</time></p>
@@ -2046,10 +2046,10 @@ ${interestsStyle}
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("interests.title")}</h1>
       <p class="lead">${copy("interests.lede")}</p>
     </header>

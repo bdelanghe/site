@@ -88,6 +88,7 @@ a[href^="mailto:"]:not(.no-link-icon)::before {
 }
 
 .eyebrow { color: var(--bs-color-ink-mono); margin: 0 0 20px; }
+.crumb { color: var(--bs-color-ink-mono); margin: 0 0 20px; }
 
 /* ---- masthead: who, what, where, when — the four facts a dossier opens with ------
    Name and role stack on the left, place and year sit right, and one heavy rule closes
