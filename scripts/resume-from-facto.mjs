@@ -37,6 +37,7 @@ const SNAPSHOT_PROPS = [
   "city", "region", "countryCode", "shortName", "workMode", "network", "username", "listed", "studyType", "area",
   "ord", "jsonKeyOrder", "canonical", "version", "schemaUrl",
   "page", "kind", "field", "lang", "value", "authorKind", "signedBy", "signedAt", "sigRef", "replacesSha256",
+  "withheld",
 ];
 const EDGE_LABELS = ["about", "partOf", "relatedTo", "alsoKnownAs", "derivedFrom"];
 const WORK_ORDER =["name", "position", "location", "url", "startDate", "endDate", "summary", "keywords", "highlights"];
@@ -102,11 +103,7 @@ export async function exportSnapshot(base) {
   // Only signed words go public. A CopyString's value enters the committed snapshot only when it
   // carries Bobby's sign; an unsigned draft (agent-written or not) is withheld from the export.
   // Email is a Person fact only. NOTE: the sign is self-asserted props until render can verify
-  // sigRef against hanko (cake#444); see site#374.
-  const exportProps = (v) => Object.fromEntries(Object.entries(v.props).filter(([k]) =>
-    SNAPSHOT_PROPS.includes(k) &&
-    !(k === "value" && v.labels.includes("CopyString") && !signed(v.props)) &&
-    !(k === "email" && !v.labels.includes("Person"))));
+  // sigRef against hanko (cake#444); see site#374. The filter is snapshotProps, below.
   const edges = rows.filter((r) => iris.has(r.s) && iris.has(r.d)).map((r) => [r.s, r.l, r.d])
     .sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
   const body = {
@@ -117,7 +114,7 @@ export async function exportSnapshot(base) {
     vertices: keep.map((v) => ({
       iri: v.props.iri,
       labels: [...v.labels].sort(),
-      props: sortKeys(exportProps(v)),
+      props: sortKeys(snapshotProps(v)),
     }))
       .sort((a, b) => a.iri.localeCompare(b.iri)),
     edges,
@@ -136,9 +133,19 @@ function index(snapshot) {
   return { byIri, out, into, has, all };
 }
 
-const withheldAccount = (v) => v.labels.includes("Account") && v.props.withheld === true;
+// Fails closed: any withheld value other than absent, null or false holds the Account back
+// ("true", 1 and the like included).
+const withheldAccount = (v) => v.labels.includes("Account") && v.props.withheld != null && v.props.withheld !== false;
 
 const signed = (p) => p.authorKind === "bobby" && p.signedBy && p.sigRef && typeof p.value === "string" && p.value !== "";
+
+// The props a vertex carries into the committed snapshot (see the export notes in exportSnapshot).
+// `withheld` is kept, so a held Account that ever reaches a snapshot still carries its flag
+// and render drops it.
+export const snapshotProps = (v) => Object.fromEntries(Object.entries(v.props).filter(([k]) =>
+  SNAPSHOT_PROPS.includes(k) &&
+  !(k === "value" && v.labels.includes("CopyString") && !signed(v.props)) &&
+  !(k === "email" && !v.labels.includes("Person"))));
 
 const at = (obj, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), obj);
 

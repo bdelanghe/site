@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { render, exportSnapshot, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
+import { render, exportSnapshot, snapshotProps, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
 import { publicMeta } from "./resume-publish-meta.mjs";
 
 const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
@@ -150,13 +150,18 @@ test("an Account withheld in facto never reaches profile.json (the only source o
   // build.mjs publishes /resume.json as profile.json (basics.profiles unchanged), gen-identity
   // builds resume.vc.json from that file, and gen-api reads basics.profiles from it: the
   // generated profile is the one place a profile can enter.
-  const snap = structuredClone(snapshot);
-  const acct = snap.vertices.find((v) => v.labels.includes("Account"));
-  acct.props.withheld = true;
-  const { resume, text } = render(snap, clone());
-  assert.ok(!resume.basics.profiles.some((p) => p.url === acct.props.url));
-  assert.ok(!text.includes(acct.props.url));
-  // And export never carries it into the committed snapshot.
+  // Render: an Account whose facto props carry the flag, passed through the export's own prop
+  // filter (snapshotProps), is dropped. Every flag value but absent, null or false holds it.
+  for (const flag of [true, "true", 1]) {
+    const snap = structuredClone(snapshot);
+    const acct = snap.vertices.find((v) => v.labels.includes("Account"));
+    acct.props = snapshotProps({ labels: acct.labels, props: { ...acct.props, withheld: flag } });
+    assert.equal(acct.props.withheld, flag);
+    const { resume, text } = render(snap, clone());
+    assert.ok(!resume.basics.profiles.some((p) => p.url === acct.props.url), `withheld: ${JSON.stringify(flag)}`);
+    assert.ok(!text.includes(acct.props.url));
+  }
+  // Export: a held Account never enters the committed snapshot at all.
   const DOC = "https://idem.is/doc/robertdelanghe.dev/resume.json", P = "https://idem.is/person/x";
   const v = (iri, labels, props) => ({ id: iri, labels, props: { iri, ...props } });
   const vertices = [
