@@ -34,12 +34,6 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Vendored conformance-kit hash-pin is intact (this workflow calls build.mjs directly, bypassing npm's prebuild hook)
         run: npm run check:integrity
-      - name: Checkout brand's source (token-a11y.json fixture only — not published to npm)
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-        with:
-          repository: bdelanghe/brand
-          ref: main
-          path: brand
       - name: Build dist/
         run: node build.mjs
       - name: axe serious/critical gate (axe-core in jsdom — browser-free; color-contrast via lone)
@@ -50,5 +44,8 @@ jobs:
         run: node vendor/conformance-kit/gates/baseline-gate.mjs
       - name: AI-readability gate (vendored kit gate — llms.txt valid + links resolve + Markdown siblings)
         run: AIR_SIBLING_IGNORE=404 node vendor/conformance-kit/gates/ai-readability-gate.mjs dist
-      - name: Token-a11y gate (vendored kit suite — full design-token accessibility over the brand's own config)
-        run: node vendor/conformance-kit/gates/token-a11y.mjs brand/tokens/token-a11y.json
+      # Brand comes only from npm ci, so its version is the one package-lock.json locks, the
+      # same brand deploy builds with. No brand/ checkout: build.mjs prefers brand/ when present,
+      # and a checkout of brand main built and gated a brand that does not deploy.
+      - name: Token-a11y gate (vendored kit suite — full design-token accessibility over the locked brand's own config)
+        run: npm run check:token-a11y
