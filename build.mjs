@@ -1057,6 +1057,7 @@ ${personLd(headline ?? role)}
   .r-print:hover { border-color: var(--bs-color-accent); }
   .r-print + .r-print { margin-left: 8px; }
   .r-contact .r-fav { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; fill: var(--bs-color-ink); }
+  @media (forced-colors: active) { .r-contact .r-fav { fill: LinkText; } }
   @media print { body { margin: 0; } a { color: var(--bs-color-ink); } .r-print { display: none !important; } .r-contact .r-fav { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
