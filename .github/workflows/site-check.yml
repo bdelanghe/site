@@ -1,0 +1,98 @@
+name: site-check
+
+# Accessibility + design check over EVERY page in the sitemap, in a real Chrome.
+# scripts/site-check/site-check.mjs runs, per page: axe-core (WCAG 2.2 A/AA + best-practice,
+# every impact), Lighthouse accessibility, APCA contrast (apca.mjs, sha256-pinned; bar 60),
+# focus-visible, reduced motion, reflow at 320px, type scale and spacing against the brand
+# tokens, line length, one-word last lines, layout shift, and Impeccable `detect`.
+# Every finding fails the job: fix every flag, no ignore lists, no loosened rules
+# (Bobby, 2026-12-20).
+#
+# Pins: npm tools by scripts/site-check/package-lock.json (sha512 per tarball), whose sha256
+# the script checks before it runs; apca.mjs and the Impeccable engine by sha256 (lib.mjs, site-check.mjs).
+#
+#   pull_request        scans the built dist/ (the PR gate).
+#   deployment_status   scans the live site after a successful production deploy: the
+#                       site-promote environment only (deploy.yml); site-preview is skipped. A red run on
+#                       main is what the desk status route lists, so a failure there is the
+#                       desk status row.
+#   schedule            the same live scan daily, so drift outside deploys shows too.
+on:
+  pull_request:
+  deployment_status:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per PR, or one live scan at a time; a newer PR push cancels the older run.
+concurrency:
+  group: site-check-${{ github.event.pull_request.number || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The live scan below runs only for the site-promote environment, a name set in the pinned
+  # bounded-systems/.github site-deploy.yml (preview job: site-preview, promote job: site-promote).
+  # If that name changes, the filter would silently stop scanning production; this job fails
+  # loudly on any deployment environment it does not know.
+  deploy-env-guard:
+    if: github.event_name == 'deployment_status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Deployment environment is one site-check knows
+        env:
+          DEPLOY_ENV: ${{ github.event.deployment.environment }}
+        run: |
+          case "$DEPLOY_ENV" in
+            site-promote|site-preview) echo "deployment environment: $DEPLOY_ENV" ;;
+            *) echo "::error::unknown deployment environment '$DEPLOY_ENV': site-check.yml scans only site-promote, so a renamed production environment would go unscanned. Update the filter."; exit 1 ;;
+          esac
+  site-check:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'site-promote')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Install the pinned check tools (lockfile only, no install scripts)
+        run: npm ci --prefix scripts/site-check --ignore-scripts --no-audit --no-fund
+      - name: Test the fail-closed helpers
+        run: node --test scripts/site-check/*.test.mjs
+      - name: Fetch the Impeccable engine and check its sha256 (pins in scripts/site-check/lib.mjs)
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/impeccable"
+          ver=$(node -e 'import("./scripts/site-check/lib.mjs").then((m) => console.log(m.IMPECCABLE_VERSION))')
+          sha=$(node -e 'import("./scripts/site-check/lib.mjs").then((m) => console.log(m.IMPECCABLE_SHA256["linux-x64"]))')
+          curl -fsSL -o "$bin" "https://github.com/pbakaus/impeccable/releases/download/engine-v${ver}/impeccable-linux-x64"
+          echo "${sha}  $bin" | sha256sum -c -
+          chmod +x "$bin"
+          echo "IMPECCABLE_BIN=$bin" >> "$GITHUB_ENV"
+      - name: Build dist/
+        if: github.event_name == 'pull_request'
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Check the built site (every sitemap page)
+        if: github.event_name == 'pull_request'
+        run: node scripts/site-check/site-check.mjs --serve dist --md "$RUNNER_TEMP/site-check.md" --json "$RUNNER_TEMP/site-check.json"
+      - name: Check the live site (every sitemap page)
+        if: github.event_name != 'pull_request'
+        run: node scripts/site-check/site-check.mjs https://robertdelanghe.dev --md "$RUNNER_TEMP/site-check.md" --json "$RUNNER_TEMP/site-check.json"
+      - name: Report
+        if: always()
+        run: test -f "$RUNNER_TEMP/site-check.md" && cat "$RUNNER_TEMP/site-check.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: site-check
+          path: ${{ runner.temp }}/site-check.*
+          if-no-files-found: ignore
