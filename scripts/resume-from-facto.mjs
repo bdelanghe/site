@@ -47,8 +47,14 @@ const EDGE_LABELS = ["about", "partOf", "relatedTo", "alsoKnownAs", "derivedFrom
 const WORK_ORDER =["name", "position", "location", "url", "startDate", "endDate", "summary", "keywords", "highlights"];
 
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
-// A URL as the leak scan compares it: no trailing slash.
-const normUrl = (u) => u.replace(/\/+$/, "");
+// A URL as the registry stores it and the leak scan compares it: percent-decoded, no scheme,
+// lower case, no query or fragment, no trailing slash or punctuation. So the same URL written
+// with or without https://, in upper case, percent-encoded or with ?utm=… hashes the same.
+export const normUrl = (u) => {
+  let s = u.replace(/%([0-9a-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)));
+  s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^\/\//, "").toLowerCase();
+  return s.split(/[?#]/)[0].replace(/[.,;:!]+$/, "").replace(/\/+$/, "");
+};
 const sortKeys = (v) =>
   Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object"
     ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v;
@@ -291,32 +297,46 @@ export function render(snapshot, legacy, held) {
 
 // ---- leak scan: no withheld account URL anywhere in the repo but an exempt path ----------
 
-const SCAN_SKIP = new Set([".git", "node_modules", "dist", "proof", ".direnv", "result"]);
-const SCAN_EXT = /\.(json|jsonl|md|mjs|js|ts|html|css|yml|yaml|txt|toml|nix|svg|xml)$/;
-const URL_RE = /https?:\/\/[^\s"'<>()`\\]+/g;
+// The only paths not scanned, anchored at the repo root (a nested proof/ or result/ is
+// scanned): VCS metadata, installed deps, and build or proof output that is regenerated.
+// Every other file is read, whatever its extension; pinned in resume-from-facto.test.mjs.
+export const SCAN_SKIP_ROOT = [".git", ".direnv", "dist", "node_modules", "proof", "result"];
+// A URL with or without a scheme: optional scheme or //, a dotted host, then an optional
+// path, query or fragment. Percent-encoded and JSON-escaped (\/) text is also decoded and
+// searched, so each file is matched as written and as decoded.
+const URL_RE = /(?:[a-z][a-z0-9+.-]*:\/\/|\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s"'<>()`\\]*)?/gi;
+const decodings = (t) => {
+  const json = t.replaceAll("\\/", "/");
+  return [t, json, json.replace(/%([0-9a-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)))];
+};
 
-async function textFiles(dir, rel = "") {
+async function scanFiles(dir, rel = "") {
   const out = [];
   for (const e of await readdir(join(dir, rel), { withFileTypes: true })) {
     const r = rel ? `${rel}/${e.name}` : e.name;
-    if (e.isDirectory()) { if (!SCAN_SKIP.has(e.name)) out.push(...await textFiles(dir, r)); }
-    else if (e.isFile() && SCAN_EXT.test(e.name)) out.push(r);
+    if (!rel && SCAN_SKIP_ROOT.includes(e.name)) continue;
+    if (e.isDirectory()) out.push(...await scanFiles(dir, r));
+    else if (e.isFile()) out.push(r);
   }
   return out;
 }
 
-// Every file under `dir` but the registry's exempt paths, searched for a URL whose sha256
-// is a held account's. Returns "path: ..." lines; the URL itself is never printed.
+// Every file under `dir` but the root skips and the registry's exempt paths, searched for a
+// URL whose normUrl sha256 is a held account's. Returns "path: ..." lines, one per file;
+// the URL itself is never printed.
 export async function leakScan(dir, held) {
   const exempt = new Set(held.exempt.map((e) => e.path));
   const urls = new Set(held.accounts.map((e) => e.url).filter(Boolean));
   const hits = [];
-  for (const rel of await textFiles(dir)) {
+  for (const rel of await scanFiles(dir)) {
     if (exempt.has(rel)) continue;
-    for (const [u] of (await readFile(join(dir, rel), "utf8")).matchAll(URL_RE)) {
-      const h = sha256(normUrl(u.replace(/[.,;:]+$/, "")));
-      if (urls.has(h)) hits.push(`${rel}: carries a withheld account's URL (sha256 ${h.slice(0, 12)}…)`);
+    const text = (await readFile(join(dir, rel))).toString("latin1");
+    const found = new Set();
+    for (const t of decodings(text)) for (const [u] of t.matchAll(URL_RE)) {
+      const h = sha256(normUrl(u));
+      if (urls.has(h)) found.add(h);
     }
+    for (const h of found) hits.push(`${rel}: carries a withheld account's URL (sha256 ${h.slice(0, 12)}…)`);
   }
   return hits;
 }
