@@ -18,6 +18,7 @@ const checks = [
   ["data/profile.json", "contract/jsonresume.schema.json"],
   ["data/presentation.json", "contract/presentation.schema.json"],
   ["data/copy.json", "contract/copy.schema.json"],
+  ["data/ojigi.json", "contract/ojigi.schema.json"],
 ];
 
 let bad = 0;

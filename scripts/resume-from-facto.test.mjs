@@ -151,8 +151,8 @@ test("an Account withheld in facto never reaches profile.json (the only source o
   // builds resume.vc.json from that file, and gen-api reads basics.profiles from it: the
   // generated profile is the one place a profile can enter.
   // Render: an Account whose facto props carry the flag, passed through the export's own prop
-  // filter (snapshotProps), is dropped. Every flag value but absent, null or false holds it.
-  for (const flag of [true, "true", 1]) {
+  // filter (snapshotProps), is dropped. Every flag value but an explicit false holds it.
+  for (const flag of [true, "true", 1, null, "no"]) {
     const snap = structuredClone(snapshot);
     const acct = snap.vertices.find((v) => v.labels.includes("Account"));
     acct.props = snapshotProps({ labels: acct.labels, props: { ...acct.props, withheld: flag } });
@@ -160,6 +160,13 @@ test("an Account withheld in facto never reaches profile.json (the only source o
     const { resume, text } = render(snap, clone());
     assert.ok(!resume.basics.profiles.some((p) => p.url === acct.props.url), `withheld: ${JSON.stringify(flag)}`);
     assert.ok(!text.includes(acct.props.url));
+  }
+  {
+    // Only an explicit false releases it.
+    const snap = structuredClone(snapshot);
+    const acct = snap.vertices.find((v) => v.labels.includes("Account"));
+    acct.props = snapshotProps({ labels: acct.labels, props: { ...acct.props, withheld: false } });
+    assert.ok(render(snap, clone()).resume.basics.profiles.some((p) => p.url === acct.props.url));
   }
   // Export: a held Account never enters the committed snapshot at all.
   const DOC = "https://idem.is/doc/robertdelanghe.dev/resume.json", P = "https://idem.is/person/x";

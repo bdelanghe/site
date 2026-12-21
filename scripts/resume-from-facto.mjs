@@ -133,9 +133,9 @@ function index(snapshot) {
   return { byIri, out, into, has, all };
 }
 
-// Fails closed: any withheld value other than absent, null or false holds the Account back
-// ("true", 1 and the like included).
-const withheldAccount = (v) => v.labels.includes("Account") && v.props.withheld != null && v.props.withheld !== false;
+// Fails closed: once an Account carries `withheld`, only an explicit false releases it
+// (true, "true", 1, null and any unknown value all hold it back).
+const withheldAccount = (v) => v.labels.includes("Account") && "withheld" in v.props && v.props.withheld !== false;
 
 const signed = (p) => p.authorKind === "bobby" && p.signedBy && p.sigRef && typeof p.value === "string" && p.value !== "";
 
