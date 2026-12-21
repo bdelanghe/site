@@ -1,0 +1,1431 @@
+{
+  "sha256": "637cc02a2afe2324fc1a5109f0157ba38a9e928d447d3d167c918e3f876a5a61",
+  "graph": "copy",
+  "page": "robertdelanghe.dev/resume",
+  "vertices": [
+    {
+      "iri": "https://idem.is/account/ego.ipso.is/bobby",
+      "labels": [
+        "Account",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/account/ego.ipso.is/bobby",
+        "key": "ego.ipso.is/bobby",
+        "listed": false,
+        "name": "ipso bobby",
+        "network": "ipso",
+        "ord": 2,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "url": "https://ego.ipso.is/bobby",
+        "username": "bobby"
+      }
+    },
+    {
+      "iri": "https://idem.is/account/github.com/bdelanghe",
+      "labels": [
+        "Account",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/account/github.com/bdelanghe",
+        "key": "github.com/bdelanghe",
+        "listed": true,
+        "name": "GitHub bdelanghe",
+        "network": "GitHub",
+        "ord": 0,
+        "url": "https://github.com/bdelanghe",
+        "username": "bdelanghe"
+      }
+    },
+    {
+      "iri": "https://idem.is/account/linkedin.com/in/rdelanghe",
+      "labels": [
+        "Account",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/account/linkedin.com/in/rdelanghe",
+        "key": "linkedin.com/in/rdelanghe",
+        "listed": true,
+        "name": "LinkedIn rdelanghe",
+        "network": "LinkedIn",
+        "ord": 1,
+        "url": "https://www.linkedin.com/in/rdelanghe/",
+        "username": "rdelanghe"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/exp.aura.what",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/exp.aura.what",
+        "key": "exp.aura.what",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 50,
+        "page": "robertdelanghe.dev"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/exp.empathic.what",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/exp.empathic.what",
+        "key": "exp.empathic.what",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 49,
+        "page": "robertdelanghe.dev"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/hero.headline",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/hero.headline",
+        "key": "hero.headline",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 31,
+        "page": "robertdelanghe.dev"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.headline",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "headline",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.headline",
+        "key": "robertdelanghe.dev/resume/basics.headline",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "d000c36d5520c12b47412a9423da9e3d3aa32a466172abb56af8c9f4b0e392c3"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.label",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.label",
+        "key": "robertdelanghe.dev/resume/basics.label",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Founding Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/basics.summary",
+        "key": "robertdelanghe.dev/resume/basics.summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "f8bd8ff4f082e40b90221747101b90d88374c6f19bda988210180101e65d2a99",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Agents tend to act in their own best interests - that is to say they do what they think you wanted. I make tools that keep them and you honest. Finding words for \"that thing\" is hard. Iterating and creating in a safe environment is fun."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/education[0].area",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "area",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/education[0].area",
+        "key": "robertdelanghe.dev/resume/education[0].area",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Architecture & Sculpture"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/meta._source",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "_source",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/meta._source",
+        "key": "robertdelanghe.dev/resume/meta._source",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "27408e7093bc3458926161a4e35ed598e4a8ef41902c324788a2a4d819d45ab3"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/projects[0].description",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "description",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/projects[0].description",
+        "key": "robertdelanghe.dev/resume/projects[0].description",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "6365ae9c85e752683e803460fdcd4dfaa9e190e6ed0588d56fddb4d77626b599"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/projects[1].description",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "description",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/projects[1].description",
+        "key": "robertdelanghe.dev/resume/projects[1].description",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "e27c816ccd5cb3e55b51e50c9809f0e1a6d40e5e8794f347860a680de1508b53"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[0].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[0].position",
+        "key": "robertdelanghe.dev/resume/work[0].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Founding Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[0].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[0].summary",
+        "key": "robertdelanghe.dev/resume/work[0].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "b65acc1df40122cbfd592741a116379490cba646ab826daa4f6c73861cda056d"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[0]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[0]",
+        "key": "robertdelanghe.dev/resume/work[1].highlights[0]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "2f05e3827166395ccd5de230ec38e56a03034c4d7f6624c61db633f125cc8b61",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "An excel sheet ran the entire purchase plan. Then Claude was added. I made the tool safe and provable. Then I made it an MCP."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[1]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[1]",
+        "key": "robertdelanghe.dev/resume/work[1].highlights[1]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 1,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "db5228407c77aa708623ab5cb879b4f78b60d515bce29b4a4da5e155568ff8ef",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Formalized cross-team data exchange. Making it realtime and aggregated to only want could be acted on and was of high value."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[2]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[2]",
+        "key": "robertdelanghe.dev/resume/work[1].highlights[2]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 2,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "530b6f23984cd2e1ce5ab82b40c2df5ee69076f71985305fabb7eb5096174f8f",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Integrated various api for logistical work through a shared state model. Allowing for quick recovery after minor 3rd party outages."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[3]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[3]",
+        "key": "robertdelanghe.dev/resume/work[1].highlights[3]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 3,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "b48ddc98e08d8b9659247d170612dba0c481675984ca0eaeb24620852ba18fd4",
+        "sigRef": "chitin:intent/8cb5d4f859b8",
+        "signedAt": "2026-12-21T00:16:57.477Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Structured risk and scope models for agentic authored commits and PR reviews. Leading to less human bottlenecks and more issues caught prior to code release."
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].position",
+        "key": "robertdelanghe.dev/resume/work[1].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Senior Software Engineer · Commerce Team"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
+        "key": "robertdelanghe.dev/resume/work[1].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "433399d17d34a5e80e251512c1a16fef0f1889db62a2f39e36141020dac83a5f"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].highlights[0]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].highlights[0]",
+        "key": "robertdelanghe.dev/resume/work[2].highlights[0]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "5196ea1dd7c7cc383d95c3bde20ec0f93a911664e6c59ca25d0503add82bc082"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].position",
+        "key": "robertdelanghe.dev/resume/work[2].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Software Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[2].summary",
+        "key": "robertdelanghe.dev/resume/work[2].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "e59e54b7e42ad1f7ab25d3649edcdadf54b87cb53f80a047a085554e9a81545d"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].highlights[0]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].highlights[0]",
+        "key": "robertdelanghe.dev/resume/work[3].highlights[0]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "16d7cfcf1fe19b0cb4b10f0e6433c7aa3db065550fad01189fc224f5b4836c7a"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].position",
+        "key": "robertdelanghe.dev/resume/work[3].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Contract Software Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[3].summary",
+        "key": "robertdelanghe.dev/resume/work[3].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "a50ae652e570bf25a92cf9c3d2239eba64e7946790244dd522a30ab8efb581f6"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].highlights[0]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].highlights[0]",
+        "key": "robertdelanghe.dev/resume/work[4].highlights[0]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "0a2fc79484b5928ff3ccc0172fd0e955d626cc945909b644aca20522923ca5c2"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].position",
+        "key": "robertdelanghe.dev/resume/work[4].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Contract Software Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[4].summary",
+        "key": "robertdelanghe.dev/resume/work[4].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "02326ca6776ecf6a04d4e4dbcd52f665569c54aa9517b3746d621ee9066efe97"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[5].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "bobby",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[5].position",
+        "key": "robertdelanghe.dev/resume/work[5].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "signedAt": "2026-12-21T00:00:38Z",
+        "signedBy": "person:robertdelanghe.dev",
+        "value": "Participant"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[5].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[5].summary",
+        "key": "robertdelanghe.dev/resume/work[5].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "592d7e5acd81f3d6d39089c5869f7b50b290362cec2269e552c78ed3db0902a3"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].highlights[0]",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "highlights",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].highlights[0]",
+        "key": "robertdelanghe.dev/resume/work[6].highlights[0]",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "c8ebe215063742b0c3caa36da553022307418bf9780c64509fa167cf74390bb6"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].position",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "authorKind": "agent",
+        "field": "title",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].position",
+        "key": "robertdelanghe.dev/resume/work[6].position",
+        "kind": "entity",
+        "lang": "en",
+        "page": "robertdelanghe.dev/resume"
+      }
+    },
+    {
+      "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].summary",
+      "labels": [
+        "CopyString",
+        "Entity"
+      ],
+      "props": {
+        "field": "summary",
+        "iri": "https://idem.is/copy/robertdelanghe.dev/resume/work[6].summary",
+        "key": "robertdelanghe.dev/resume/work[6].summary",
+        "kind": "prose",
+        "lang": "en",
+        "ord": 0,
+        "page": "robertdelanghe.dev/resume",
+        "replacesSha256": "a658958024d732a951e26985adca42694bbb9ab6755c9f1f967dd04972cb9d12"
+      }
+    },
+    {
+      "iri": "https://idem.is/doc/robertdelanghe.dev/resume.json",
+      "labels": [
+        "Document",
+        "Entity"
+      ],
+      "props": {
+        "canonical": "https://robertdelanghe.dev/resume.json",
+        "iri": "https://idem.is/doc/robertdelanghe.dev/resume.json",
+        "key": "robertdelanghe.dev/resume.json",
+        "name": "Résumé, JSON Resume document",
+        "schemaUrl": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+        "version": "019cb46a1dec05c312e03f1cf37a4526eaf3bae5a70e721ec6efd118e89e7d05"
+      }
+    },
+    {
+      "iri": "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09",
+      "labels": [
+        "Education",
+        "Entity"
+      ],
+      "props": {
+        "area": "Architecture & Sculpture",
+        "endDate": "2012-12",
+        "iri": "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09",
+        "key": "robertdelanghe.dev/bennington.edu/2009-09",
+        "name": "BA Architecture & Sculpture, Bennington College",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2009-09",
+        "studyType": "BA"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/auraframes.com",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/auraframes.com",
+        "key": "auraframes.com",
+        "name": "Aura",
+        "url": "https://auraframes.com"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/bennington.edu",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/bennington.edu",
+        "key": "bennington.edu",
+        "name": "Bennington College",
+        "url": "https://bennington.edu"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/empathic.dev",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/empathic.dev",
+        "key": "empathic.dev",
+        "name": "Empathic",
+        "url": "https://empathic.dev"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/kaleida.studio",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/kaleida.studio",
+        "key": "kaleida.studio",
+        "name": "Kaleida",
+        "url": "https://kaleida.studio"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/l2l.com",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/l2l.com",
+        "key": "l2l.com",
+        "name": "L2L",
+        "url": "https://l2l.com"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/pioneerworks.org",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/pioneerworks.org",
+        "key": "pioneerworks.org",
+        "name": "Pioneer Works",
+        "url": "https://pioneerworks.org"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/recurse.com",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/recurse.com",
+        "key": "recurse.com",
+        "name": "Recurse Center",
+        "url": "https://www.recurse.com/"
+      }
+    },
+    {
+      "iri": "https://idem.is/org/scopeofwork.net",
+      "labels": [
+        "Organization",
+        "Subject"
+      ],
+      "props": {
+        "iri": "https://idem.is/org/scopeofwork.net",
+        "key": "scopeofwork.net",
+        "name": "Scope of Work",
+        "url": "https://scopeofwork.net"
+      }
+    },
+    {
+      "iri": "https://idem.is/person/robertdelanghe.dev",
+      "labels": [
+        "Person",
+        "Subject"
+      ],
+      "props": {
+        "email": "cv@robertdelanghe.dev",
+        "iri": "https://idem.is/person/robertdelanghe.dev",
+        "key": "robertdelanghe.dev",
+        "name": "Robert DeLanghe",
+        "sigRef": "chitin:intent/97f737a231cf",
+        "url": "https://robertdelanghe.dev"
+      }
+    },
+    {
+      "iri": "https://idem.is/place/brooklyn-ny-us",
+      "labels": [
+        "Entity",
+        "Place"
+      ],
+      "props": {
+        "city": "Brooklyn",
+        "countryCode": "US",
+        "iri": "https://idem.is/place/brooklyn-ny-us",
+        "key": "brooklyn-ny-us",
+        "name": "Brooklyn, NY, US",
+        "region": "NY",
+        "shortName": "Brooklyn"
+      }
+    },
+    {
+      "iri": "https://idem.is/place/new-york-ny-us",
+      "labels": [
+        "Entity",
+        "Place"
+      ],
+      "props": {
+        "city": "New York",
+        "countryCode": "US",
+        "iri": "https://idem.is/place/new-york-ny-us",
+        "key": "new-york-ny-us",
+        "name": "New York, NY, US",
+        "region": "NY",
+        "shortName": "New York"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "2026-08",
+        "iri": "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10",
+        "jsonKeyOrder": [
+          "name",
+          "position",
+          "location",
+          "url",
+          "startDate",
+          "summary",
+          "keywords",
+          "highlights",
+          "endDate"
+        ],
+        "key": "robertdelanghe.dev/auraframes.com/2023-10",
+        "keywords": [
+          "Ruby",
+          "AWS",
+          "Capability security",
+          "Agent infrastructure"
+        ],
+        "name": "Senior Software Engineer · Commerce Team at Aura",
+        "ord": 1,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2023-10",
+        "title": "Senior Software Engineer · Commerce Team",
+        "workMode": "Hybrid"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "present",
+        "iri": "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08",
+        "key": "robertdelanghe.dev/empathic.dev/2026-08",
+        "keywords": [
+          "Rust",
+          "Capability security",
+          "Agent infrastructure",
+          "Sandboxing"
+        ],
+        "name": "Founding Engineer at Empathic",
+        "ord": 0,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2026-08",
+        "title": "Founding Engineer",
+        "workMode": "In person"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "2020-03",
+        "iri": "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06",
+        "key": "robertdelanghe.dev/kaleida.studio/2019-06",
+        "name": "Contract Software Engineer at Kaleida",
+        "ord": 4,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2019-06",
+        "title": "Contract Software Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "2023-09",
+        "iri": "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04",
+        "key": "robertdelanghe.dev/l2l.com/2021-04",
+        "keywords": [
+          "Python",
+          "AWS",
+          "Static analysis",
+          "Developer tooling"
+        ],
+        "name": "Software Engineer at L2L",
+        "ord": 2,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2021-04",
+        "title": "Software Engineer",
+        "workMode": "Remote"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "2021-02",
+        "iri": "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11",
+        "key": "robertdelanghe.dev/pioneerworks.org/2018-11",
+        "name": "Contract Software Engineer at Pioneer Works",
+        "ord": 3,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2018-11",
+        "title": "Contract Software Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "2019-12",
+        "iri": "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09",
+        "key": "robertdelanghe.dev/recurse.com/2019-09",
+        "name": "Participant at Recurse Center",
+        "ord": 5,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2019-09",
+        "title": "Participant"
+      }
+    },
+    {
+      "iri": "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10",
+      "labels": [
+        "Entity",
+        "Position"
+      ],
+      "props": {
+        "endDate": "2019-02",
+        "iri": "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10",
+        "key": "robertdelanghe.dev/scopeofwork.net/2018-10",
+        "name": "Contract Software Engineer at Scope of Work",
+        "ord": 6,
+        "sigRef": "chitin:intent/97f737a231cf",
+        "startDate": "2018-10",
+        "title": "Contract Software Engineer"
+      }
+    },
+    {
+      "iri": "https://idem.is/project/github.com/bounded-systems/ocap-provenance",
+      "labels": [
+        "Entity",
+        "Project"
+      ],
+      "props": {
+        "endDate": "present",
+        "entityName": "Bounded Systems",
+        "iri": "https://idem.is/project/github.com/bounded-systems/ocap-provenance",
+        "key": "github.com/bounded-systems/ocap-provenance",
+        "keywords": [
+          "Supply-chain security",
+          "in-toto",
+          "SLSA",
+          "TypeScript"
+        ],
+        "name": "ocap-provenance",
+        "ord": 1,
+        "roles": [
+          "Creator"
+        ],
+        "startDate": "2026-06",
+        "url": "https://github.com/bounded-systems/ocap-provenance"
+      }
+    },
+    {
+      "iri": "https://idem.is/project/github.com/bounded-systems/prx",
+      "labels": [
+        "Entity",
+        "Project"
+      ],
+      "props": {
+        "endDate": "present",
+        "entityName": "Bounded Systems",
+        "iri": "https://idem.is/project/github.com/bounded-systems/prx",
+        "key": "github.com/bounded-systems/prx",
+        "keywords": [
+          "Capability security",
+          "AI agents",
+          "TypeScript",
+          "Rust"
+        ],
+        "name": "prx",
+        "ord": 0,
+        "roles": [
+          "Creator"
+        ],
+        "startDate": "2026-05",
+        "url": "https://github.com/bounded-systems/prx"
+      }
+    }
+  ],
+  "edges": [
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/basics.headline",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/basics.headline",
+      "derivedFrom",
+      "https://idem.is/copy/robertdelanghe.dev/hero.headline"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/basics.label",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/basics.summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/education[0].area",
+      "about",
+      "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/meta._source",
+      "about",
+      "https://idem.is/doc/robertdelanghe.dev/resume.json"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/projects[0].description",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/projects[0].description",
+      "about",
+      "https://idem.is/project/github.com/bounded-systems/prx"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/projects[1].description",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/projects[1].description",
+      "about",
+      "https://idem.is/project/github.com/bounded-systems/ocap-provenance"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[0].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[0].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[0].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[0].summary",
+      "derivedFrom",
+      "https://idem.is/copy/robertdelanghe.dev/exp.empathic.what"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[0]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[0]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[1]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[1]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[2]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[2]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[3]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].highlights[3]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[1].summary",
+      "derivedFrom",
+      "https://idem.is/copy/robertdelanghe.dev/exp.aura.what"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[2].highlights[0]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[2].highlights[0]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[2].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[2].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[2].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[3].highlights[0]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[3].highlights[0]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[3].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[3].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[3].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[4].highlights[0]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[4].highlights[0]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[4].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[4].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[4].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[5].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[5].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[5].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[6].highlights[0]",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[6].highlights[0]",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[6].position",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[6].summary",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/copy/robertdelanghe.dev/resume/work[6].summary",
+      "about",
+      "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10"
+    ],
+    [
+      "https://idem.is/doc/robertdelanghe.dev/resume.json",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/education/robertdelanghe.dev/bennington.edu/2009-09",
+      "partOf",
+      "https://idem.is/org/bennington.edu"
+    ],
+    [
+      "https://idem.is/person/robertdelanghe.dev",
+      "alsoKnownAs",
+      "https://idem.is/account/ego.ipso.is/bobby"
+    ],
+    [
+      "https://idem.is/person/robertdelanghe.dev",
+      "alsoKnownAs",
+      "https://idem.is/account/github.com/bdelanghe"
+    ],
+    [
+      "https://idem.is/person/robertdelanghe.dev",
+      "alsoKnownAs",
+      "https://idem.is/account/linkedin.com/in/rdelanghe"
+    ],
+    [
+      "https://idem.is/person/robertdelanghe.dev",
+      "relatedTo",
+      "https://idem.is/place/brooklyn-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10",
+      "partOf",
+      "https://idem.is/org/auraframes.com"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/auraframes.com/2023-10",
+      "relatedTo",
+      "https://idem.is/place/new-york-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08",
+      "partOf",
+      "https://idem.is/org/empathic.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/empathic.dev/2026-08",
+      "relatedTo",
+      "https://idem.is/place/new-york-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06",
+      "partOf",
+      "https://idem.is/org/kaleida.studio"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/kaleida.studio/2019-06",
+      "relatedTo",
+      "https://idem.is/place/brooklyn-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04",
+      "partOf",
+      "https://idem.is/org/l2l.com"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/l2l.com/2021-04",
+      "relatedTo",
+      "https://idem.is/place/new-york-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11",
+      "partOf",
+      "https://idem.is/org/pioneerworks.org"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/pioneerworks.org/2018-11",
+      "relatedTo",
+      "https://idem.is/place/brooklyn-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09",
+      "partOf",
+      "https://idem.is/org/recurse.com"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/recurse.com/2019-09",
+      "relatedTo",
+      "https://idem.is/place/brooklyn-ny-us"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10",
+      "partOf",
+      "https://idem.is/org/scopeofwork.net"
+    ],
+    [
+      "https://idem.is/position/robertdelanghe.dev/scopeofwork.net/2018-10",
+      "relatedTo",
+      "https://idem.is/place/brooklyn-ny-us"
+    ],
+    [
+      "https://idem.is/project/github.com/bounded-systems/ocap-provenance",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ],
+    [
+      "https://idem.is/project/github.com/bounded-systems/prx",
+      "about",
+      "https://idem.is/person/robertdelanghe.dev"
+    ]
+  ]
+}

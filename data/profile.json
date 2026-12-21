@@ -193,7 +193,6 @@
           "sigRef": "chitin:intent/8cb5d4f859b8"
         }
       ]
-    },
-    "_source": "Canonical résumé doc in JSON Resume format (jsonresume.org). Authored + signed off here (review.mjs) and published to bdelanghe/site, where build.mjs renders /resume + /resume.json. Curated from a saved LinkedIn webarchive, NOT live-fetched. Site render-context (banner, intro, seeking, nav links, the decorative place line) lives in presentation.json. Edit here, not in site."
+    }
   }
 }
