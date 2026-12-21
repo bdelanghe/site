@@ -11,6 +11,7 @@ import { buildConformanceReport, renderConformanceReport } from "./vendor/confor
 import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readability-gate.mjs";
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
+import { withheldKeys, withhold } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
 import { ON as PROV_ON, mark, deepMark, resumeId, presentationId, stripMarks, tagOutput } from "./scripts/provenance-tag.mjs";
 
@@ -120,10 +121,17 @@ const copy = (id) => {
   return mark(`copy:robertdelanghe.dev/copy.${id}`, copyAtoms[id]);
 };
 
+// Résumé prose is withheld until Bobby's own words exist, on every surface: /, /index.md,
+// /llms.txt, /api/v1/profile.json, /resume, /resume.md, /resume.json and /resume.pdf
+// (printed from /resume) render facts only. Names, orgs, positions, dates, places, links,
+// education and keyword lists stay. The withhold is applied here, where the aliases are
+// made, so no renderer below can reach a withheld field (scripts/resume-withhold.mjs).
+const RESUME_PROSE = withheldKeys(canonical);
+
 // JSON Resume field aliases — keep the templates readable (basics.* / work / etc.).
-const basics = canonical.basics ?? {};
+const basics = withhold(canonical.basics ?? {}, RESUME_PROSE.basics);
 const name = basics.name, role = basics.label, headline = basics.headline, summary = basics.summary, email = basics.email;
-const work = canonical.work ?? [];
+const work = (canonical.work ?? []).map((w) => withhold(w, RESUME_PROSE.work));
 
 // Contact: a plain mailto link, rendered server-side (site#289). The address used to
 // ship obfuscated as `cv [at] robertdelanghe [dot] dev` and was re-formed into a link
@@ -167,7 +175,7 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 })();</script>`;
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
-const projects = canonical.projects ?? [];
+const projects = (canonical.projects ?? []).map((p) => withhold(p, RESUME_PROSE.projects));
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
@@ -415,9 +423,9 @@ const socialHtml = listed.map((s) => `<a rel="me" href="${esc(s.url)}">${esc(s.n
 // Dates and role names attach through the schema.org ROLE pattern: a Role node
 // carries the dates and repeats the property that points at the real value, so
 // `worksFor` still resolves to an Organization for a consumer that ignores Role.
-const jsonLd = `<script type="application/ld+json">${JSON.stringify({
+const personLd = (description) => `<script type="application/ld+json">${JSON.stringify({
   "@context": "https://schema.org", "@type": "Person",
-  name, url: SITE, jobTitle: role, description: headline,
+  name, url: SITE, jobTitle: role, description,
   email: email ? `mailto:${email}` : undefined,
   address: basics.location
     ? {
@@ -469,6 +477,7 @@ const jsonLd = `<script type="application/ld+json">${JSON.stringify({
   })),
   sameAs: social.map((s) => s.url),
 }).replace(/</g, "\\u003c")}</script>`;
+const jsonLd = personLd(headline ?? role);
 
 // generic: link a name to its url if present (work orgs, education institutions, projects)
 const linkName = (nm, url) => (url ? `<a href="${esc(url)}">${esc(nm)}</a>` : esc(nm));
@@ -862,7 +871,7 @@ const homeOgImage = (await exists(join(root, "assets", "cards", "home.png"))) ? 
 const html = `<!doctype html>
 <html lang="en">
 <head>
-  ${head({ title: `${name} — ${role}`, description: `${role} — ${headline}`, path: "/", ogImage: homeOgImage, mdAlt: "/index.md" })}
+  ${head({ title: `${name} — ${role}`, description: headline ? `${role} — ${headline}` : role, path: "/", ogImage: homeOgImage, mdAlt: "/index.md" })}
   ${jsonLd}
 </head>
 <body>
@@ -878,7 +887,7 @@ const html = `<!doctype html>
     </header>
 
     <section class="statement">
-      <h1>${esc(headline)}</h1>
+      <h1>${esc(headline ?? name)}</h1>
       ${deck ? `<p class="deck">${esc(deck)}</p>` : ""}
       <nav class="links">
         ${linksHtml}
@@ -996,7 +1005,9 @@ const resumeDoc = {
   // Drop the plaintext email from the published JSON — it's a stable, machine-readable
   // URL, i.e. prime scrape bait. The address still reaches humans on the rendered page
   // (a plain mailto link). email is optional in JSON Resume, so this stays valid.
-  basics: (({ email: _drop, ...rest }) => rest)(canonical.basics ?? {}),
+  basics: (({ email: _drop, ...rest }) => rest)(basics),
+  work: work,
+  projects: projects,
   // Drop the internal worklog pointer — it references the private evidence base
   // (bdelanghe/worklog) and must never reach the public /resume.json. Kept in the
   // canonical doc for authoring; stripped here at the publish boundary.
@@ -1019,7 +1030,7 @@ const resumeHtml = `<!doctype html>
 <head>
 ${head({ title: `${name} — ${copy("head.resume.label")}`, description: `${copy("head.resume.label")} — ${name}, ${role}.`, path: "/resume", appCss: false, mdAlt: "/resume.md" })}
 <link rel="alternate" type="application/json" href="/resume.json" title="JSON Résumé (machine-readable)">
-${jsonLd}
+${personLd(headline ?? role)}
 <style>
   @page { margin: 14mm; }
   * { box-sizing: border-box; }
@@ -1053,13 +1064,13 @@ ${jsonLd}
   <article class="doc">
   <header>
     <h1>${esc(name)}</h1>
-    <p class="r-title">${esc(role)}${headline ? ` · ${esc(headline)}` : ""}</p>
+    <p class="r-title">${esc(role)}${basics.headline ? ` · ${esc(basics.headline)}` : ""}</p>
     <p class="r-contact">${rLocation ? esc(rLocation) + " · " : ""}${rLinks}</p>
     <a class="r-print" href="/">&larr;&nbsp;${copy("nav.home")}</a>
     <a class="r-print" href="/resume.pdf" download="${name.split(" ").join("-")}-Resume.pdf">${copy("resume.download")}&nbsp;&darr;</a>
     ${googleDocsUrl ? `<a class="r-print" href="${esc(googleDocsUrl)}" target="_blank" rel="noopener">${copy("resume.comment")}</a>` : ""}
   </header>
-  <p class="r-summary">${esc(summary)}</p>
+  ${basics.summary ? `<p class="r-summary">${esc(basics.summary)}</p>` : ""}
   ${rSkills ? `<h2>${copy("resume.section.skills")}</h2>${rSkills}` : ""}
   <h2>${copy("resume.section.experience")}</h2>${rExp}
   ${projects.length ? `<h2>${copy("resume.section.projects")}</h2>${rProjects}` : ""}
@@ -1296,7 +1307,7 @@ const feedUpdated = posts[0]?.meta.date ? iso(posts[0].meta.date) : iso(site.gen
 const atom = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>${esc(name)} — Writing</title>
-  <subtitle>${esc(tokens.brandDesc || headline)}</subtitle>
+  <subtitle>${esc(tokens.brandDesc || headline || role)}</subtitle>
   <link href="${SITE}/feed.xml" rel="self"/>
   <link href="${HUB}" rel="hub"/>
   <link href="${SITE}/blog"/>
@@ -1317,7 +1328,7 @@ const jsonFeed = {
   version: "https://jsonfeed.org/version/1.1",
   title: `${name} — Writing`,
   home_page_url: `${SITE}/blog`, feed_url: `${SITE}/feed.json`,
-  description: tokens.brandDesc || headline,
+  description: tokens.brandDesc || headline || role,
   hubs: [{ type: "WebSub", url: HUB }],
   authors: [{ name: name, url: SITE }],
   items: posts.map((p) => ({ id: SITE + postUrl(p), url: SITE + postUrl(p), title: p.meta.title, summary: p.meta.description, date_published: iso(p.meta.date), tags: p.meta.tags || [] })),
@@ -1354,9 +1365,7 @@ for (const f of [bFonts, bTokens, bBase, ...bFontFiles.values()]) {
 const mdLink = (label, href) => `[${label}](${href.startsWith("/") ? SITE + href : href})`;
 const mailMd = email ? mdLink(email, `mailto:${email}`) : ""; // the twin of mailLink (site#289)
 const indexMd = `# ${name} — ${role}
-
-> ${headline}
-${deck ? `\n${deck}\n` : ""}${cityLine ? `\n${cityLine}\n` : ""}${s ? `\n## ${copy("now.eyebrow")}\n${[
+${headline ? `\n> ${headline}\n` : ""}${deck ? `\n${deck}\n` : ""}${cityLine ? `\n${cityLine}\n` : ""}${s ? `\n## ${copy("now.eyebrow")}\n${[
   s.role ? `- **${copy("now.at")}** — ${s.roleHref ? mdLink(s.role, s.roleHref) : s.role}` : "",
   email ? `- **${copy("now.contact")}** — ${mailMd}` : "",
   s.note ? `- ${s.noteHref ? mdLink(s.note, s.noteHref) : s.note}` : "",
@@ -1387,12 +1396,10 @@ const rLinksMd = listed.map((sp) => mdLink(sp.network, sp.url)).join(" · ");
 const rContactMd = [rLocation, rLinksMd, mailMd].filter(Boolean).join(" · ");
 const resumeMd = `# ${name}
 
-${role}${headline ? ` · ${headline.replace(/\.$/, "")}` : ""}
+${role}${basics.headline ? ` · ${basics.headline.replace(/\.$/, "")}` : ""}
 
 ${rContactMd}
-
-${summary}
-${skills.length ? `\n## ${copy("resume.section.skills")}\n${skills.map((g) => g.keywords?.length ? `- **${g.name}**: ${g.keywords.join(", ")}` : `- ${g.name}`).join("\n")}\n` : ""}
+${basics.summary ? `\n${basics.summary}\n` : ""}${skills.length ? `\n## ${copy("resume.section.skills")}\n${skills.map((g) => g.keywords?.length ? `- **${g.name}**: ${g.keywords.join(", ")}` : `- ${g.name}`).join("\n")}\n` : ""}
 ## ${copy("resume.section.experience")}
 ${work.map((w) => `### ${w.name}${w.position ? ` — ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.location ? `\n${w.location}` : ""}${w.summary ? `\n\n${w.summary}` : ""}${(w.highlights?.length ? w.highlights : []).map((b) => `\n- ${b}`).join("")}`).join("\n\n")}
 ${projects.length ? `\n## ${copy("resume.section.projects")}\n${projByEntity.map(({ entity, items }) => {
@@ -1436,7 +1443,7 @@ if (ipsoCard) {
 const webmanifest = webManifest({
   name: `${name} — ${role}`,
   shortName: name.split(" ")[0], // ≤12-char home-screen label (PWA convention)
-  description: headline,
+  description: headline ?? role,
   themeColor: THEME_COLOR,
   backgroundColor: BG_COLOR,
   display: "standalone",
@@ -1450,10 +1457,7 @@ await writeFile(join(dist, "site.webmanifest"), JSON.stringify(webmanifest, null
 
 // ---- agent + crawler affordances, from the same contract ----------------------
 const llms = `# ${name}
-> ${headline}
-
-${summary}
-
+${headline ? `> ${headline}\n` : ""}${summary ? `\n${summary}\n` : ""}
 ${role}${cityLine ? ` · ${cityLine}` : ""}
 
 ## ${copy("llms.links")}
