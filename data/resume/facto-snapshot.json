@@ -1,5 +1,5 @@
 {
-  "sha256": "61369b44ae277f96129a26ec320bde3ae38da81d34083a2883982917739368a0",
+  "sha256": "83ae6f60ff659a2ea67d1860703f22f3b204319c2e0d17a4ea061f87a7d4c6fb",
   "graph": "copy",
   "page": "robertdelanghe.dev/resume",
   "vertices": [
@@ -67,8 +67,7 @@
         "kind": "prose",
         "lang": "en",
         "ord": 50,
-        "page": "robertdelanghe.dev",
-        "value": "The team owns the company's website and business-operations systems on a Ruby backend, spanning fulfillment, accounting, and third-party integrations. I build the automation on AWS (ECS, RDS, S3, CloudFront) and the contract-and-validation layer behind inventory-purchasing."
+        "page": "robertdelanghe.dev"
       }
     },
     {
@@ -84,8 +83,7 @@
         "kind": "prose",
         "lang": "en",
         "ord": 49,
-        "page": "robertdelanghe.dev",
-        "value": "Infrastructure for operating software that changes behavior after it ships. Agent sandboxing enforced by the operating system, and the tooling teams need to run low-trust code with confidence."
+        "page": "robertdelanghe.dev"
       }
     },
     {
@@ -101,8 +99,7 @@
         "kind": "prose",
         "lang": "en",
         "ord": 31,
-        "page": "robertdelanghe.dev",
-        "value": "I make software safe to run when you can't fully trust what it will do."
+        "page": "robertdelanghe.dev"
       }
     },
     {
@@ -119,8 +116,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "d000c36d5520c12b47412a9423da9e3d3aa32a466172abb56af8c9f4b0e392c3",
-        "value": ""
+        "replacesSha256": "d000c36d5520c12b47412a9423da9e3d3aa32a466172abb56af8c9f4b0e392c3"
       }
     },
     {
@@ -136,8 +132,7 @@
         "key": "robertdelanghe.dev/resume/basics.label",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Founding Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -154,8 +149,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "f8bd8ff4f082e40b90221747101b90d88374c6f19bda988210180101e65d2a99",
-        "value": ""
+        "replacesSha256": "f8bd8ff4f082e40b90221747101b90d88374c6f19bda988210180101e65d2a99"
       }
     },
     {
@@ -171,8 +165,7 @@
         "key": "robertdelanghe.dev/resume/education[0].area",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Architecture & Sculpture"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -189,8 +182,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "27408e7093bc3458926161a4e35ed598e4a8ef41902c324788a2a4d819d45ab3",
-        "value": ""
+        "replacesSha256": "27408e7093bc3458926161a4e35ed598e4a8ef41902c324788a2a4d819d45ab3"
       }
     },
     {
@@ -207,8 +199,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "6365ae9c85e752683e803460fdcd4dfaa9e190e6ed0588d56fddb4d77626b599",
-        "value": ""
+        "replacesSha256": "6365ae9c85e752683e803460fdcd4dfaa9e190e6ed0588d56fddb4d77626b599"
       }
     },
     {
@@ -225,8 +216,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "e27c816ccd5cb3e55b51e50c9809f0e1a6d40e5e8794f347860a680de1508b53",
-        "value": ""
+        "replacesSha256": "e27c816ccd5cb3e55b51e50c9809f0e1a6d40e5e8794f347860a680de1508b53"
       }
     },
     {
@@ -242,8 +232,7 @@
         "key": "robertdelanghe.dev/resume/work[0].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Founding Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -260,8 +249,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "b65acc1df40122cbfd592741a116379490cba646ab826daa4f6c73861cda056d",
-        "value": ""
+        "replacesSha256": "b65acc1df40122cbfd592741a116379490cba646ab826daa4f6c73861cda056d"
       }
     },
     {
@@ -278,8 +266,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "2f05e3827166395ccd5de230ec38e56a03034c4d7f6624c61db633f125cc8b61",
-        "value": ""
+        "replacesSha256": "2f05e3827166395ccd5de230ec38e56a03034c4d7f6624c61db633f125cc8b61"
       }
     },
     {
@@ -296,8 +283,7 @@
         "lang": "en",
         "ord": 1,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "db5228407c77aa708623ab5cb879b4f78b60d515bce29b4a4da5e155568ff8ef",
-        "value": ""
+        "replacesSha256": "db5228407c77aa708623ab5cb879b4f78b60d515bce29b4a4da5e155568ff8ef"
       }
     },
     {
@@ -314,8 +300,7 @@
         "lang": "en",
         "ord": 2,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "530b6f23984cd2e1ce5ab82b40c2df5ee69076f71985305fabb7eb5096174f8f",
-        "value": ""
+        "replacesSha256": "530b6f23984cd2e1ce5ab82b40c2df5ee69076f71985305fabb7eb5096174f8f"
       }
     },
     {
@@ -332,8 +317,7 @@
         "lang": "en",
         "ord": 3,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "b48ddc98e08d8b9659247d170612dba0c481675984ca0eaeb24620852ba18fd4",
-        "value": ""
+        "replacesSha256": "b48ddc98e08d8b9659247d170612dba0c481675984ca0eaeb24620852ba18fd4"
       }
     },
     {
@@ -349,8 +333,7 @@
         "key": "robertdelanghe.dev/resume/work[1].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Senior Software Engineer · Commerce Team"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -367,8 +350,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "433399d17d34a5e80e251512c1a16fef0f1889db62a2f39e36141020dac83a5f",
-        "value": ""
+        "replacesSha256": "433399d17d34a5e80e251512c1a16fef0f1889db62a2f39e36141020dac83a5f"
       }
     },
     {
@@ -385,8 +367,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "5196ea1dd7c7cc383d95c3bde20ec0f93a911664e6c59ca25d0503add82bc082",
-        "value": ""
+        "replacesSha256": "5196ea1dd7c7cc383d95c3bde20ec0f93a911664e6c59ca25d0503add82bc082"
       }
     },
     {
@@ -402,8 +383,7 @@
         "key": "robertdelanghe.dev/resume/work[2].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Software Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -420,8 +400,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "e59e54b7e42ad1f7ab25d3649edcdadf54b87cb53f80a047a085554e9a81545d",
-        "value": ""
+        "replacesSha256": "e59e54b7e42ad1f7ab25d3649edcdadf54b87cb53f80a047a085554e9a81545d"
       }
     },
     {
@@ -438,8 +417,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "16d7cfcf1fe19b0cb4b10f0e6433c7aa3db065550fad01189fc224f5b4836c7a",
-        "value": ""
+        "replacesSha256": "16d7cfcf1fe19b0cb4b10f0e6433c7aa3db065550fad01189fc224f5b4836c7a"
       }
     },
     {
@@ -455,8 +433,7 @@
         "key": "robertdelanghe.dev/resume/work[3].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Contract Software Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -473,8 +450,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "a50ae652e570bf25a92cf9c3d2239eba64e7946790244dd522a30ab8efb581f6",
-        "value": ""
+        "replacesSha256": "a50ae652e570bf25a92cf9c3d2239eba64e7946790244dd522a30ab8efb581f6"
       }
     },
     {
@@ -491,8 +467,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "0a2fc79484b5928ff3ccc0172fd0e955d626cc945909b644aca20522923ca5c2",
-        "value": ""
+        "replacesSha256": "0a2fc79484b5928ff3ccc0172fd0e955d626cc945909b644aca20522923ca5c2"
       }
     },
     {
@@ -508,8 +483,7 @@
         "key": "robertdelanghe.dev/resume/work[4].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Contract Software Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -526,8 +500,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "02326ca6776ecf6a04d4e4dbcd52f665569c54aa9517b3746d621ee9066efe97",
-        "value": ""
+        "replacesSha256": "02326ca6776ecf6a04d4e4dbcd52f665569c54aa9517b3746d621ee9066efe97"
       }
     },
     {
@@ -543,8 +516,7 @@
         "key": "robertdelanghe.dev/resume/work[5].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Participant"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -561,8 +533,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "592d7e5acd81f3d6d39089c5869f7b50b290362cec2269e552c78ed3db0902a3",
-        "value": ""
+        "replacesSha256": "592d7e5acd81f3d6d39089c5869f7b50b290362cec2269e552c78ed3db0902a3"
       }
     },
     {
@@ -579,8 +550,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "c8ebe215063742b0c3caa36da553022307418bf9780c64509fa167cf74390bb6",
-        "value": ""
+        "replacesSha256": "c8ebe215063742b0c3caa36da553022307418bf9780c64509fa167cf74390bb6"
       }
     },
     {
@@ -596,8 +566,7 @@
         "key": "robertdelanghe.dev/resume/work[6].position",
         "kind": "entity",
         "lang": "en",
-        "page": "robertdelanghe.dev/resume",
-        "value": "Contract Software Engineer"
+        "page": "robertdelanghe.dev/resume"
       }
     },
     {
@@ -614,8 +583,7 @@
         "lang": "en",
         "ord": 0,
         "page": "robertdelanghe.dev/resume",
-        "replacesSha256": "a658958024d732a951e26985adca42694bbb9ab6755c9f1f967dd04972cb9d12",
-        "value": ""
+        "replacesSha256": "a658958024d732a951e26985adca42694bbb9ab6755c9f1f967dd04972cb9d12"
       }
     },
     {

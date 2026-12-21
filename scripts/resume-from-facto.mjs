@@ -25,8 +25,12 @@ export const SNAPSHOT = join(root, "data", "resume", "facto-snapshot.json");
 export const PROFILE = join(root, "data", "profile.json");
 const GRAPH = "copy";
 const PAGE = "robertdelanghe.dev/resume";
+const DOC_IRI = "https://idem.is/doc/robertdelanghe.dev/resume.json";
 const ENTITY_LABELS = ["Person", "Account", "Place", "Organization", "Position", "Education", "Project", "Document"];
-// The default withhold list (site#369 scripts/resume-withhold.mjs, cv#22 meta.withheld.fields).
+// Entities reach the snapshot only along these edges, out from the résumé Document and the
+// résumé's own slots: nothing else in graph `copy` can be exported (a résumé-only filter).
+const REACH_LABELS = ["about", "partOf", "relatedTo", "alsoKnownAs"];
+// The default withhold list (site#369 scripts/resume-withhold.mjs, cv#24 withhold.mjs DEFAULT).
 export const WITHHELD_DEFAULT = ["basics.headline", "basics.summary", "work[].summary", "work[].highlights", "projects[].description"];
 const SNAPSHOT_PROPS = [
   "iri", "key", "name", "title", "url", "email", "startDate", "endDate", "keywords", "roles", "entityName",
@@ -57,9 +61,9 @@ export async function exportSnapshot(base) {
     vertices.push(...page.items);
     if (!(cursor = page.next_cursor)) break;
   }
-  const keep = vertices.filter((v) =>
-    v.labels.some((l) => ENTITY_LABELS.includes(l)) || (v.labels.includes("CopyString") && v.props.page === PAGE));
-  const iris = new Set(keep.map((v) => v.props.iri));
+  const byIri = new Map(vertices.map((v) => [v.props.iri, v]));
+  const isEntity = (v) => v.labels.some((l) => ENTITY_LABELS.includes(l));
+  if (!byIri.has(DOC_IRI)) throw new Error(`facto graph ${GRAPH} has no résumé document ${DOC_IRI}`);
   // facto caps a cypher result at 100 rows, so page each edge label with SKIP/LIMIT.
   const rows = [];
   for (const label of EDGE_LABELS) {
@@ -73,13 +77,34 @@ export async function exportSnapshot(base) {
       if (q.rows.length < 50) break;
     }
   }
+  // Résumé-only: start from the résumé Document and the résumé page's slots, and follow
+  // REACH_LABELS edges outward to entities. A Person, Account or Organization added to graph
+  // `copy` for another purpose is not reachable, so it is never exported.
+  const seeds = vertices.filter((v) => v.props.iri === DOC_IRI || (v.labels.includes("CopyString") && v.props.page === PAGE));
+  const keep = [...seeds];
+  const iris = new Set(seeds.map((v) => v.props.iri));
+  for (let i = 0; i < keep.length; i++) {
+    for (const r of rows) {
+      const d = byIri.get(r.d);
+      if (r.s === keep[i].props.iri && REACH_LABELS.includes(r.l) && d && isEntity(d) && !iris.has(r.d)) {
+        keep.push(d); iris.add(r.d);
+      }
+    }
+  }
   // A résumé slot derivedFrom another page's CopyString (one meaning, one string, signed once)
   // renders that string once it is signed, so the snapshot carries the source string too.
-  const copyByIri = new Map(vertices.filter((v) => v.labels.includes("CopyString")).map((v) => [v.props.iri, v]));
   for (const r of rows) {
-    const src = copyByIri.get(r.d);
-    if (r.l === "derivedFrom" && iris.has(r.s) && src && !iris.has(r.d)) { keep.push(src); iris.add(r.d); }
+    const src = byIri.get(r.d);
+    if (r.l === "derivedFrom" && iris.has(r.s) && src?.labels.includes("CopyString") && !iris.has(r.d)) { keep.push(src); iris.add(r.d); }
   }
+  // Only signed words go public. A CopyString's value enters the committed snapshot only when it
+  // carries Bobby's sign; an unsigned draft (agent-written or not) is withheld from the export.
+  // Email is a Person fact only. NOTE: the sign is self-asserted props until render can verify
+  // sigRef against hanko (cake#444); see site#374.
+  const exportProps = (v) => Object.fromEntries(Object.entries(v.props).filter(([k]) =>
+    SNAPSHOT_PROPS.includes(k) &&
+    !(k === "value" && v.labels.includes("CopyString") && !signed(v.props)) &&
+    !(k === "email" && !v.labels.includes("Person"))));
   const edges = rows.filter((r) => iris.has(r.s) && iris.has(r.d)).map((r) => [r.s, r.l, r.d])
     .sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
   const body = {
@@ -90,7 +115,7 @@ export async function exportSnapshot(base) {
     vertices: keep.map((v) => ({
       iri: v.props.iri,
       labels: [...v.labels].sort(),
-      props: sortKeys(Object.fromEntries(Object.entries(v.props).filter(([k]) => SNAPSHOT_PROPS.includes(k)))),
+      props: sortKeys(exportProps(v)),
     }))
       .sort((a, b) => a.iri.localeCompare(b.iri)),
     edges,
@@ -139,9 +164,22 @@ export function render(snapshot, legacy) {
       errors.push(`${legacyPath.join(".")}: committed text is not the withheld text facto knows (${slot.iri}); a hand edit? Text changes go through facto.`);
     return prev;
   };
+  // A slot deleted in facto must not drop résumé text silently: fail while the committed file
+  // still carries text at that path. Removing it on purpose means deleting it there too.
+  const gone = (legacyPath, owner) => {
+    if (at(legacy, legacyPath) !== undefined)
+      errors.push(`${legacyPath.join(".")}: facto has no slot for this text (${owner.iri}); was it deleted? Restore the slot, or delete the text from data/profile.json too.`);
+  };
   const one = (owner, field, legacyPath, withholdAs) => {
     const [s] = slots(owner, field);
+    if (!s) gone(legacyPath, owner);
     return s ? text(s, legacyPath, withholdAs) : undefined;
+  };
+  const many = (owner, field, legacyPath, withholdAs) => {
+    const list = slots(owner, field);
+    const prev = at(legacy, legacyPath);
+    if (Array.isArray(prev)) for (let j = list.length; j < prev.length; j++) gone([...legacyPath, j], owner);
+    return list.map((s, j) => text(s, [...legacyPath, j], withholdAs));
   };
 
   const [person] = all("Person");
@@ -179,7 +217,7 @@ export function render(snapshot, legacy) {
       summary: one(pos, "summary", ["work", i, "summary"], "work[].summary"),
       keywords: p.keywords,
       // every work entry carries a highlights array, empty when facto holds no slots for it
-      highlights: slots(pos, "highlights").map((s, j) => text(s, ["work", i, "highlights", j], "work[].highlights")),
+      highlights: many(pos, "highlights", ["work", i, "highlights"], "work[].highlights"),
     };
     return Object.fromEntries((p.jsonKeyOrder ?? WORK_ORDER).filter((k) => fields[k] !== undefined).map((k) => [k, fields[k]]));
   });
@@ -221,6 +259,14 @@ export function render(snapshot, legacy) {
 // ---- cli -----------------------------------------------------------------------------
 
 async function main(argv) {
+  // Unknown arguments are an error, never a fall-through to the writer (a typo such as
+  // --chek must not overwrite data/profile.json).
+  const known = argv[0] === "export" ? ["export", "--facto"] : ["--check", "generate"];
+  const unknown = argv.filter((a, n) => !known.includes(a) && !(argv[0] === "export" && argv[n - 1] === "--facto"));
+  if (unknown.length) {
+    console.error(`✗ unknown argument: ${unknown.join(" ")}\n  usage: resume-from-facto.mjs [generate | --check | export --facto URL]`);
+    return 2;
+  }
   if (argv[0] === "export") {
     const facto = argv.includes("--facto") ? argv[argv.indexOf("--facto") + 1] : process.env.FACTO_URL;
     if (!facto) {

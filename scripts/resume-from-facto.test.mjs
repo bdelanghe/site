@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { render, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { render, exportSnapshot, SNAPSHOT, PROFILE } from "./resume-from-facto.mjs";
 
 const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
 const committed = readFileSync(PROFILE, "utf8");
@@ -37,11 +39,68 @@ test("a hand edit to a fact does not survive generation", () => {
   assert.equal(text, committed);
 });
 
-test("an added highlight does not survive generation", () => {
+test("an added highlight is refused, and does not survive generation", () => {
   const legacy = clone();
   legacy.work[0].highlights.push("added by hand");
-  const { text } = render(snapshot, legacy);
+  const { text, errors } = render(snapshot, legacy);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^work\.0\.highlights\.\d+: facto has no slot for this text/);
   assert.equal(text, committed);
+});
+
+test("a slot deleted in facto fails instead of dropping the text silently", () => {
+  const snap = structuredClone(snapshot);
+  const gone = "https://idem.is/copy/robertdelanghe.dev/resume/basics.summary";
+  snap.vertices = snap.vertices.filter((v) => v.iri !== gone);
+  snap.edges = snap.edges.filter(([s, , d]) => s !== gone && d !== gone);
+  const { errors } = render(snap, clone());
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^basics\.summary: facto has no slot for this text/);
+});
+
+test("an unknown argument errors out and leaves data/profile.json alone", () => {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("./resume-from-facto.mjs", import.meta.url)), "--chek"], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /unknown argument: --chek/);
+  assert.equal(readFileSync(PROFILE, "utf8"), committed);
+});
+
+test("export carries only signed words and only what the résumé reaches", async () => {
+  const P = "https://idem.is/person/x", DOC = "https://idem.is/doc/robertdelanghe.dev/resume.json";
+  const v = (iri, labels, props) => ({ id: iri, labels, props: { iri, ...props } });
+  const vertices = [
+    v(DOC, ["Entity", "Document"], { canonical: "c" }),
+    v(P, ["Entity", "Person"], { name: "N", email: "cv@example.test" }),
+    v("https://idem.is/person/other", ["Entity", "Person"], { name: "Other", email: "private@example.test" }),
+    v("https://idem.is/account/other", ["Entity", "Account"], { url: "u", email: "acct@example.test" }),
+    v("https://idem.is/copy/r/draft", ["CopyString"], { page: "robertdelanghe.dev/resume", kind: "prose", value: "agent draft", authorKind: "agent" }),
+    v("https://idem.is/copy/r/signed", ["CopyString"], { page: "robertdelanghe.dev/resume", kind: "prose", value: "his words", authorKind: "bobby", signedBy: "b", sigRef: "s" }),
+    v("https://idem.is/copy/home/src", ["CopyString"], { page: "robertdelanghe.dev", kind: "prose", value: "home draft", authorKind: "agent" }),
+  ];
+  const edges = { about: [[DOC, P], ["https://idem.is/copy/r/draft", P], ["https://idem.is/copy/r/signed", P]],
+    alsoKnownAs: [["https://idem.is/person/other", "https://idem.is/account/other"]],
+    derivedFrom: [["https://idem.is/copy/r/draft", "https://idem.is/copy/home/src"]] };
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const ok = (body) => ({ ok: true, json: async () => body });
+    if (url.includes("/vertices")) return ok({ items: vertices, next_cursor: null });
+    const label = /\[r:(\w+)\]/.exec(init.body)[1];
+    const skip = Number(/SKIP (\d+)/.exec(init.body)[1]);
+    return ok({ rows: skip ? [] : (edges[label] ?? []).map(([s, d]) => ({ s, d })), truncated: false });
+  };
+  try {
+    const snap = await exportSnapshot("http://facto.test");
+    const by = new Map(snap.vertices.map((x) => [x.iri, x.props]));
+    assert.ok(!by.has("https://idem.is/person/other"), "an unreachable Person is not exported");
+    assert.ok(!by.has("https://idem.is/account/other"), "an unreachable Account is not exported");
+    assert.ok(!("value" in by.get("https://idem.is/copy/r/draft")), "an unsigned résumé draft is not exported");
+    assert.ok(!("value" in by.get("https://idem.is/copy/home/src")), "an unsigned derivedFrom source is not exported");
+    assert.equal(by.get("https://idem.is/copy/r/signed").value, "his words");
+    assert.equal(by.get(P).email, "cv@example.test");
+    assert.ok(!/agent draft|home draft|private@|acct@/.test(JSON.stringify(snap)), "no draft text or other email anywhere in the snapshot");
+  } finally {
+    globalThis.fetch = real;
+  }
 });
 
 test("a slot derivedFrom a home string renders that string once Bobby signs it", () => {
