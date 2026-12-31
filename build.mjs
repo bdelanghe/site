@@ -154,9 +154,10 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
   var card=document.querySelector(".prov-seal__card"); if(!card) return;
   var el=document.createElement("p");
   el.id="build-freshness"; el.className="prov-seal__note";
+  el.setAttribute("role","status"); card.appendChild(el);
   var short=function(s){return String(s||"").slice(0,7);};
   var ago=function(iso){var ms=Date.now()-Date.parse(iso); if(!isFinite(ms))return ""; return ms<36e5?Math.round(ms/6e4)+"m":ms<864e5?Math.round(ms/36e5)+"h":Math.round(ms/864e5)+"d";};
-  var show=function(t){el.textContent=t; card.appendChild(el);};
+  var show=function(t){el.textContent=t;};
   try{
     var prov=await (await fetch("/provenance.json",{cache:"no-store"})).json();
     var deploy=(prov&&prov.builder&&prov.builder.commit)||"";
@@ -260,12 +261,27 @@ for (const p of pages) {
 if (pagePaths.size !== pages.length) { console.error("✗ pages/: two pages share a path"); process.exit(1); }
 const pageByPath = Object.fromEntries(pages.map((p) => [p.meta.path, p]));
 
+// Two links per page are called "GitHub": the organization's here, the person's in the
+// footer. A list of links has no surroundings to tell them apart, so the organization's
+// link carries the organization's name, in words the footer already shows.
+const ORG_GITHUB = "https://github.com/bounded-systems";
+const orgLinkName = (href, label) =>
+  href === ORG_GITHUB ? ` aria-label="${esc(`${label} — ${copy("footer.org")}`)}"` : "";
 const linksHtml = profile.links
   .map((l) => l.href.startsWith("mailto:")
     ? mailLink({})
-    : `<a href="${esc(l.href)}">${esc(l.label)}</a>`)
+    : `<a href="${esc(l.href)}"${orgLinkName(l.href, l.label)}>${esc(l.label)}</a>`)
   .join("\n        ");
 
+// A back or download arrow is drawn, not said: without this a screen reader announces
+// "leftwards arrow Home". The no-break space sits inside so the look does not move.
+const BACK_ARROW = `<span aria-hidden="true">&larr;&nbsp;</span>`;
+
+// One row of a /toolchain list. The link holds the name only; the description stands
+// beside it, so a list of links reads as names. styles.css stretches the link over the
+// row, which keeps the whole row pressable, and draws the outbound arrow at the row's end.
+const linkRow = (href, label, description) =>
+  `<li${/^http/.test(href) ? ` class="colophon__out"` : ""}><a class="no-link-icon" href="${esc(href)}"><span class="colophon__name">${esc(label)}</span></a>${description ? ` <span class="colophon__role">${esc(description)}</span>` : ""}</li>`;
 
 // Colophon — "built with": the upstream tools that produce + validate this site,
 // each a real build input or gate (see /provenance for the full signed chain), linked
@@ -273,7 +289,7 @@ const linksHtml = profile.links
 // /provenance and listed in llms.txt and the sitemap.
 const colophonListHtml = profile.colophon?.length
   ? `<ul class="colophon__list">
-        ${profile.colophon.map((c) => `<li><a href="${esc(c.href)}"><span class="colophon__name">${esc(c.name)}</span>${c.role ? `<span class="colophon__role">${esc(c.role)}</span>` : ""}</a></li>`).join("\n        ")}
+        ${profile.colophon.map((c) => linkRow(c.href, c.name, c.role)).join("\n        ")}
       </ul>`
   : "";
 
@@ -289,9 +305,7 @@ const MACHINE_SURFACES = [
 ];
 const machineListHtml = `<ul class="colophon__list">
         ${
-  MACHINE_SURFACES.map(([label, href, atom]) =>
-    `<li><a href="${esc(href)}"><span class="colophon__name">${esc(copy(label))}</span><span class="colophon__role">${esc(copy(atom))}</span></a></li>`
-  ).join("\n        ")
+  MACHINE_SURFACES.map(([label, href, atom]) => linkRow(href, copy(label), copy(atom))).join("\n        ")
 }
       </ul>`;
 
@@ -886,7 +900,7 @@ const html = `<!doctype html>
   <main>
     <article class="doc">
     <header class="mast h-card">
-      <p class="mast__name p-name">${esc(name)}</p>
+      <p class="mast__name p-name"${headline ? "" : ` aria-hidden="true"`}>${esc(name)}</p>
       <data class="u-url" value="${esc(SITE)}/"></data>
       <p class="mast__role">${esc(role)}</p>
       ${cityLine ? `<p class="mast__where bs-text-label">${esc(cityLine)}</p>` : ""}
@@ -954,7 +968,7 @@ const rLocation = basics.location?.city
   : "";
 const rExp = work.map((w) => `
       <section class="r-job">
-        <p class="r-job__head"><span class="r-job__org">${linkName(w.name, w.url)}</span> <span class="r-job__when">${esc(fmtRange(w.startDate, w.endDate))}</span></p>
+        <h3 class="r-job__head"><span class="r-job__org">${linkName(w.name, w.url)}</span> <span class="r-job__when">${esc(fmtRange(w.startDate, w.endDate))}</span></h3>
         <p class="r-job__role">${esc([w.position, w.location].filter(Boolean).join(" · "))}</p>
         ${w.summary ? `<p class="r-job__summary">${esc(w.summary)}</p>` : ""}
         ${w.highlights?.length ? `<ul>${w.highlights.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
@@ -986,7 +1000,7 @@ const rProjects = projByEntity.map(({ entity, items }) => {
   }).join("");
   return `
       <section class="r-job">
-        <p class="r-job__head"><span class="r-job__org">${linkName(entity, entityUrl)}</span>${when ? ` <span class="r-job__when">${esc(when)}</span>` : ""}</p>
+        <h3 class="r-job__head"><span class="r-job__org">${linkName(entity, entityUrl)}</span>${when ? ` <span class="r-job__when">${esc(when)}</span>` : ""}</h3>
         ${roles ? `<p class="r-job__role">${esc(roles)}</p>` : ""}
         <ul>${bullets}</ul>
       </section>`;
@@ -994,7 +1008,7 @@ const rProjects = projByEntity.map(({ entity, items }) => {
 const rEdu = education.map((e) => {
   const degree = degreeOf(e);
   return `
-      <section class="r-job"><p class="r-job__head"><span class="r-job__org">${linkName(e.institution, e.url)}</span> <span class="r-job__when">${esc(fmtRange(e.startDate, e.endDate))}</span></p>${degree ? `<p class="r-job__role">${esc(degree)}</p>` : ""}</section>`;
+      <section class="r-job"><h3 class="r-job__head"><span class="r-job__org">${linkName(e.institution, e.url)}</span> <span class="r-job__when">${esc(fmtRange(e.startDate, e.endDate))}</span></h3>${degree ? `<p class="r-job__role">${esc(degree)}</p>` : ""}</section>`;
 }).join("");
 const rSkills = skills.map((g) =>
   g.keywords?.length
@@ -1050,7 +1064,7 @@ ${personLd(headline ?? role)}
   .r-skills { font-size: 12px; color: var(--bs-color-ink-soft); }
   .r-skill-grp { margin: 0 0 4px; font-size: 12px; color: var(--bs-color-ink-soft); }
   .r-job { margin: 0 0 12px; break-inside: avoid; }
-  .r-job__head { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .r-job__head { margin: 0; font-size: inherit; font-weight: inherit; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .r-job__org { font-weight: 600; font-size: 14px; }
   .r-job__when { font-family: var(--bs-font-mono); font-size: 11px; color: var(--bs-color-ink-mono); white-space: nowrap; }
   .r-job__role { font-size: 12px; color: var(--bs-color-accent); margin: 0 0 4px; }
@@ -1073,8 +1087,8 @@ ${personLd(headline ?? role)}
     <h1>${esc(name)}</h1>
     <p class="r-title">${esc(role)}${basics.headline ? ` · ${esc(basics.headline)}` : ""}</p>
     <p class="r-contact">${rLocation ? esc(rLocation) + " · " : ""}${rLinks}</p>
-    <a class="r-print" href="/">&larr;&nbsp;${copy("nav.home")}</a>
-    <a class="r-print" href="/resume.pdf" download="${name.split(" ").join("-")}-Resume.pdf">${copy("resume.download")}&nbsp;&darr;</a>
+    <a class="r-print" href="/">${BACK_ARROW}${copy("nav.home")}</a>
+    <a class="r-print" href="/resume.pdf" download="${name.split(" ").join("-")}-Resume.pdf">${copy("resume.download")}<span aria-hidden="true">&nbsp;&darr;</span></a>
     ${googleDocsUrl ? `<a class="r-print" href="${esc(googleDocsUrl)}" target="_blank" rel="noopener">${copy("resume.comment")}</a>` : ""}
   </header>
   ${basics.summary ? `<p class="r-summary">${esc(basics.summary)}</p>` : ""}
@@ -1098,7 +1112,7 @@ ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.pro
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">${BACK_ARROW}${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -1206,9 +1220,9 @@ ${head({ title: `${copy("nav.writing")} — ${name}`, description: `${copy("head
       <h1>${copy("nav.writing")}</h1>
       <p class="lead">${copy("blog.lede")}</p>
       <nav class="links">
-        <a href="/">&larr;&nbsp;${copy("nav.home")}</a>
+        <a href="/">${BACK_ARROW}${copy("nav.home")}</a>
         <a href="/feed.xml">${copy("blog.nav.rss")}</a>
-        <a href="https://github.com/bounded-systems">${copy("nav.github")}</a>
+        <a href="${ORG_GITHUB}"${orgLinkName(ORG_GITHUB, copy("nav.github"))}>${copy("nav.github")}</a>
       </nav>
     </header>
     <div class="posts">
@@ -1274,7 +1288,7 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/blog">${BACK_ARROW}${copy("nav.writing")}</a></nav>
   <main>
     <article class="post h-entry">
       <header class="post__head">
@@ -1697,7 +1711,7 @@ ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.con
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">${BACK_ARROW}${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -1744,7 +1758,7 @@ await writeFile(join(dist, "conformance.md"), conformanceMd);
 // through them), so every page is a click from "/" (scripts/reachability-gate.mjs).
 const topPages = pages.filter((p) => !p.meta.parent);
 const pageListHtml = `<ul class="colophon__list">
-        ${topPages.map((p) => `<li><a href="${esc(p.meta.path)}"><span class="colophon__name">${esc(p.meta.title)}</span><span class="colophon__role">${esc(p.meta.description)}</span></a></li>`).join("\n        ")}
+        ${topPages.map((p) => linkRow(p.meta.path, p.meta.title, p.meta.description)).join("\n        ")}
       </ul>`;
 
 // ---- /toolchain (was /colophon, site#263) — "built with", moved off the homepage --
@@ -1784,7 +1798,7 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">${BACK_ARROW}${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
@@ -1840,8 +1854,8 @@ await writeFile(join(dist, "_redirects"), "/colophon /toolchain 301\n/colophon.m
 for (const p of pages) {
   const up = p.meta.parent ? pageByPath[p.meta.parent] : null;
   const back = up
-    ? `<a href="${esc(up.meta.path)}">&larr;&nbsp;${esc(up.meta.title)}</a>`
-    : `<a href="/">&larr;&nbsp;${copy("nav.home")}</a>`;
+    ? `<a href="${esc(up.meta.path)}">${BACK_ARROW}${esc(up.meta.title)}</a>`
+    : `<a href="/">${BACK_ARROW}${copy("nav.home")}</a>`;
   const ph = `<!doctype html>
 <html lang="en">
 <head>
@@ -1903,8 +1917,8 @@ ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head
   <main>
     <article class="doc">
     <header class="mast mast--sub">
-      <p class="mast__name"><a href="/">&larr;&nbsp;${esc(name)}</a></p>
-      <p class="mast__role">${copy("corpus.eyebrow")}</p>
+      <p class="mast__name"><a href="/">${BACK_ARROW}${esc(name)}</a></p>
+      <p class="mast__role" aria-hidden="true">${copy("corpus.eyebrow")}</p>
       <p class="mast__year bs-text-label">${date}</p>
     </header>
 
@@ -2000,7 +2014,7 @@ if (interests?.items?.length) {
         </div>
       </details>` : "";
   const iCard = (h) => `<li class="proj" data-tags="${dataTags(h)}">
-          <section class="proj__top"><h3 class="proj__name"><a href="${esc(h.url)}">${esc(h.name)}</a></h3>${h.stars ? `<span class="proj__stars">&#9733;&nbsp;${fmtStars(h.stars)}</span>` : ""}${h.language ? ` <span class="proj__lang">${esc(h.language)}</span>` : ""}</section>
+          <section class="proj__top"><h3 class="proj__name"><a href="${esc(h.url)}">${esc(h.name)}</a></h3>${h.stars ? `<span class="proj__stars"><span role="img" aria-label="stars">&#9733;</span>&nbsp;${fmtStars(h.stars)}</span>` : ""}${h.language ? ` <span class="proj__lang">${esc(h.language)}</span>` : ""}</section>
           ${h.description ? `<p class="proj__desc">${esc(h.description)}</p>` : ""}
           <section class="proj__meta"><span class="proj__full">${esc(h.fullName)}</span> ${tagLinks(h)}</section>
         </li>`;
@@ -2051,7 +2065,7 @@ ${interestsStyle}
 </head>
 <body>
   <div class="wrap">
-  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">${BACK_ARROW}${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">

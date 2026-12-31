@@ -44,6 +44,8 @@
     "check:a11y-heuristic": "node vendor/conformance-kit/gates/a11y-heuristic-gate.mjs dist",
     "check:focus-budget": "node vendor/conformance-kit/gates/cognitive/focus-budget-gate.mjs dist",
     "check:footer-landmark": "node scripts/footer-landmark-gate.mjs dist",
+    "check:heard-markup": "node scripts/heard-markup-gate.mjs dist",
+    "test:heard-markup": "node --test scripts/heard-markup-gate.test.mjs",
     "check:fold-load": "node scripts/fold-load.mjs dist --strict",
     "test:worker": "node --test worker/index.test.mjs",
     "check:freshness": "node scripts/freshness-gate.mjs",
