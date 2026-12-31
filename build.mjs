@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Render the site from data/site.json (the contract) into dist/. Pure: no network,
 // no GitHub — a deterministic function of site.json + the brand. Safe in `nix build`.
-import { rm, mkdir, cp, access, readFile, readdir, writeFile } from "node:fs/promises";
+import { rm, mkdir, cp, access, readFile, readdir, writeFile as fsWriteFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -13,11 +13,14 @@ import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { withheldKeys, withhold, withholdPresentation, keysAt } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { ON as PROV_ON, mark, deepMark, resumeId, presentationId, stripMarks, tagOutput } from "./scripts/provenance-tag.mjs";
 import { degreeOf } from "./scripts/fmt-degree.mjs";
 import { publicMeta } from "./scripts/resume-publish-meta.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dist = join(root, "dist");
+// PROVENANCE_TAG=1|strip renders a placement build into dist-prov/ (scripts/provenance-tag.mjs).
+const dist = join(root, PROV_ON ? "dist-prov" : "dist");
+const writeFile = (file, content, ...rest) => fsWriteFile(file, tagOutput(file, content), ...rest);
 const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
 // `nix build` materializes the flake-pinned brand source directly at brand/
 // (see flake.nix); everywhere else (npm run build, npm run dev, CI) it's the
@@ -99,10 +102,11 @@ const site = await validateContract("site");
 // (presentation last — it decorates) so the homepage templates read one `profile`
 // object (merged below from the withheld aliases); /resume + /resume.json read
 // canonical (JSON Resume) fields only.
-const canonical = await validateContract("profile", "jsonresume");
+const authored = await validateContract("profile", "jsonresume");
+const canonical = deepMark(authored, resumeId);
 // Validated as authored, then withheld: the deck and case-study prose stay in the file
 // and out of every render (scripts/resume-withhold.mjs).
-const presentation = withholdPresentation(await validateContract("presentation"));
+const presentation = withholdPresentation(deepMark(await validateContract("presentation"), presentationId));
 
 // atomic-copy — the verbal token layer (counterpart to the brand design tokens; see
 // docs/atomic-copy.md). data/copy.json holds the site's static UI chrome (eyebrows,
@@ -118,7 +122,7 @@ const copy = (id) => {
   if (!Object.prototype.hasOwnProperty.call(copyAtoms, id) || id === "_source") {
     throw new Error(`copy: unknown atom id "${id}" — every user-facing string must be a copy atom in data/copy.json`);
   }
-  return copyAtoms[id];
+  return mark(`copy:robertdelanghe.dev/copy.${id}`, copyAtoms[id]);
 };
 
 // Résumé prose is withheld until Bobby's own words exist, on every surface: /, /index.md,
@@ -126,7 +130,7 @@ const copy = (id) => {
 // (printed from /resume) render facts only. Names, orgs, positions, dates, places, links,
 // education and keyword lists stay. The withhold is applied here, where the aliases are
 // made, so no renderer below can reach a withheld field (scripts/resume-withhold.mjs).
-const RESUME_PROSE = withheldKeys(canonical);
+const RESUME_PROSE = withheldKeys(authored); // the signed hashes cover the unmarked strings
 
 // JSON Resume field aliases — keep the templates readable (basics.* / work / etc.).
 const basics = withhold(canonical.basics ?? {}, RESUME_PROSE.basics);
@@ -219,7 +223,7 @@ const tokens = {
   name, role, headline,
   email, // posts transclude {{email}} into prose: the same address the pages show
 
-  proof: Object.fromEntries(proof.map((p) => [p.label, p.href])),
+  proof: Object.fromEntries(proof.map((p) => [stripMarks(p.label), p.href])), // a key, not a shown atom
   repo: Object.fromEntries((site.highlights || []).map((h) => [h.name, h.url])),
 };
 const postSchema = await loadJson(join(root, "contract", "posts.schema.json"));

@@ -1,4 +1,7 @@
 dist/
+# PROVENANCE_TAG=1 builds (scripts/provenance-tag.mjs) and their placement report
+dist-prov/
+provenance-report.json
 node_modules/
 # Lighthouse CI writes its reports + assertion-results here on every `lhci autorun`,
 # in CI and locally alike (13MB a run). A build artifact, like the two above.
@@ -14,3 +17,6 @@ copy-review.md
 
 prose-corpus.json
 doc-corpus.json
+/annotations.jsonld
+/colors-*.json
+/colors-*.jsonld
