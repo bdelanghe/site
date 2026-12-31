@@ -29,6 +29,7 @@ on:
       - "vendor/conformance-kit/gates/a11y-heuristic-gate.mjs"
       - "vendor/conformance-kit/gates/cognitive/focus-budget-gate.mjs"
       - "scripts/footer-landmark-gate.mjs"
+      - "scripts/heard-markup-gate*.mjs"
       - "404.html"
       - "package.json"
       - "package-lock.json"
@@ -61,6 +62,9 @@ jobs:
       # asserts the real thing: one footer landmark per page, scoped to body, outside main.
       - name: footer landmark gate — the site footer is a real contentinfo landmark
         run: node scripts/footer-landmark-gate.mjs dist
+      # The test feeds the gate each old shape and expects red; the gate then reads dist/.
+      - name: heard-markup gate — headings, link names and marks as a screen reader says them
+        run: node --test scripts/heard-markup-gate.test.mjs && node scripts/heard-markup-gate.mjs dist
       - name: COGA Obj-5 focus budget gate (PROXY — NOT COGA usability testing)
         # Note: --strict would fail on content density breaches; omitted because
         # robertdelanghe.dev currently exceeds grade + sentence thresholds (honest
