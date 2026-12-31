@@ -1,0 +1,15 @@
+{
+  "$comment": "Held-account registry for scripts/resume-from-facto.mjs. accounts: every Account ever withheld in facto graph copy, as sha256 of its iri and of its url as normUrl gives it (no scheme, lower case, no query) (the strings stay out of the repo); export keeps it, and only an explicit withheld:false in facto removes an entry. exempt: paths the --check leak scan skips, each with its reason; hand-kept, reviewed like code.",
+  "accounts": [
+    {
+      "iri": "0f3221e02229b2b7507fabec85e2ea47ef4de15d643ce3e6434c6a05891663c7",
+      "url": "ed892dda351157e1fdd0250ae624851bd5f2753f88dc8c1b76d30d3c079f0e5d"
+    }
+  ],
+  "exempt": [
+    {
+      "path": "data/ojigi.json",
+      "reason": "protocol endpoint: card host, not a listing"
+    }
+  ]
+}

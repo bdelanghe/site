@@ -36,7 +36,8 @@ grade in the low-to-mid teens is expected and fine. The numbers are levers, not 
 ## Corpus
 
 Prose atoms only (≥ 6 words — a reading-grade formula is meaningless on a two-word button):
-`data/profile.json` (headline, summary, work summaries + highlights, project descriptions),
+`data/profile.json` (headline, summary, work summaries + highlights, project descriptions; withheld
+fields per `meta.withheld.fields` are read from source but never published),
 `data/presentation.json` (intro, tagline, seeking focus/detail), and the long-form ledes in
 `data/copy.json`. Everything is zero-dep: syllables via a vowel-group heuristic with a
 silent-final-`e` correction; sentences via terminal-punctuation splitting.

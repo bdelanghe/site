@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://robertdelanghe.dev/contract/presentation.schema.json",
   "title": "presentation / render-context contract",
-  "description": "Homepage render context — the deck, the availability rows, the authored case studies, and the homepage nav links. Decorates the canonical JSON Resume doc (contract/jsonresume.schema.json) and never redefines its fields; build.mjs shallow-merges presentation over profile. Held to the same string-audit lens as the canonical copy. The homepage opens with ONE positioning statement: basics.headline is the statement, `deck` is its single supporting line, and basics.summary is résumé copy that the homepage deliberately does not repeat.",
+  "description": "Homepage render context — the deck, the availability rows, the authored case studies, and the homepage nav links. Decorates the canonical JSON Resume doc (contract/jsonresume.schema.json) and never redefines its fields; build.mjs shallow-merges presentation over profile. Held to the same string-audit lens as the canonical copy. basics.headline and `deck` are withheld by default (meta.withheld.fields) and render only when not withheld; basics.summary is résumé copy that the homepage does not repeat.",
   "type": "object",
   "required": ["links"],
   "additionalProperties": false,
@@ -17,7 +17,7 @@
         "stack": { "type": "array", "items": { "type": "string" }, "description": "small-caps tech list rendered under the tagline" }
       }
     },
-    "deck": { "type": "string", "description": "hero — the ONE line under the headline. Names the fields the selected work covers; it does not restate the headline's thesis." },
+    "deck": { "type": "string", "description": "hero — the line under the headline. Withheld by default (meta.withheld.fields): not rendered or published while withheld." },
     "now": {
       "type": "object",
       "description": "Where the work happens, as ruled label/value rows — NOT an availability pitch. It replaced `seeking` when the job search ended: a block that advertises openness to roles nobody is open to is a dead call to action taking up the best position on the page. Deliberately two rows and one note: everything the r\u00e9sum\u00e9 record already states (title, dates, history) is NOT repeated here, and the only outbound action offered is the one a reader can actually take.",

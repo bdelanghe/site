@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://robertdelanghe.dev/contract/ojigi.schema.json",
+  "title": "ojigi / card exchange config",
+  "description": "The card URL served at /.well-known/ojigi (bdelanghe/ojigi SPEC §2). Its own config, independent of which profiles the résumé lists, so unlisting or withholding a profile never takes the endpoint dark. Remove `card` to stop serving the file.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "card": { "type": "string", "pattern": "^https://" }
+  }
+}
