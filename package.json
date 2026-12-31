@@ -85,7 +85,7 @@
     "rdf-validate-shacl": "^0.5.10",
     "stylelint": "^17.14.0",
     "stylelint-plugin-use-baseline": "^1.4.4",
-    "vnu-jar": "^26.6.24",
+    "vnu-jar": "^26.12.22",
     "wrangler": "^4",
     "write-good": "^1.0.8"
   },
@@ -93,7 +93,7 @@
     "esbuild@0.28.2": true,
     "fsevents@2.3.2": true,
     "fsevents@2.3.3": true,
-    "vnu-jar@26.6.24": true,
+    "vnu-jar@26.12.22": true,
     "workerd@1.20261023.1": true
   },
   "dependencies": {
