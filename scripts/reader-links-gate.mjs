@@ -64,6 +64,14 @@ const exempt = (a) => {
   return !!p && [...(p.classList ?? [])].includes("eyebrow");
 };
 
+// Readability leaves out aria-hidden parts (the arrow in "← Home"), so a link is matched
+// by the text both sides have.
+const linkText = (a) => {
+  const c = a.cloneNode(true);
+  for (const h of c.querySelectorAll('[aria-hidden="true"]')) h.remove();
+  return (c.textContent ?? "").trim();
+};
+
 let failed = 0, pages = 0;
 const rows = [];
 
@@ -74,11 +82,11 @@ for (const rel of (await htmlFiles(dir)).sort()) {
   const subject = doc.querySelector("article") ?? doc.body;
   const parsed = new Readability(doc.cloneNode(true)).parse();
   const out = new JSDOM(`<body>${parsed?.content ?? ""}</body>`).window.document;
-  const kept = new Set([...out.querySelectorAll("a")].map((a) => (a.textContent ?? "").trim()));
+  const kept = new Set([...out.querySelectorAll("a")].map(linkText));
 
   const content = [], lost = [];
   for (const a of subject.querySelectorAll("a")) {
-    const text = (a.textContent ?? "").trim();
+    const text = linkText(a);
     if (!text || exempt(a)) continue;
     content.push(text);
     if (!kept.has(text)) lost.push(`${text.slice(0, 34)} → ${(a.getAttribute("href") ?? "").slice(0, 44)}`);
