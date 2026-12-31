@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:26:10.429Z",
+  "generatedAt": "2026-12-28T08:25:50.917Z",
   "owner": {
     "login": "bdelanghe",
     "name": "Robert DeLanghe"
@@ -23,7 +23,7 @@
       },
       {
         "name": "JavaScript",
-        "count": 19
+        "count": 18
       },
       {
         "name": "Nix",
@@ -34,20 +34,20 @@
         "count": 9
       },
       {
-        "name": "other",
-        "count": 8
-      },
-      {
         "name": "Python",
         "count": 8
       },
       {
+        "name": "other",
+        "count": 7
+      },
+      {
         "name": "HTML",
-        "count": 5
+        "count": 6
       },
       {
         "name": "Lean",
-        "count": 2
+        "count": 3
       },
       {
         "name": "Go",
@@ -239,11 +239,11 @@
     "byOwner": [
       {
         "name": "bounded-systems",
-        "count": 101
+        "count": 100
       },
       {
         "name": "bdelanghe",
-        "count": 53
+        "count": 54
       }
     ]
   },
@@ -369,7 +369,7 @@
     }
   ],
   "interests": {
-    "count": 306,
+    "count": 308,
     "shown": 30,
     "languages": [
       {
@@ -393,12 +393,12 @@
         "count": 25
       },
       {
-        "name": "JavaScript",
+        "name": "other",
         "count": 16
       },
       {
-        "name": "other",
-        "count": 15
+        "name": "JavaScript",
+        "count": 16
       },
       {
         "name": "C",
@@ -415,6 +415,10 @@
       {
         "name": "Jupyter Notebook",
         "count": 4
+      },
+      {
+        "name": "Bikeshed",
+        "count": 2
       },
       {
         "name": "Java",
@@ -434,6 +438,10 @@
       },
       {
         "name": "Markdown",
+        "count": 2
+      },
+      {
+        "name": "C++",
         "count": 2
       },
       {
@@ -461,23 +469,11 @@
         "count": 1
       },
       {
-        "name": "Bikeshed",
-        "count": 1
-      },
-      {
         "name": "SCSS",
         "count": 1
       },
       {
-        "name": "C++",
-        "count": 1
-      },
-      {
         "name": "PHP",
-        "count": 1
-      },
-      {
-        "name": "Pony",
         "count": 1
       },
       {
@@ -2675,6 +2671,10 @@
         "count": 1
       },
       {
+        "name": "rex-plugin",
+        "count": 1
+      },
+      {
         "name": "antigravity-skills",
         "count": 1
       },
@@ -4182,7 +4182,7 @@
         "url": "https://github.com/obra/superpowers",
         "description": "An agentic skills framework & software development methodology that works.",
         "language": "Shell",
-        "stars": 341487,
+        "stars": 344698,
         "topics": [
           "ai",
           "brainstorming",
@@ -4200,7 +4200,7 @@
         "url": "https://github.com/NousResearch/hermes-agent",
         "description": "The agent that grows with you",
         "language": "Python",
-        "stars": 275010,
+        "stars": 276770,
         "topics": [
           "ai",
           "ai-agent",
@@ -4223,7 +4223,7 @@
         "url": "https://github.com/react/react",
         "description": "The library for web and native user interfaces.",
         "language": "JavaScript",
-        "stars": 251535,
+        "stars": 251676,
         "topics": [
           "declarative",
           "frontend",
@@ -4239,7 +4239,7 @@
         "url": "https://github.com/multica-ai/andrej-karpathy-skills",
         "description": "A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls.",
         "language": null,
-        "stars": 242304,
+        "stars": 243527,
         "topics": []
       },
       {
@@ -4248,7 +4248,7 @@
         "url": "https://github.com/anomalyco/opencode",
         "description": "The open source coding agent.",
         "language": "Rust",
-        "stars": 234895,
+        "stars": 237024,
         "topics": []
       },
       {
@@ -4257,7 +4257,7 @@
         "url": "https://github.com/anthropics/skills",
         "description": "Public repository for Agent Skills",
         "language": "Python",
-        "stars": 210358,
+        "stars": 212927,
         "topics": [
           "agent-skills"
         ]
@@ -4268,7 +4268,7 @@
         "url": "https://github.com/anthropics/claude-code",
         "description": "Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through natural language commands.",
         "language": "TypeScript",
-        "stars": 159949,
+        "stars": 160749,
         "topics": []
       },
       {
@@ -4277,7 +4277,7 @@
         "url": "https://github.com/github/spec-kit",
         "description": "💫 Toolkit to help you get started with SDD or any other process!",
         "language": "Python",
-        "stars": 156425,
+        "stars": 157314,
         "topics": [
           "ai",
           "copilot",
@@ -4294,7 +4294,7 @@
         "url": "https://github.com/garrytan/gstack",
         "description": "Ship agent-written code you can trust: review, QA, a destructive-command guard and PRs that carry their own evidence, for Claude Code and other coding agents.",
         "language": "TypeScript",
-        "stars": 145189,
+        "stars": 146121,
         "topics": [
           "agent-skills",
           "ai-agents",
@@ -4309,7 +4309,7 @@
         "url": "https://github.com/openai/codex",
         "description": "Coding agent that runs in your terminal",
         "language": "Rust",
-        "stars": 139434,
+        "stars": 140358,
         "topics": []
       },
       {
@@ -4318,7 +4318,7 @@
         "url": "https://github.com/Leonxlnx/taste-skill",
         "description": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
         "language": "JavaScript",
-        "stars": 131823,
+        "stars": 134370,
         "topics": [
           "agent-skills",
           "ai-agents",
@@ -4339,7 +4339,7 @@
         "url": "https://github.com/earendil-works/pi",
         "description": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
         "language": "TypeScript",
-        "stars": 127953,
+        "stars": 130104,
         "topics": []
       },
       {
@@ -4348,7 +4348,7 @@
         "url": "https://github.com/thedotmack/claude-mem",
         "description": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
         "language": "TypeScript",
-        "stars": 123644,
+        "stars": 124370,
         "topics": [
           "ai",
           "ai-agents",
@@ -4378,7 +4378,7 @@
         "url": "https://github.com/rust-lang/rust",
         "description": "Empowering everyone to build reliable and efficient software.",
         "language": "Rust",
-        "stars": 121918,
+        "stars": 122317,
         "topics": [
           "compiler",
           "language",
@@ -4391,7 +4391,7 @@
         "url": "https://github.com/google-gemini/gemini-cli",
         "description": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
         "language": "TypeScript",
-        "stars": 110153,
+        "stars": 110331,
         "topics": [
           "ai",
           "ai-agents",
@@ -4408,7 +4408,7 @@
         "url": "https://github.com/KnowifyLab/Understand-Anything",
         "description": "Graphs that teach > graphs that impress. Turn any code into an interactive knowledge graph you can explore, search, and ask questions about. Works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, and more.",
         "language": "TypeScript",
-        "stars": 97223,
+        "stars": 97986,
         "topics": [
           "antigravity-skills",
           "business-knowledge",
@@ -4435,7 +4435,7 @@
         "url": "https://github.com/OpenHands/OpenHands",
         "description": "🙌 OpenHands: AI-Driven Development",
         "language": "TypeScript",
-        "stars": 95979,
+        "stars": 96549,
         "topics": [
           "agent",
           "artificial-intelligence",
@@ -4454,7 +4454,7 @@
         "url": "https://github.com/louislam/uptime-kuma",
         "description": "A fancy self-hosted monitoring tool",
         "language": "JavaScript",
-        "stars": 95767,
+        "stars": 96004,
         "topics": [
           "docker",
           "monitor",
@@ -4476,7 +4476,7 @@
         "url": "https://github.com/jesseduffield/lazygit",
         "description": "simple terminal UI for git commands",
         "language": "Go",
-        "stars": 84581,
+        "stars": 84762,
         "topics": [
           "cli",
           "git",
@@ -4489,7 +4489,7 @@
         "url": "https://github.com/colbymchenry/codegraph",
         "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, Codex, Gemini, Cursor, OpenCode, AntiGravity, Kiro, CoPilot, and Hermes Agent — fewer tokens, fewer tool calls, 100% local",
         "language": "TypeScript",
-        "stars": 80604,
+        "stars": 81334,
         "topics": []
       },
       {
@@ -4498,7 +4498,7 @@
         "url": "https://github.com/Fission-AI/OpenSpec",
         "description": "Spec-driven development (SDD) for AI coding assistants.",
         "language": "TypeScript",
-        "stars": 77510,
+        "stars": 77958,
         "topics": [
           "ai",
           "context-engineering",
@@ -4518,7 +4518,7 @@
         "url": "https://github.com/ansible/ansible",
         "description": "Ansible is a radically simple IT automation platform that makes your applications and systems easier to deploy and maintain. Automate everything from code deployment to network configuration to cloud management, in a language that approaches plain English, using SSH, with no agents to install on remote systems. https://docs.ansible.com.",
         "language": "Python",
-        "stars": 71867,
+        "stars": 72178,
         "topics": [
           "ansible",
           "python"
@@ -4530,7 +4530,7 @@
         "url": "https://github.com/warpdotdev/warp",
         "description": "Warp is an agentic development environment, born out of the terminal.",
         "language": "Rust",
-        "stars": 66375,
+        "stars": 66456,
         "topics": [
           "bash",
           "linux",
@@ -4548,7 +4548,7 @@
         "url": "https://github.com/BerriAI/litellm",
         "description": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]",
         "language": "Python",
-        "stars": 65426,
+        "stars": 66270,
         "topics": [
           "ai-gateway",
           "anthropic",
@@ -4574,7 +4574,7 @@
         "url": "https://github.com/ghostty-org/ghostty",
         "description": "👻 Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration.",
         "language": "Zig",
-        "stars": 65357,
+        "stars": 65514,
         "topics": []
       },
       {
@@ -4583,7 +4583,7 @@
         "url": "https://github.com/rust-lang/rustlings",
         "description": ":crab: Small exercises to get you used to reading and writing Rust code!",
         "language": "Rust",
-        "stars": 65117,
+        "stars": 65191,
         "topics": [
           "beginner-friendly",
           "exercises",
@@ -4597,7 +4597,7 @@
         "url": "https://github.com/git/git",
         "description": "Git Source Code Mirror - This is a publish-only repository but pull requests can be turned into patches to the mailing list via GitGitGadget (https://gitgitgadget.github.io/). Please follow Documentation/SubmittingPatches procedure for any of your improvements.",
         "language": "C",
-        "stars": 64867,
+        "stars": 64996,
         "topics": [
           "c",
           "hacktoberfest",
@@ -4610,7 +4610,7 @@
         "url": "https://github.com/gsd-build/get-shit-done",
         "description": "A light-weight and powerful meta-prompting, context engineering and spec-driven development system for Claude Code by TÂCHES.",
         "language": "JavaScript",
-        "stars": 64026,
+        "stars": 63990,
         "topics": [
           "claude-code",
           "context-engineering",
@@ -4624,7 +4624,7 @@
         "url": "https://github.com/jamiepine/voicebox",
         "description": "The open-source AI voice studio. Clone, dictate, create.",
         "language": "Python",
-        "stars": 63358,
+        "stars": 63926,
         "topics": [
           "ai",
           "cuda",
@@ -4642,7 +4642,7 @@
         "url": "https://github.com/crewAIInc/crewAI",
         "description": "Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
         "language": "Python",
-        "stars": 62097,
+        "stars": 62334,
         "topics": [
           "agents",
           "ai",
