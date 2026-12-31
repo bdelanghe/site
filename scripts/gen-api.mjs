@@ -26,6 +26,7 @@ import { readFile, access } from "node:fs/promises";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSchema } from "../vendor/conformance-kit/lib/schema-validate.mjs";
+import { withholdPresentation } from "./resume-withhold.mjs";
 import { writeApiFile, embedSchema as embed, jsonResponse as jsonResp, validateOpenapi } from "../vendor/conformance-kit/generators/openapi.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,7 +40,7 @@ const write = (rel, obj, opts) => writeApiFile(apiDir, rel, obj, opts);
 
 // ---- inputs: the contracts + build.mjs's own dist output ----------------------
 const resume = await readJson(join(dist, "resume.json"));        // built canonical JSON Resume
-const presentation = await readJson(join(root, "data", "presentation.json"));
+const presentation = withholdPresentation(await readJson(join(root, "data", "presentation.json"))); // deck + case-study prose withheld (resume-withhold.mjs)
 const corpus = await readJson(join(root, "data", "site.json"));  // the GitHub corpus
 const feed = (await exists(join(dist, "feed.json"))) ? await readJson(join(dist, "feed.json")) : { items: [] };
 
@@ -60,7 +61,7 @@ const profile = {
   location: b.location,
   profiles: b.profiles || [],
   skills: resume.skills || [],
-  deck: presentation.deck,
+  ...(presentation.deck !== undefined && { deck: presentation.deck }),
   now: presentation.now,
   // The authored dossier — the homepage's unit of professional value, exposed to
   // agents/parsers as the same four-answer shape it renders as.
@@ -81,8 +82,8 @@ const profileSchema = {
     id: { type: "string", format: "uri" },
     name: { type: "string" },
     label: { type: "string" },
-    headline: { type: "string" },
-    summary: { type: "string" },
+    headline: { type: "string", description: "Omitted while withheld (meta.withheld.fields; withheld by default)." },
+    summary: { type: "string", description: "Omitted while withheld (meta.withheld.fields; withheld by default)." },
     url: { type: "string", format: "uri" },
     location: { type: "object", additionalProperties: true },
     profiles: { type: "array", items: { type: "object", additionalProperties: true } },
@@ -335,7 +336,7 @@ const openapi = {
     "/conformance.json": { get: { operationId: "getConformance", summary: "Web-build conformance report", description: "lone's conformance() projection over this build's evidence (rendered at /conformance). The strong claim is emitted only when every tier-1 required criterion is met; unsupplied criteria are not-assessed. Prefer /conformance/index.json unless you need every criterion.", tags: ["provenance"], responses: { 200: jsonResp("#/components/schemas/Conformance") } } },
     "/conformance/index.json": { get: { operationId: "getConformanceIndex", summary: "Conformance index — totals, per-area counts, drill-down seeds", description: "The report's own fold, which it already computed: totals plus one row per area with an href. An agent asking how one area is doing fetches that area, not all 37 criteria.", tags: ["provenance"], responses: { 200: jsonResp("#/components/schemas/ConformanceIndex") } } },
     "/conformance/areas/{area}.json": { get: { operationId: "getConformanceArea", summary: "One conformance area's criteria", tags: ["provenance"], parameters: [{ name: "area", in: "path", required: true, schema: { type: "string" } }], responses: { 200: jsonResp("#/components/schemas/ConformanceArea"), 404: { description: "No such area" } } } },
-    "/resume.vc.json": { get: { operationId: "getResumeCredential", summary: "Résumé as a W3C Verifiable Credential 2.0", description: "credentialSubject is the canonical JSON Resume; issuer is did:web:robertdelanghe.dev. The cryptographic proof is an enveloping Sigstore bundle served alongside as resume.vc.json.sigstore.json (keyless, bound to the GitHub Actions OIDC identity).", tags: ["identity"], responses: { 200: jsonResp("#/components/schemas/ResumeCredential") } } },
+    "/resume.vc.json": { get: { operationId: "getResumeCredential", summary: "Résumé as a W3C Verifiable Credential 2.0", description: "credentialSubject is the published JSON Resume, with withheld prose fields (meta.withheld.fields) removed; issuer is did:web:robertdelanghe.dev. The cryptographic proof is an enveloping Sigstore bundle served alongside as resume.vc.json.sigstore.json (keyless, bound to the GitHub Actions OIDC identity).", tags: ["identity"], responses: { 200: jsonResp("#/components/schemas/ResumeCredential") } } },
     "/openapi.json": { get: { operationId: "getOpenapi", summary: "This document", tags: ["meta"], responses: { 200: { description: "OK", content: { "application/json": { schema: { type: "object" } } } } } } },
   },
   components: {

@@ -38,12 +38,8 @@ jobs:
             # 24-colour palette (~45 KB) before it is committed (site#286).
             nix develop .#cards --command bash scripts/shrink-card.sh "$2"
           }
-          # Homepage og:image — the personal home card (foregrounds the person, not the
-          # org). Generate-if-missing like posts; delete it to refresh after a copy change.
-          if [ ! -f assets/cards/home.png ]; then
-            node card.mjs --home --strings /tmp/strings.json --out /tmp/home.html
-            shot /tmp/home.html assets/cards/home.png
-          fi
+          # No home card: the homepage og:image is the text-free assets/cards/site.png
+          # (C8 ruling on site#377), so this workflow never generates home.png.
           for f in posts/*.md; do
             slug=$(basename "$f" .md)
             png="assets/cards/$slug.png"

@@ -27,6 +27,8 @@ jobs:
       - run: npm ci # installs @bdelanghe/brand (build.mjs reads it from node_modules)
       - name: Vendored conformance-kit hash-pin is intact (this workflow calls build.mjs directly, bypassing npm's prebuild hook)
         run: npm run check:integrity
+      - name: data/profile.json matches the facto snapshot (no hand edits)
+        run: npm run check:resume-facto && npm run test:resume-facto
       - name: Workflow run blocks parse as shell
         # A raw apostrophe in a comment inside deploy.yml's single-quoted nix-develop
         # block closed the string, so cosign ran OUTSIDE the devShell and the deploy
@@ -168,6 +170,8 @@ jobs:
       - name: Published-post and social-card filter tests (site#359)
         # Only published posts' cards reach dist/ and the signed site.sha256.
         run: node --test posts.test.mjs
+      - name: Résumé withhold tests (signed strings released per entry, by sha256 and sigRef)
+        run: node --test scripts/resume-withhold.test.mjs
       - name: Writing-tool tests (draft-check margin notes, cross-post payloads; no network)
         run: node --test scripts/writing.test.mjs
       - name: Outside-contact digest tests (fixtures only, no network)
@@ -180,6 +184,13 @@ jobs:
         run: |
           node --test scripts/websub-ping.test.mjs
           node scripts/websub-ping.mjs --dist dist
+      - name: SVG usage report (report only; the migration list for baobab's Graphic)
+        # Lists every raw SVG usage in dist/ (inline, <use>, <img>, <object>, url()
+        # backgrounds and masks, served files) and every literal paint in them.
+        # Always exits 0: it becomes a gate once Graphic lands.
+        run: |
+          node --test scripts/svg-report.test.mjs
+          node scripts/svg-report.mjs dist
       - name: Install structure-audit deps (vendored conformance-kit tenant)
         run: npm ci --prefix vendor/conformance-kit/integrity/structure-audit
       - name: Whole-page structure gate (reader survivability + outline + links)
