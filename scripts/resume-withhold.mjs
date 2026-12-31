@@ -7,7 +7,16 @@
 import { createHash } from "node:crypto";
 
 export const RESUME_WITHHOLD_PROSE = true;
-export const RESUME_WITHHELD_DEFAULT = ["basics.headline", "basics.summary", "work[].summary", "work[].highlights", "projects[].description"];
+export const RESUME_WITHHELD_DEFAULT = Object.freeze(["basics.headline", "basics.summary", "work[].summary", "work[].highlights", "projects[].description"]);
+
+// meta.withheld.fields, else the default. Present but not a list ("", a string, an
+// object) would withhold nothing, so it is refused rather than read.
+export function withheldFields(doc, fallback) {
+  const fields = doc?.meta?.withheld?.fields;
+  if (fields === undefined || fields === null) return fallback;
+  if (!Array.isArray(fields)) throw new Error("meta.withheld.fields: must be an array of paths");
+  return fields;
+}
 
 const sha256 = (v) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 
@@ -37,7 +46,7 @@ function released(canonical) {
 export function withheldKeys(canonical) {
   const keys = { basics: [], work: [], projects: [], released: { basics: [], work: {}, projects: {} } };
   if (!RESUME_WITHHOLD_PROSE) return keys;
-  for (const path of canonical?.meta?.withheld?.fields ?? RESUME_WITHHELD_DEFAULT) {
+  for (const path of withheldFields(canonical, RESUME_WITHHELD_DEFAULT)) {
     const m = /^(basics|work\[\]|projects\[\])\.(\w+)$/.exec(path);
     if (!m) throw new Error(`meta.withheld: unsupported path "${path}"`);
     keys[m[1].replace("[]", "")].push(m[2]);
@@ -65,12 +74,12 @@ export function isWithheldPath(canonical, path) {
 // same way, on its own switch, until Bobby signs each string in copy-clax's batch. Names
 // and links stay. Paths: "<key>" (top level), "<section>.<key>" or "<section>[].<key>".
 export const PRESENTATION_WITHHOLD_PROSE = true;
-export const PRESENTATION_WITHHELD_DEFAULT = ["deck", "caseStudies[].kicker", "caseStudies[].problem", "caseStudies[].intervention", "caseStudies[].evidence", "caseStudies[].role"];
+export const PRESENTATION_WITHHELD_DEFAULT = Object.freeze(["deck", "caseStudies[].kicker", "caseStudies[].problem", "caseStudies[].intervention", "caseStudies[].evidence", "caseStudies[].role"]);
 
 export function withholdPresentation(presentation) {
   if (!PRESENTATION_WITHHOLD_PROSE) return presentation;
   let view = { ...presentation };
-  for (const path of presentation?.meta?.withheld?.fields ?? PRESENTATION_WITHHELD_DEFAULT) {
+  for (const path of withheldFields(presentation, PRESENTATION_WITHHELD_DEFAULT)) {
     const m = /^(?:(\w+)(\[\])?\.)?(\w+)$/.exec(path);
     if (!m) throw new Error(`meta.withheld: unsupported path "${path}"`);
     const [, section, each, key] = m;

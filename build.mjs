@@ -13,6 +13,8 @@ import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { withheldKeys, withhold, withholdPresentation, keysAt } from "./scripts/resume-withhold.mjs";
 import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { degreeOf } from "./scripts/fmt-degree.mjs";
+import { publicMeta } from "./scripts/resume-publish-meta.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
@@ -95,12 +97,12 @@ const site = await validateContract("site");
 // intro, seeking, nav links, the decorative place line) and never redefines a
 // canonical field. profile is validated against the JSON Resume schema. Shallow-merge
 // (presentation last — it decorates) so the homepage templates read one `profile`
-// object; /resume + /resume.json read canonical (JSON Resume) fields only.
+// object (merged below from the withheld aliases); /resume + /resume.json read
+// canonical (JSON Resume) fields only.
 const canonical = await validateContract("profile", "jsonresume");
 // Validated as authored, then withheld: the deck and case-study prose stay in the file
 // and out of every render (scripts/resume-withhold.mjs).
 const presentation = withholdPresentation(await validateContract("presentation"));
-const profile = { ...canonical, ...presentation };
 
 // atomic-copy — the verbal token layer (counterpart to the brand design tokens; see
 // docs/atomic-copy.md). data/copy.json holds the site's static UI chrome (eyebrows,
@@ -174,6 +176,10 @@ const FRESHNESS_SCRIPT = `<script>(async()=>{
 const education = canonical.education ?? [];
 const skills = canonical.skills ?? [];          // grouped: [{ name, keywords }]
 const projects = (canonical.projects ?? []).map((p, i) => withhold(p, keysAt(RESUME_PROSE, "projects", i)));
+
+// The homepage templates' one `profile` object, merged from the withheld résumé view, so
+// a template that reads profile.basics/work/projects can't reach withheld prose.
+const profile = { ...canonical, basics, work, projects, ...presentation };
 const googleDocsUrl = canonical.meta?.googleDocs?.publishedUrl ?? null;
 // knowsAbout has no dedicated skills list to draw from — it's the same claim → evidence
 // rule as `proof` above: pull terms from the work/project entries that actually earned them.
@@ -183,7 +189,7 @@ const knowsAbout = [...new Set([
 ])];
 const social = basics.profiles ?? [];           // [{ network, username, url }]
 // What a visitor can click: a profile marked `"listed": false` still backs the
-// proofs (rel=me, sameAs, /.well-known/ojigi) but is not shown as a link, for an
+// proofs (rel=me, sameAs) but is not shown as a link, for an
 // address that does not serve a page yet (the ipso card at ego.ipso.is/<id>).
 const listed = social.filter((s) => s.listed !== false);
 // basics.headline and `deck` render only when not withheld (meta.withheld.fields; both
@@ -454,7 +460,7 @@ const personLd = (description) => `<script type="application/ld+json">${JSON.str
   })),
   hasCredential: education.map((e) => ({
     "@type": "EducationalOccupationalCredential",
-    name: [e.studyType, e.area].filter(Boolean).join(", "),
+    name: degreeOf(e),
     credentialCategory: e.studyType,
     about: e.area,
     recognizedBy: { "@type": "CollegeOrUniversity", name: e.institution, url: e.url },
@@ -504,7 +510,7 @@ const entry = (w, i) =>
 // summary — it can't share the work-shaped entry() mapper above (name/position/summary),
 // or those fields render as "undefined". Mirrors /resume's rEdu: institution · degree.
 const eduEntry = (e) => { // (index unused: education never carries summary prose)
-  const degree = [e.studyType, e.area].filter(Boolean).join(", ");
+  const degree = degreeOf(e);
   return `<li class="entry"><p class="entry__when">${esc(fmtRange(e.startDate, e.endDate))}</p><div class="entry__body">` +
     `<p class="entry__org">${linkName(e.institution, e.url)}${degree ? ` · <span class="entry__role">${esc(degree)}</span>` : ""}</p>` +
     `</div></li>`;
@@ -986,7 +992,7 @@ const rProjects = projByEntity.map(({ entity, items }) => {
       </section>`;
 }).join("");
 const rEdu = education.map((e) => {
-  const degree = [e.studyType, e.area].filter(Boolean).join(", ");
+  const degree = degreeOf(e);
   return `
       <section class="r-job"><p class="r-job__head"><span class="r-job__org">${linkName(e.institution, e.url)}</span> <span class="r-job__when">${esc(fmtRange(e.startDate, e.endDate))}</span></p>${degree ? `<p class="r-job__role">${esc(degree)}</p>` : ""}</section>`;
 }).join("");
@@ -1009,10 +1015,9 @@ const resumeDoc = {
   basics: (({ email: _drop, ...rest }) => rest)(basics),
   work: work,
   projects: projects,
-  // Drop the internal worklog pointer — it references the private evidence base
-  // (bdelanghe/worklog) and must never reach the public /resume.json. Kept in the
-  // canonical doc for authoring; stripped here at the publish boundary.
-  meta: (({ _worklog: _wl, ...m }) => ({ ...m, lastModified: new Date(site.generatedAt).toISOString() }))(canonical.meta ?? {}),
+  // The publish boundary refuses `_`-prefixed meta notes (`_source`, `_worklog`): see
+  // scripts/resume-publish-meta.mjs.
+  meta: publicMeta(canonical.meta, new Date(site.generatedAt).toISOString()),
 };
 const jsonResumeSchema = await loadJson(join(root, "contract", "jsonresume.schema.json"));
 const jrErrors = validateSchema(jsonResumeSchema, resumeDoc);
@@ -1040,7 +1045,7 @@ ${personLd(headline ?? role)}
   h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0; }
   .r-title { font-size: 14px; color: var(--bs-color-accent); font-weight: 600; margin: 4px 0 6px; }
   .r-contact { font-family: var(--bs-font-mono); font-size: 11px; color: var(--bs-color-ink-soft); margin: 0 0 14px; }
-  .r-summary { margin: 0 0 16px; }
+  .r-summary { margin: 0 0 16px; max-width: 60ch; }
   h2 { font-family: var(--bs-font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bs-color-accent); border-bottom: 1px solid var(--bs-color-line); padding-bottom: 4px; margin: 18px 0 10px; }
   .r-skills { font-size: 12px; color: var(--bs-color-ink-soft); }
   .r-skill-grp { margin: 0 0 4px; font-size: 12px; color: var(--bs-color-ink-soft); }
@@ -1093,10 +1098,10 @@ ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.pro
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("prov.title")}</h1>
       <p class="lead">${copy("prov.lede")}</p>
     </header>
@@ -1269,10 +1274,10 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "a
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></nav>
   <main>
     <article class="post h-entry">
       <header class="post__head">
-        <p class="bs-text-label eyebrow"><a href="/blog">&larr;&nbsp;${copy("nav.writing")}</a></p>
         <h1 class="p-name">${esc(p.meta.title)}</h1>
         <p class="post__meta"><time class="dt-published" datetime="${esc(p.meta.date)}">${esc(p.meta.date)}</time> <a class="p-author h-card" href="${SITE}">${esc(name)}</a></p>
         ${tagsHtml}
@@ -1385,7 +1390,7 @@ ${caseStudies.map((c, i) => [
 
 ## ${copy("background.eyebrow")}
 ${work.map((w) => `- **${w.name}**${w.position ? ` · ${w.position}` : ""} (${fmtRange(w.startDate, w.endDate)})${w.summary ? ` — ${w.summary}` : ""}`).join("\n")}
-${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
+${education.length ? `\n### ${copy("background.education")}\n${education.map((e) => { const d = degreeOf(e); return `- **${e.institution}**${d ? ` · ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n")}\n` : ""}
 ## ${copy("llms.links")}
 ${profile.links.map((l) => l.href.startsWith("mailto:") ? `- ${mailMd}` : `- ${mdLink(l.label, l.href)}`).join("\n")}
 `;
@@ -1414,7 +1419,7 @@ ${projects.length ? `\n## ${copy("resume.section.projects")}\n${projByEntity.map
   return `### ${entity}${when ? ` (${when})` : ""}${roles ? ` · ${roles}` : ""}\n${bullets}`;
 }).join("\n\n")}\n` : ""}
 ## ${copy("resume.section.education")}
-${education.map((e) => { const d = [e.studyType, e.area].filter(Boolean).join(", "); return `### ${e.institution}${d ? ` — ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n\n")}
+${education.map((e) => { const d = degreeOf(e); return `### ${e.institution}${d ? ` — ${d}` : ""} (${fmtRange(e.startDate, e.endDate)})`; }).join("\n\n")}
 `;
 await writeFile(join(dist, "resume.md"), resumeMd);
 
@@ -1437,10 +1442,11 @@ await writeFile(join(dist, ".well-known", "security.txt"), securityTxtDoc);
 // ---- /.well-known/ojigi (the ojigi card exchange, bdelanghe/ojigi SPEC §2) --------
 // Serving a file at this domain's apex over HTTPS is proof of controlling the domain, so
 // the exchange proves this card's URL, its name, and any address @ this domain from it.
-// Derived from the same identity source as rel=me (the `ipso` profile); no profile = no file.
-const ipsoCard = social.find((s) => s.network === "ipso")?.url;
-if (ipsoCard) {
-  await writeFile(join(dist, ".well-known", "ojigi"), JSON.stringify({ card: ipsoCard, fn: name }) + "\n");
+// Its own config (data/ojigi.json), not the résumé's profiles: unlisting or withholding a
+// profile never takes this endpoint dark. No `card` = no file.
+const ojigi = await validateContract("ojigi");
+if (ojigi.card) {
+  await writeFile(join(dist, ".well-known", "ojigi"), JSON.stringify({ card: ojigi.card, fn: name }) + "\n");
 }
 
 // ---- Web App Manifest (from brand tokens; no service worker) ---------------------
@@ -1691,10 +1697,10 @@ ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.con
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("conf.title")}</h1>
       <p class="lead">${copy("conf.lede")}</p>
       <p class="conf-machine"><a href="/api/v1/conformance.json">${copy("conf.machine")}</a> &middot; <a href="/provenance">${copy("conf.provenance")}</a></p>
@@ -1778,10 +1784,10 @@ ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("colophon.title")}</h1>
       <p class="lead">${copy("colophon.lede")}</p>
     </header>
@@ -1843,10 +1849,10 @@ ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, descriptio
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb">${back}</nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow">${back}</p>
       <h1>${esc(p.meta.title)}</h1>
       <p class="lead">${esc(p.meta.description)}</p>
       <p class="post__meta">${copy("page.updated")} <time datetime="${esc(p.meta.updated)}">${esc(p.meta.updated)}</time></p>
@@ -2045,10 +2051,10 @@ ${interestsStyle}
 </head>
 <body>
   <div class="wrap">
+  <nav class="crumb bs-text-label" aria-label="Breadcrumb"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></nav>
   <main>
     <article class="doc">
     <header class="intro">
-      <p class="bs-text-label eyebrow"><a href="/">&larr;&nbsp;${copy("nav.home")}</a></p>
       <h1>${copy("interests.title")}</h1>
       <p class="lead">${copy("interests.lede")}</p>
     </header>

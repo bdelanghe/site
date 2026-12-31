@@ -27,6 +27,8 @@ jobs:
       - run: npm ci # installs @bdelanghe/brand (build.mjs reads it from node_modules)
       - name: Vendored conformance-kit hash-pin is intact (this workflow calls build.mjs directly, bypassing npm's prebuild hook)
         run: npm run check:integrity
+      - name: data/profile.json matches the facto snapshot (no hand edits)
+        run: npm run check:resume-facto && npm run test:resume-facto
       - name: Workflow run blocks parse as shell
         # A raw apostrophe in a comment inside deploy.yml's single-quoted nix-develop
         # block closed the string, so cosign ran OUTSIDE the devShell and the deploy

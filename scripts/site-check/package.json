@@ -1,0 +1,2 @@
+{ "name": "design-check-tools", "private": true, "type": "module",
+  "dependencies": { "playwright-core": "1.62.1", "axe-core": "4.13.0", "lighthouse": "13.9.1" } }

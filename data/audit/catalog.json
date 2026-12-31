@@ -39,10 +39,6 @@
     "type": "label",
     "value": "LinkedIn"
   },
-  "profile.ipso": {
-    "type": "label",
-    "value": "ipso"
-  },
   "link.github": {
     "type": "label",
     "value": "GitHub"
@@ -289,7 +285,7 @@
   },
   "edu.bennington-college.degree": {
     "type": "label",
-    "value": "BA, Architecture & Sculpture"
+    "value": "BA Architecture & Sculpture"
   },
   "edu.bennington-college.when": {
     "type": "label",
