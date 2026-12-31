@@ -95,7 +95,7 @@ const TOOLS = [
 ];
 
 const RESOURCES = [
-  ["site://profile", "profile", `${API}/profile.json`, "Identity card: headline, label, links, case studies."],
+  ["site://profile", "profile", `${API}/profile.json`, "Identity card: name, label, links, case studies."],
   ["site://posts", "posts", `${API}/posts.json`, "Index of published writing."],
   ["site://corpus/index", "corpus-index", `${API}/corpus/index.json`, "Corpus aggregate with a link to each full list."],
   ["site://corpus", "corpus", `${API}/corpus.json`, "The whole corpus, unfolded."],

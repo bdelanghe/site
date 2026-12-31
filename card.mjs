@@ -10,6 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withheldKeys, withhold } from "./scripts/resume-withhold.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (f, d) => { const i = process.argv.indexOf(f); return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -22,12 +23,17 @@ const org = sval(strings.name) || "Robert DeLanghe";
 
 // Identity for the byline / home card. JSON Resume nests these under basics; fall
 // back to the flat shape so an older profile.json still renders a name, not "undefined".
-const basics = profile.basics ?? profile;
+// Withheld prose (meta.withheld.fields, else the default list) never reaches the card:
+// the home card shows name and role only until Bobby's own headline exists.
+const basics = withhold(profile.basics ?? profile, withheldKeys(profile).basics);
 const personName = basics.name || "Robert DeLanghe";
 
 // --home renders the personal site card (foregrounds the person, not the org) used
 // as the homepage og:image; without it, this is a per-post card (org eyebrow + title).
 const home = process.argv.includes("--home");
+// --plain renders the text-free site card (bar and door mark only): the default
+// og:image for every page without its own card, so no prose ships inside an image.
+const plain = process.argv.includes("--plain");
 
 let title = arg("--title");
 const slug = arg("--slug");
@@ -57,9 +63,9 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   <svg class="door" viewBox="0 0 132 140" fill="none" stroke="${C.accentInkSoft}" stroke-width="3">
     <rect x="1" y="1" width="130" height="138" rx="10"/><rect x="41" y="44" width="50" height="95" rx="6"/>
     <circle cx="80" cy="92" r="4.5" fill="${C.statusWarning}" stroke="none"/></svg>
-${home ? `  <div class="eyebrow">robertdelanghe.dev</div>
+${plain ? "" : home ? `  <div class="eyebrow">robertdelanghe.dev</div>
   <div><h1>${esc(personName)}</h1>${basics.label ? `<div class="role">${esc(basics.label)}</div>` : ""}</div>
-  <div class="foot">${esc(basics.headline || "")}</div>`
+  ${basics.headline ? `<div class="foot">${esc(basics.headline)}</div>` : "<div></div>"}`
        : `  <div class="eyebrow">${esc(org)}</div>
   <h1>${esc(title)}</h1>
   <div class="foot"><b>${esc(personName)}</b> &middot; robertdelanghe.dev</div>`}
@@ -67,4 +73,4 @@ ${home ? `  <div class="eyebrow">robertdelanghe.dev</div>
 
 const out = arg("--out", join(here, "card.html"));
 await writeFile(out, html);
-console.log(`✓ card html → ${out}  | ${home ? `home: ${personName}` : `title: ${title}`}`);
+console.log(`✓ card html → ${out}  | ${plain ? "plain: no text" : home ? `home: ${personName}` : `title: ${title}`}`);

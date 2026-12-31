@@ -27,6 +27,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withheldKeys, withhold, withholdPresentation } from "./scripts/resume-withhold.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const strict = process.argv.includes("--strict");
@@ -264,7 +265,17 @@ async function main() {
   ]);
   // deck, now and caseStudies are render-context (presentation.json); merge so the
   // agentic review judges them alongside the canonical headline/summary/experience.
-  const profile = { ...canonical, ...presentation };
+  // Review only what ships: withheld prose (meta.withheld.fields, else the defaults in
+  // scripts/resume-withhold.mjs) is not rendered, so it is not sent to the model and
+  // never reaches the run summary or the PR comment.
+  const keys = withheldKeys(canonical);
+  const profile = {
+    ...canonical,
+    basics: withhold(canonical.basics ?? {}, keys.basics),
+    work: (canonical.work ?? []).map((w) => withhold(w, keys.work)),
+    projects: (canonical.projects ?? []).map((p) => withhold(p, keys.projects)),
+    ...withholdPresentation(presentation),
+  };
   const copy = bundle(profile, site, highlightCopy);
 
   let out;

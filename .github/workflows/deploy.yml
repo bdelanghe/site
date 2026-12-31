@@ -50,6 +50,10 @@ jobs:
         # stopped 2026-08-10 data being built, signed and promoted on 2026-08-27
         # (site#284). Unblock it with `gh workflow run refresh.yml`.
         run: nix develop .#deploy --command node scripts/freshness-gate.mjs
+      - name: Résumé profile is what the facto snapshot generates
+        # build.mjs reads data/profile.json directly, so a hand edit there (a withheld
+        # Account or unsigned text put back) is stopped here, not only in brand-checks.
+        run: nix develop .#deploy --command node scripts/resume-from-facto.mjs --check
       - name: Build (nix, reproducible)
         run: nix build .#site -L
       - name: Stage dist

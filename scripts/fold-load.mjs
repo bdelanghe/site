@@ -86,6 +86,7 @@ const CHOICE_DENSITY_MIN = 0.6;
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
+import { isWithheldPath } from "./resume-withhold.mjs";
 
 const dir = process.argv[2] ?? "dist";
 const strict = process.argv.includes("--strict");
@@ -256,7 +257,7 @@ const personLd = JSON.parse(
 );
 
 const dropped = residue(profile, personLd)
-  .filter(([p]) => RENDERED.test(p) && !PROSE.test(p) && !DIRECTIVE.test(p));
+  .filter(([p]) => RENDERED.test(p) && !PROSE.test(p) && !DIRECTIVE.test(p) && !isWithheldPath(profile, p));
 
 const byBranch = new Map();
 for (const [p, v] of dropped) {
@@ -267,7 +268,7 @@ for (const [p, v] of dropped) {
 
 const carriedCount = [...leaves(personLd)].length;
 console.log(`  the record carries ${carriedCount} facts; the contract renders ${
-  [...leaves(profile)].filter(([p]) => RENDERED.test(p) && !PROSE.test(p) && !DIRECTIVE.test(p)).length
+  [...leaves(profile)].filter(([p]) => RENDERED.test(p) && !PROSE.test(p) && !DIRECTIVE.test(p) && !isWithheldPath(profile, p)).length
 }\n`);
 for (const [branch, items] of [...byBranch].sort()) {
   console.log(`  ✗ ${("$." + branch).padEnd(14)} ${items.length} fact(s) rendered, not recoverable`);
