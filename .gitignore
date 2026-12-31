@@ -1,4 +1,6 @@
 dist/
+# Locale preview builds (SITE_LOCALE=ja SITE_LOCALE_PREVIEW=1 node build.mjs): never committed, never deployed.
+dist-*/
 node_modules/
 # Lighthouse CI writes its reports + assertion-results here on every `lhci autorun`,
 # in CI and locally alike (13MB a run). A build artifact, like the two above.

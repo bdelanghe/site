@@ -12,12 +12,16 @@ import { evaluateAiReadability } from "./vendor/conformance-kit/gates/ai-readabi
 import { loadPosts, isPublished, publishedCards } from "./posts.mjs";
 import { checkCss } from "./scripts/check-css.mjs";
 import { withheldKeys, withhold, withholdPresentation, keysAt } from "./scripts/resume-withhold.mjs";
-import { fmtDate, fmtRange } from "./scripts/fmt-date.mjs";
+import { fmtDate, fmtRange, setDateLocale } from "./scripts/fmt-date.mjs";
+import { localeFromEnv, loadOverlay } from "./scripts/copy-locale.mjs";
 import { degreeOf } from "./scripts/fmt-degree.mjs";
 import { publicMeta } from "./scripts/resume-publish-meta.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dist = join(root, "dist");
+// Locale: "en" is the site. Any other locale is a preview build (scripts/copy-locale.mjs):
+// it needs SITE_LOCALE_PREVIEW=1, writes dist-<locale>/ (never deployed) and is noindex.
+const LOCALE = localeFromEnv();
+const dist = join(root, LOCALE === "en" ? "dist" : `dist-${LOCALE}`);
 const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
 // `nix build` materializes the flake-pinned brand source directly at brand/
 // (see flake.nix); everywhere else (npm run build, npm run dev, CI) it's the
@@ -114,12 +118,17 @@ const presentation = withholdPresentation(await validateContract("presentation")
 // here; scripts/copy-gate.mjs proves every visible word on the homepage + résumé traces
 // to an atom.
 const copyAtoms = await validateContract("copy");
+// A locale build reads its translations from the overlay facto exports (COPY_LOCALE_FILE);
+// an atom with no current translation falls back to English, and check-locale-coverage
+// reports it. An en build reads no overlay.
+const localeOverlay = await loadOverlay({ locale: LOCALE, path: process.env.COPY_LOCALE_FILE, atoms: copyAtoms });
 const copy = (id) => {
   if (!Object.prototype.hasOwnProperty.call(copyAtoms, id) || id === "_source") {
     throw new Error(`copy: unknown atom id "${id}" — every user-facing string must be a copy atom in data/copy.json`);
   }
-  return copyAtoms[id];
+  return localeOverlay.values.get(id) ?? copyAtoms[id];
 };
+if (LOCALE !== "en") setDateLocale(LOCALE, localeOverlay.values.get("date.present"));
 
 // Résumé prose is withheld until Bobby's own words exist, on every surface: /, /index.md,
 // /llms.txt, /api/v1/profile.json, /resume, /resume.md, /resume.json and /resume.pdf
@@ -384,7 +393,8 @@ const head = ({ title, description, path = "/", appCss = true, ogTitle, ogType =
   // The default card (OG_IMAGE) carries no text, only the mark, so its alt names the
   // site owner instead of repeating the page title or role it does not show.
   const imgAlt = ogImage === OG_IMAGE ? esc(name) : ot;
-  return `<meta charset="utf-8">
+  return `<meta charset="utf-8">${LOCALE === "en" ? "" : `
+  <meta name="robots" content="noindex, nofollow">`}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${t}</title>
   <meta name="description" content="${d}">
@@ -876,7 +886,7 @@ const workList = `<ul class="projects">
 // assets/cards/home.png exists (C8 ruling on site#377: no prose in an image).
 const homeOgImage = OG_IMAGE;
 const html = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
   ${head({ title: `${name} — ${role}`, description: headline ? `${role} — ${headline}` : role, path: "/", ogImage: homeOgImage, mdAlt: "/index.md" })}
   ${jsonLd}
@@ -1032,7 +1042,7 @@ if (jrErrors.length) {
 // carries no site chrome (the reason #213 removed the footer), and the page on
 // screen is no longer a dead end.
 const resumeHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${name} — ${copy("head.resume.label")}`, description: `${copy("head.resume.label")} — ${name}, ${role}.`, path: "/resume", appCss: false, mdAlt: "/resume.md" })}
 <link rel="alternate" type="application/json" href="/resume.json" title="JSON Résumé (machine-readable)">
@@ -1092,7 +1102,7 @@ await writeFile(join(dist, "resume.json"), JSON.stringify(resumeDoc, null, 2) + 
 
 // ---- /provenance: what produced and validated this artifact -------------------
 const provHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${copy("prov.title")} — ${name}`, description: copy("head.provenance.desc"), path: "/provenance", mdAlt: "/provenance.md" })}
 </head>
@@ -1193,7 +1203,7 @@ const blogIndex = posts.length
   : `<p class="lead">${copy("blog.empty")}</p>`;
 
 const blogHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${copy("nav.writing")} — ${name}`, description: `${copy("head.blog.desc.lead")} ${name} ${copy("head.blog.desc.tail")}`, path: "/blog", mdAlt: "/blog.md" })}
 </head>
@@ -1267,7 +1277,7 @@ for (const p of posts) {
     }</ul>`
     : "";
   const ph = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, ogType: "article", description: p.meta.description, path: postUrl(p), ogImage, mdAlt: `/blog/${p.slug}.md` })}
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
@@ -1691,7 +1701,7 @@ const linkifyStandards = (html) => {
 };
 const confBody = linkifyStandards(renderConformanceReport(confReport, { evidenceHref: confEvidenceHref, evidenceLabel: (c, href) => evidenceLabelFor(href) }));
 const conformanceHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${copy("conf.title")} — ${name}`, description: copy("head.conformance.desc"), path: "/conformance", mdAlt: "/conformance.md" })}
 </head>
@@ -1777,7 +1787,7 @@ const toolchainLd = {
   },
 };
 const colophonHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${copy("colophon.title")} — ${name}`, description: copy("head.colophon.desc"), path: "/toolchain", mdAlt: "/toolchain.md" })}
   <script type="application/ld+json">${JSON.stringify(toolchainLd).replace(/</g, "\\u003c")}</script>
@@ -1843,7 +1853,7 @@ for (const p of pages) {
     ? `<a href="${esc(up.meta.path)}">&larr;&nbsp;${esc(up.meta.title)}</a>`
     : `<a href="/">&larr;&nbsp;${copy("nav.home")}</a>`;
   const ph = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${p.meta.title} — ${name}`, ogTitle: p.meta.title, description: p.meta.description, path: p.meta.path, mdAlt: `${p.meta.path}.md` })}
 </head>
@@ -1893,7 +1903,7 @@ ${up ? mdLink(`← ${up.meta.title}`, `${SITE}${up.meta.path}.md`) : mdLink(`←
 // times. The computation is unchanged and still linked from the home page; only the
 // projection moved. Case studies carry the argument; this carries the material.
 const archiveHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${copy("corpus.eyebrow")} — ${name}`, description: copy("head.archive.desc"), path: "/archive", mdAlt: "/archive.md" })}
 <style>${filterCss}</style>
@@ -2044,7 +2054,7 @@ if (interests?.items?.length) {
 }
 
 const interestsHtml = `<!doctype html>
-<html lang="en">
+<html lang="${LOCALE}">
 <head>
 ${head({ title: `${copy("interests.title")} — ${name}`, description: copy("head.interests.desc"), path: "/interests", mdAlt: "/interests.md" })}
 ${interestsStyle}
@@ -2188,4 +2198,10 @@ await writeFile(join(dist, "sitemap.xml"),
   htmlRoutes.map((p) => `  <url><loc>${SITE}${p}</loc>${lastmod[p] ? `<lastmod>${lastmod[p]}</lastmod>` : ""}</url>`).join("\n") +
   `\n</urlset>\n`);
 
-console.log(`✓ built dist/  — ${highlights.length} highlights, ${stats.languages.length} languages, +meta/llms.txt/sitemap`);
+if (LOCALE !== "en") {
+  // What the locale preview used, and what fell back to English; check-locale-coverage reads it.
+  await writeFile(join(dist, "locale-report.json"), JSON.stringify({ ...localeOverlay.report, entities: localeOverlay.entities }, null, 2) + "\n");
+  const r = localeOverlay.report;
+  console.log(`· ${LOCALE} preview: ${r.used.length} translated atoms, ${r.missing.length} missing, ${r.stale.length} stale, ${r.unknown.length} unknown ids (noindex; never deployed)`);
+}
+console.log(`✓ built ${LOCALE === "en" ? "dist" : `dist-${LOCALE}`}/  — ${highlights.length} highlights, ${stats.languages.length} languages, +meta/llms.txt/sitemap`);
